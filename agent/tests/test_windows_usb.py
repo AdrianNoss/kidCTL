@@ -62,7 +62,7 @@ class FakeReg:
 
 def test_apply_and_cleanup():
     reg = FakeReg(loaded=("S-1", "S-2"))
-    u = wu.UsbWindows(registry=reg, scan=lambda: [])
+    u = wu.UsbWindows(registry=reg, scan=lambda: [], present=lambda: [])
     reg.set("S-2", "", "Deny_All", 1)                       # von den Eltern selbst gesetzt (ohne Markierung)
     u.apply({"S-1": True, "S-2": False, "S-3": True}, {ALLOWED}, [])
     assert reg.get("S-1", "", "Deny_All") == 1 and reg.get("S-1", "", "kidctl") == 1
@@ -75,3 +75,45 @@ def test_apply_and_cleanup():
     assert u.check({"S-1": True}) and (u.forget() or True)
     u.apply({"S-1": False}, set(), [])                       # ausgeschaltet: aufräumen
     assert not any(k[0] == "S-1" for k in reg.values)
+
+
+PNPUTIL = """Microsoft-PnP-Hilfsprogramm
+
+Instanz-ID:                 USBSTOR\\Disk&Ven_SanDisk&Prod_Ultra&Rev_1.00\\4C530001231108117151&0
+Gerätebeschreibung:         SanDisk Ultra USB Device
+Klassenname:                DiskDrive
+Status:                     Gestartet
+
+Instanz-ID:                 USBSTOR\\Disk&Ven_Intenso&Prod_Stick&Rev_1.00\\FREMD12345&0
+Klassenname:                DiskDrive
+
+Instanz-ID:                 SCSI\\Disk&Ven_Samsung&Prod_SSD_980\\5&1a2b3c&0&000000
+Klassenname:                DiskDrive
+"""
+
+
+def test_parse_pnputil():
+    devs = wu.parse_pnputil(PNPUTIL, "DiskDrive")
+    assert [(d.serial, d.phone) for d in devs] == [(ALLOWED, False), ("FREMD12345", False)]   # interne Platte nie
+    phone = wu.parse_pnputil("Instance ID:   USB\\VID_04E8&PID_6860\\R58M12345XY\n"
+                             "Instance ID:   SWD\\WPDBUSENUM\\_??_USBSTOR#Disk\n", "WPD")
+    assert [(d.serial, d.phone) for d in phone] == [("R58M12345XY", True)]
+
+
+def test_restart_on_change():
+    """Windows wendet die Richtlinie nur beim Ankommen eines Geräts an – Änderungen brauchen einen Neustart."""
+    reg = FakeReg()
+    restarted = []
+    present = wu.parse_pnputil(PNPUTIL, "DiskDrive") + [wu.PnpDevice("USB\\VID_1\\PHONE12345", "PHONE12345", True)]
+    u = wu.UsbWindows(registry=reg, scan=lambda: [], present=lambda: present, restart=restarted.append)
+    stick, other = p.MediaDevice(serial=ALLOWED), p.MediaDevice(serial="FREMD12345")
+    u.apply({"S-1": True}, {ALLOWED}, [stick, other])          # Sperre an: alle steckenden Geräte
+    assert [i.rsplit("\\", 1)[-1] for i in restarted] == [f"{ALLOWED}&0", "FREMD12345&0", "PHONE12345"]
+    restarted.clear()
+    u.apply({"S-1": True}, {ALLOWED}, [stick, other])          # unverändert: nichts
+    assert restarted == []
+    u.apply({"S-1": True}, {ALLOWED}, [stick])                 # nur Erlaubtes: erlaubter Stick wird frei
+    assert [i.rsplit("\\", 1)[-1] for i in restarted] == [f"{ALLOWED}&0", "FREMD12345&0"]
+    restarted.clear()
+    u.apply({"S-1": False}, set(), [stick])                    # Sperre aus: nur das Handy ändert sich noch
+    assert [i.rsplit("\\", 1)[-1] for i in restarted] == ["PHONE12345"]

@@ -208,7 +208,9 @@ class AccessDialog(QDialog):
             heads = [title, kind]
         else:
             heads = [QLabel(f"<b>{html.escape(item.name)}</b> ({texts.kind_label(item.access_kind)})")]
-        info = QLabel(_("Deine Eltern bekommen die Anfrage und können sie dauerhaft oder nur für heute erlauben."))
+        info = QLabel(_("Deine Eltern bekommen die Anfrage und können den Datenträger erlauben.")
+                      if item.access_kind == "usb" else
+                      _("Deine Eltern bekommen die Anfrage und können sie dauerhaft oder nur für heute erlauben."))
         info.setWordWrap(True)
         self.reason = QPlainTextEdit(placeholderText=_("Wofür brauchst du das? (freiwillig)"))
         self.reason.setMaximumHeight(90)

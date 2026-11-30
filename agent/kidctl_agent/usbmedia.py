@@ -88,6 +88,8 @@ def block_devices(sys_root: Path = Path("/sys"), udev: Path = Path("/run/udev/da
         else:
             continue   # interne Platten (SATA, NVMe) sind nie gemeint
         size = _read(base / "size")
+        if size == "0" or (kind == "optical" and props.get("ID_CDROM_MEDIA") != "1"):
+            continue   # leeres Laufwerk (keine Scheibe, leerer Kartenleser) – nichts zu sperren oder zu melden
         serial = props.get("ID_SERIAL_SHORT") or (_read(base / "device" / "serial") if kind == "card" else "")
         out.append(Found(f"/dev/{name}", p.MediaDevice(
             serial=p.normalize_serial(serial), kind=kind, vendor=_clean(props.get("ID_VENDOR", ""))[:64],
@@ -192,6 +194,7 @@ class UsbLinux:
         self.run_dir = run_dir or RUN_DIR
         self.pids_of = pids_of
         self.problems: list[str] = []
+        self._stuck: set[str] = set()   # belegte fremde Einhängepunkte: nur einmal warnen, still weiter versuchen
 
     def apply(self, blocked: set[str], allowed: set[str], active: dict[str, int], found: list[Found]) -> None:
         """``blocked`` = gesperrte Kinder, ``allowed`` = erlaubte Seriennummern, ``active`` = Kinder mit aktiver
@@ -202,6 +205,7 @@ class UsbLinux:
         except OSError as e:
             self.problems.append(f"Sperrliste nicht schreibbar: {e}")
         if not blocked:
+            self._stuck.clear()
             return
         serial_of = {f.node: f.media.serial for f in found}
         self._mounts(blocked, allowed, serial_of)
@@ -216,6 +220,7 @@ class UsbLinux:
             mounts = parse_mountinfo(self.mountinfo())
         except OSError:
             return
+        self._stuck &= {m[0] for m in mounts}
         for point, source, opts in mounts:
             user = owner_of(point)
             if user not in blocked:
@@ -225,13 +230,19 @@ class UsbLinux:
                 if not {"noexec", "nosuid", "nodev"} <= opts:
                     self._ns("mount", "-o", "remount,noexec,nosuid,nodev", point)
                 continue
-            log.warning("Datenträger %s unter %s ist für %s nicht erlaubt – aushängen", source, point, user)
-            if self._ns("umount", point).returncode != 0:   # belegt: wenigstens nur lesen, nicht ausführbar
+            quiet = point in self._stuck
+            if not quiet:
+                log.warning("Datenträger %s unter %s ist für %s nicht erlaubt – aushängen", source, point, user)
+            if self._ns("umount", point, quiet=quiet).returncode == 0:
+                self._stuck.discard(point)
+                continue
+            self._stuck.add(point)   # belegt: wenigstens nur lesen, nicht ausführbar
+            if not {"ro", "noexec", "nosuid", "nodev"} <= opts:
                 self._ns("mount", "-o", "remount,ro,noexec,nosuid,nodev", point)
 
-    def _ns(self, *cmd: str) -> subprocess.CompletedProcess:
+    def _ns(self, *cmd: str, quiet: bool = False) -> subprocess.CompletedProcess:
         r = self.run("nsenter", "-t", "1", "-m", "--", *cmd)
-        if r.returncode != 0:
+        if r.returncode != 0 and not quiet:
             log.warning("%s: %s", " ".join(cmd), (r.stderr or "").strip()[:200])
         return r
 

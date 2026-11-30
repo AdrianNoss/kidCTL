@@ -104,7 +104,9 @@ steht im README.
 - **Nur x64:** kein Windows auf ARM.
 - **USB-Sperre:** Windows kann Datenträger nur für alle Geräte zugleich sperren. Steckt neben einem erlaubten
   Datenträger ein fremder, ist für das Kind auch der erlaubte gesperrt. Handys lassen sich unter Windows nicht einzeln
-  erlauben.
+  erlauben. Windows wendet eine geänderte Sperre erst an, wenn ein Gerät neu ankommt. KidCTL startet steckende
+  Datenträger dafür kurz neu: Offene Fenster darauf schließen sich, laufende Kopien brechen ab. USB-3-Platten, die
+  Windows als SCSI-Gerät (UAS) einbindet, brauchen dafür unter Umständen erneutes Einstecken.
 - **Anmeldebildschirm:** Bei der Login-Sperre deaktiviert KidCTL das Konto. Windows blendet es dann auf dem
   Anmeldebildschirm aus (über „Anderer Benutzer“ erscheint nur „Konto deaktiviert“); einen eigenen Hinweis gibt es
   nicht.

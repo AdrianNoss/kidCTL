@@ -9,6 +9,11 @@ geladenem Profil:
   (``{6AC27878-…}``, ``{F33FDC04-…}``) bleiben gesperrt. Kommt ein fremder Datenträger dazu, sofort wieder
   ``Deny_All``.
 - Nicht (mehr) gesperrt: eigene Werte entfernen – nur, wenn die Markierung ``kidctl`` zeigt, dass sie von uns sind.
+- Windows wertet die Richtlinie nur aus, wenn ein Gerät ankommt (VM-geprüft, Windows 11 Home: ``gpupdate`` hilft
+  nicht). Ändert sich die Sperre, startet der Agent darum die steckenden Geräte neu, deren Zugriff sich ändert
+  (``pnputil /restart-device``) – nur USB-Speicher (``USBSTOR\\``, ``SD\\``) und Handys (``USB\\``, Klasse WPD), nie
+  interne Platten. Jede Ankunft lässt Windows die Richtlinie für alle Laufwerke neu lesen: Kommt ein fremder
+  Datenträger dazu, ist auch ein erlaubter gesperrt, bis der fremde wieder abgezogen ist (siehe docs/limitations).
 
 Erkennung der Datenträger über die Laufwerksbuchstaben (``GetDriveTypeW`` + ``IOCTL_STORAGE_QUERY_PROPERTY``),
 Seriennummer aus dem ``STORAGE_DEVICE_DESCRIPTOR``. Handys (WPD) haben keinen Laufwerksbuchstaben: Sie sind nicht
@@ -20,6 +25,8 @@ from __future__ import annotations
 import logging
 import os
 import string
+import subprocess
+from dataclasses import dataclass
 
 from kidctl_common import protocol as p
 
@@ -187,6 +194,64 @@ def release_everywhere() -> None:   # pragma: no cover - nur unter Windows
             subprocess.run(["reg", "unload", rf"HKU\{tmp}"], capture_output=True)
 
 
+RESTART_PREFIXES = {"DiskDrive": ("USBSTOR\\", "SD\\"), "CDROM": ("USBSTOR\\",), "WPD": ("USB\\",)}
+
+
+@dataclass(frozen=True)
+class PnpDevice:
+    instance: str
+    serial: str | None   # aus der Instanz-ID; None = nicht eindeutig
+    phone: bool
+
+
+def parse_pnputil(text: str, cls: str) -> list[PnpDevice]:
+    """Instanz-IDs aus ``pnputil /enum-devices /connected /class <cls>`` (Ausgabe ist übersetzt – nur die Werte
+    zählen). Nur USB-Speicher bzw. Handys, nie interne Platten."""
+    out = []
+    for line in text.splitlines():
+        value = line.rpartition(":")[2].strip() if ":" in line else ""
+        if not value.upper().startswith(RESTART_PREFIXES.get(cls, ())) or " " in value:
+            continue
+        out.append(PnpDevice(value, p.normalize_serial(value.rsplit("\\", 1)[-1]), cls == "WPD"))
+    return out
+
+
+def _pnputil(*args: str) -> subprocess.CompletedProcess:   # pragma: no cover - nur unter Windows
+    exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "pnputil.exe")
+    return subprocess.run([exe, *args], capture_output=True, text=True, timeout=60,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
+def present_devices() -> list[PnpDevice]:   # pragma: no cover - nur unter Windows
+    out = []
+    for cls in RESTART_PREFIXES:
+        r = _pnputil("/enum-devices", "/connected", "/class", cls)
+        if r.returncode != 0:   # ältere Windows-10-Versionen ohne /connected: nicht steckende scheitern still
+            r = _pnputil("/enum-devices", "/class", cls)
+        out += parse_pnputil(r.stdout or "", cls) if r.returncode == 0 else []
+    return out
+
+
+def restart_device(instance: str) -> bool:   # pragma: no cover - nur unter Windows
+    r = _pnputil("/restart-device", instance)
+    if r.returncode != 0:
+        log.warning("Gerät %s nicht neu gestartet: %s", instance, (r.stdout or r.stderr or "").strip()[-200:])
+    return r.returncode == 0
+
+
+def access(values: dict[tuple[str, str], int | None], phone: bool) -> bool:
+    """Darf der Benutzer bei diesen Werten auf ein (neu angekommenes) Gerät zugreifen?"""
+    if values.get(("", "Deny_All")) == 1:
+        return False
+    return not (phone and any(values.get((f"\\{c}", "Deny_Read")) == 1 for c in WPD_CLASSES))
+
+
+def to_restart(changes: list[tuple[dict, dict]], present: list[PnpDevice]) -> list[str]:
+    """Geräte, deren Zugriff sich für einen Benutzer ändert (``changes``: Werte vorher, nachher)."""
+    return [dev.instance for dev in present
+            if any(access(before, dev.phone) != access(after, dev.phone) for before, after in changes)]
+
+
 def wanted(blocked: bool, devices: list[p.MediaDevice], allowed: set[str]) -> dict[tuple[str, str], int | None]:
     """Soll-Werte (Unterschlüssel, Name) -> Wert bzw. ``None`` = entfernen."""
     off = {("", "Deny_All"): None, **{(f"\\{c}", n): None for c in WPD_CLASSES for n in ("Deny_Read", "Deny_Write")}}
@@ -199,9 +264,9 @@ def wanted(blocked: bool, devices: list[p.MediaDevice], allowed: set[str]) -> di
 
 
 class UsbWindows:
-    def __init__(self, registry=None, scan=scan_drives) -> None:
+    def __init__(self, registry=None, scan=scan_drives, present=present_devices, restart=restart_device) -> None:
         self.reg = registry or Registry()
-        self.scan = scan
+        self.scan, self.present, self.restart = scan, present, restart
         self.problems: list[str] = []
         self._state: dict[str, dict] = {}
         self.dirty = True   # nach dem Start einmal aufräumen, auch wenn niemand gesperrt ist
@@ -210,6 +275,7 @@ class UsbWindows:
         """``kids`` = SID -> gesperrt? (alle Konten; nicht gesperrte werden aufgeräumt, wenn die Sperre von uns ist)."""
         self.problems = []
         self.dirty = any(kids.values())
+        changes: list[tuple[dict, dict]] = []
         for sid, blocked in kids.items():
             if not self.reg.loaded(sid):
                 self._state.pop(sid, None)
@@ -220,6 +286,7 @@ class UsbWindows:
             if self._state.get(sid) == target:
                 continue
             try:
+                before = {k: self.reg.get(sid, *k) for k in target}
                 for (sub, name), value in target.items():
                     if value is None:
                         self.reg.delete(sid, sub, name)
@@ -230,10 +297,27 @@ class UsbWindows:
                 else:
                     self.reg.delete(sid, "", MARK)
                 self._state[sid] = target
+                changes.append((before, target))
                 log.info("USB-Datenträger für %s: %s", sid, "gesperrt" if target[("", "Deny_All")] else
                          "erlaubte Geräte frei" if blocked else "nicht gesperrt")
             except OSError as e:
                 self.problems.append(f"{sid}: {e}")
+        if any(access(b, ph) != access(a, ph) for b, a in changes for ph in (False, True)):
+            self._restart(changes)
+
+    def _restart(self, changes: list[tuple[dict, dict]]) -> None:
+        """Steckende Geräte neu starten, damit Windows die geänderte Richtlinie anwendet."""
+        try:
+            present = self.present()
+        except (OSError, subprocess.SubprocessError) as e:
+            self.problems.append(f"Geräteliste: {e}")
+            return
+        for instance in to_restart(changes, present):
+            log.info("Starte %s neu (USB-Sperre geändert)", instance)
+            try:
+                self.restart(instance)
+            except (OSError, subprocess.SubprocessError) as e:
+                self.problems.append(f"{instance}: {e}")
 
     def release_all(self, sids: list[str]) -> None:
         """Deinstallation/Notfall: in allen genannten (geladenen) Profilen eigene Werte entfernen."""

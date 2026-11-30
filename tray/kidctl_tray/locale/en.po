@@ -54,6 +54,9 @@ msgstr "Open chat"
 msgid "Dauerhaft erlaubt"
 msgstr "Always allowed"
 
+msgid "Deine Eltern bekommen die Anfrage und können den Datenträger erlauben."
+msgstr "Your parents get the request and can allow the drive."
+
 msgid "Deine Eltern bekommen die Anfrage und können sie dauerhaft oder nur für heute erlauben."
 msgstr "Your parents get the request and can allow it always or just for today."
 

@@ -101,7 +101,9 @@ version is in the README.
 - **x64 only:** no Windows on ARM.
 - **Blocking USB drives:** Windows can only block drives for all devices at once. If a foreign drive is plugged in
   next to an allowed one, the allowed one is blocked for the child too. Phones can't be allowed individually on
-  Windows.
+  Windows. Windows only applies a changed lock when a device arrives. KidCTL therefore briefly restarts plugged-in
+  drives: open windows on them close and running copies are aborted. USB 3 drives that Windows attaches as SCSI
+  devices (UAS) may need to be plugged in again.
 - **Sign-in screen:** for the sign-in lock, KidCTL disables the account. Windows then hides it on the
   sign-in screen (via "Other user" only "account disabled" appears); there is no custom
   notice.

@@ -111,6 +111,7 @@ class AgentCore:
         self._update_at: float | None = None
         # USB-Datenträger: zuletzt gesehene Geräte, gesperrte Geräte je User (für „Freigabe anfragen“)
         self._usb_seen: set[tuple] | None = None
+        self._usb_hinted: dict[str, set[tuple]] = {}   # je Kind: schon gemeldete Datenträger
         self._usb_recent: dict[str, dict[str, t.BlockedItem]] = {}
 
     # ---------- Plattform ----------
@@ -284,16 +285,23 @@ class AgentCore:
         self._usb_seen = idents
         if idents != prev and self.online and self.policy is not None and self.policy.usb_allowed is not None:
             await self.conn.send(p.MediaReport(devices=[d for d in devices if d.serial][:50]))
-        if first:   # beim Start nichts melden, was schon steckte
-            return
         blocked, allowed = self.usb_blocked(), self.usb_allowed()
+        # Gemeldet wird je Kind einmal je Gerät – auch, wenn die Sperre erst eingeschaltet wird, während es steckt.
+        # Abgezogene Geräte und nicht (mehr) gesperrte Kinder fallen heraus; beim Start nichts melden, was schon steckte.
+        hinted = {u: (self._usb_hinted.get(u, set()) & idents) if not first else set(idents)
+                  for u in sessions if u in blocked}
+        prev_hinted, self._usb_hinted = self._usb_hinted, hinted
+        if first:
+            return
         can_ask = self.policy is not None and self.policy.usb_allowed is not None
         for d in devices:
-            if (d.serial, d.kind, d.vendor, d.model) in prev or (d.serial and d.serial in allowed):
+            ident = (d.serial, d.kind, d.vendor, d.model)
+            if d.serial and d.serial in allowed:
                 continue
             for user, uid in sessions.items():
-                if user not in blocked:
+                if user not in blocked or ident in prev_hinted.get(user, set()):
                     continue
+                hinted[user].add(ident)
                 key = f"usb:{d.serial}" if d.serial else None
                 with i18n.use(self.lang_of(user)):
                     name = self.usb_label(d)

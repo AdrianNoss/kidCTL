@@ -2063,18 +2063,25 @@ Recherche: `dev/planung/2026-11-26-usb-datentraeger-recherche.md` (Mechanismen, 
 - **Linux:** polkit-Regel für udisks2 (Einbinden, `loop-setup`, Entsperren) mit Ausnahme je Seriennummer für die
   gesperrten Kinder; erlaubte Geräte bindet der Agent `noexec,nosuid,nodev` neu ein. Handys/Kameras (MTP/PTP): der
   Agent entzieht dem Kind in der aktiven Sitzung den Zugriff auf die Gerätedatei (ACL), erlaubte Handys über die
-  Seriennummer; ist das in der VM nicht zuverlässig → Restlücke.
+  Seriennummer (VM: KDE zeigt das Gerät, Öffnen scheitert). Leere Laufwerke (CD/DVD ohne Scheibe, Kartenleser ohne
+  Karte) zählen nicht. Belegte fremde Geräte bleiben nur lesbar und werden still weiter auszuhängen versucht.
 - **Windows:** Wechselmedien-Richtlinie je Kind (`HKU\<SID>\Software\Policies\Microsoft\Windows\RemovableStorageDevices`,
   `Deny_All`). Stecken ausschließlich erlaubte Geräte, hebt der Agent die Sperre für das
-  Kind auf; kommt ein fremdes dazu, sperrt er sofort wieder alles (dann auch das erlaubte).
+  Kind auf; kommt ein fremdes dazu, sperrt er sofort wieder alles (dann auch das erlaubte). Windows wendet die
+  Richtlinie nur an, wenn ein Gerät ankommt (VM: Windows 11 Home, ohne Neuanmeldung; `gpupdate` hilft nicht) – ändert
+  sich der Zugriff eines Kindes, startet der Agent die steckenden USB-Speicher und Handys neu
+  (`pnputil /restart-device`, nur `USBSTOR\`, `SD\` und WPD-Geräte unter `USB\`, nie interne Platten).
+- **Hinweise beim Kind:** je Kind und Gerät einmal – auch, wenn die Sperre eingeschaltet wird, während das Gerät steckt,
+  oder sich das Kind mit steckendem Gerät anmeldet; abziehen und wieder einstecken meldet erneut.
 - **Kompatibilität:** keine neue Protokollversion; neue Policy-Felder, Feature `usb`. Der Agent meldet Geräte und
   Anfragen nur an Server, deren Policy die neuen Felder enthält.
 - **Integrität:** polkit-Regel bzw. Registry-Werte werden geprüft und gemeldet; Ausschalten und Deinstallation nehmen
   alles zurück.
 - Bereits umgesetzt (0.48): Programme auf Wechseldatenträgern sind nicht freigebbar (Programmkontrolle
   „Wechseldatenträger“).
-- **VM vor Auslieferung:** Richtlinie unter Windows Home ohne Neuanmeldung (Stick, USB-HDD, ISO, Handy), udisks2
-  `loop-setup`, Remount aus dem Agenten, MTP-Entzug unter KDE und GNOME.
+- **VM geprüft (2026-11-30):** Linux/KDE (polkit mit `drive.serial`, `loop-setup` abgelehnt, Remount/Aushängen über
+  PID 1, MTP-Entzug mit `usb-mtp`), Windows 11 Home (Stick, ISO, Wechsel ohne Neuanmeldung). Offen: GNOME, Windows 10,
+  echtes Handy unter Windows, USB-3-Platte (UAS).
 
 ## Bewusst nicht umgesetzt / Restlücken
 
@@ -4240,3 +4247,16 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   `test_windows_usb.py` (Deskriptor, Soll-Werte, Registry-Abgleich, Aufräumen), Tray, alle Suites grün; Migration
   gegen Alt-Schema mit Daten; Design-Review Programme/Einstellungen. Offen: VM Linux (polkit `drive.serial`,
   `loop-setup`, Remount, MTP) und Windows (Richtlinie unter Home ohne Neuanmeldung).
+- 2026-11-30: VM-Prüfung USB, K6, K13 (Arch/KDE mit Paket aus dem Arbeitsbaum, Windows 11 Home per `winsync.sh`,
+  virtuelle Sticks per QMP-Hotplug mit eigener Seriennummer, MTP per `usb-mtp`). Linux: Einbinden gesperrt bzw. mit
+  Seriennummer erlaubt (polkit bekommt `drive.serial`), erlaubter Stick sofort `noexec`, Entziehen hängt aus, belegter
+  fremder Stick nur lesbar und nach Ende der Belegung ausgehängt, `loop-setup` abgelehnt, Handy-ACL entzogen (auch nach
+  erneutem Setzen), Anfrage im Tray → Chat → Freigabe → Hinweis. K13: Überziehung ohne Abmelden, Tray „+n min über der
+  Zeit“, Push-Vermerk (nach der nächsten Nutzungsmeldung), Notbremsen-Warnung. K6: Melden im Tray, Bestätigen im Chat,
+  +15 min. Behoben: (1) belegter fremder Stick → Warnung alle 5 s, jetzt einmal; (2) Sperre eingeschaltet, während ein
+  Gerät steckt → kein Hinweis/keine Anfrage, jetzt je Kind und Gerät einmal; dabei leere Laufwerke (CD/DVD ohne Scheibe,
+  leerer Kartenleser) ausgenommen; (3) Tray-Dialog bot bei Datenträgern „nur für heute“ an; (4) Windows: Richtlinie
+  greift nur beim Ankommen eines Geräts – Sperre an/aus, Freigabe nur erlaubter Geräte und ISO bei aufgehobener Sperre
+  wirkten nicht; jetzt Geräte-Neustart per `pnputil` (VM: alle vier Fälle greifen sofort). Restlücke (Neustart
+  schließt offene Fenster, UAS-Platten) in `docs/limitations*`. Tests: Agent `test_usb.py`, `test_windows_usb.py`
+  (pnputil-Ausgabe, Neustart bei Änderung). Offen: GNOME, Windows 10, echtes Handy/UAS-Platte.

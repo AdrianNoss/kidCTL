@@ -27,7 +27,9 @@ def _fake_sys(tmp: Path):
     block("sdb", "8:16", {"ID_BUS": "usb", "ID_SERIAL_SHORT": "4c530001231108117151", "ID_VENDOR": "SanDisk",
                           "ID_MODEL": "Ultra_Fit"})
     block("sdc", "8:32", {"ID_BUS": "usb", "ID_SERIAL_SHORT": "0123456789ABCDEF", "ID_VENDOR": "Generic"})
-    block("sr0", "11:0", {"ID_BUS": "ata"})
+    block("sr0", "11:0", {"ID_BUS": "ata", "ID_CDROM_MEDIA": "1"})
+    block("sr1", "11:1", {"ID_BUS": "ata"})                                        # ohne Scheibe
+    block("sdd", "8:48", {"ID_BUS": "usb", "ID_SERIAL_SHORT": "LEER123456"}, size="0")   # leerer Kartenleser
     block("loop0", "7:0", {})
     usb = sys / "bus" / "usb" / "devices" / "1-2"
     usb.mkdir(parents=True)
@@ -98,6 +100,13 @@ def test_apply_mounts_and_phone(tmp_path):
     assert ("mount", "-o", "remount,ro,noexec,nosuid,nodev", "/run/media/max/FREMD") in ns  # belegt: nur lesen
     assert not any("/run/media/papa/PAPA" in c for c in ns)                                   # nicht gesperrt
     assert ("setfacl", "-x", "u:max", "/dev/bus/usb/001/007") in calls
+    calls.clear()                                                                               # weiter belegt:
+    u.mountinfo = lambda: MOUNTINFO.replace("rw,nosuid,nodev,relatime shared:2", "ro,nosuid,nodev,noexec shared:2")
+    u.apply({"max"}, {"4C530001231108117151"}, {"max": 1001}, found)
+    ns = [c[5:] for c in calls if c[0] == "nsenter"]
+    assert ("umount", "/run/media/max/FREMD") in ns                                           # still weiter versuchen
+    assert not any(c[0] == "mount" and c[-1] == "/run/media/max/FREMD" for c in ns)            # schon nur lesen
+    assert u._stuck == {"/run/media/max/FREMD"}
     calls.clear()
     u.apply(set(), set(), {"max": 1001}, found)                                                 # niemand gesperrt
     assert calls == [] and "block" not in (tmp_path / "usb-policy").read_text()
@@ -131,6 +140,14 @@ def test_core_notifies_and_requests(tmp_path):
         assert (req.access_kind, req.key, req.name) == ("usb", "usb:FREMD12345", "Intenso")
         await a.usb_seen([stick, other, cheap], {ME: 1001})     # unverändert: kein neuer Hinweis
         assert len(desk.sent) == 2
+        a.policy.children[0].usb_block = False                 # Sperre aus und wieder an, Geräte stecken weiter:
+        await a.usb_seen([stick, other, cheap], {ME: 1001})
+        a.policy.children[0].usb_block = True
+        await a.usb_seen([stick, other, cheap], {ME: 1001})
+        assert len(desk.sent) == 4                              # wieder gemeldet
+        await a.usb_seen([stick, cheap], {ME: 1001})           # abgezogen …
+        await a.usb_seen([stick, other, cheap], {ME: 1001})    # … und wieder eingesteckt: erneut gemeldet
+        assert len(desk.sent) == 5 and "Intenso" in desk.sent[-1][2]
         a.policy.usb_allowed = None                            # alter Server: nichts melden, nichts anfragen
         n = len(a.conn.sent)
         await a.usb_seen([stick], {ME: 1001})
