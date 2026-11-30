@@ -637,6 +637,38 @@ Abweichungen stehen hier und unter „Restlücken“.
 - Anzeige: Tab „Heute“ nennt Ferien bzw. Feiertag des Tages; Tab „Zeiten“ listet die Sondertage der nächsten 14 Tage.
 - Export/Import der Familie enthält Ferienzeiträume, Feiertagseinstellung und Ferienvorlagen.
 
+### Aufgaben → Zeit verdienen (K6; entschieden 2026-11-30 per /grill-me, Ziel 0.50)
+
+Das Kind meldet eine erledigte Aufgabe, Eltern bestätigen, die Minuten werden gutgeschrieben.
+
+- **Aufgabenliste je Familie** unter *Einstellungen → Aufgaben*: Name, Minutenwert (1–240), je Kind zuweisbar
+  (Häkchen), „zählt auch für Spiele“ (dann zusätzlich Spielzeit-Gutschrift in gleicher Höhe), Art *wiederholbar*
+  (höchstens N× pro Tag, Standard 1) oder *einmalig* (nach Bestätigung archiviert). Höchstens 50 Aufgaben je Familie.
+  Werte gelten für alle zugewiesenen Kinder gleich; Zählung je Kind. Name verschlüsselt (Familienschlüssel), im
+  Familien-Export.
+- **Meldung durch das Kind:** Tray-Menü „Aufgabe erledigt …“ (Linux und Windows) öffnet einen Dialog mit den
+  zugewiesenen Aufgaben samt Minutenwert; nicht meldbare ausgegraut mit Grund („heute schon gemeldet“), dazu „heute
+  noch bis zu X min verdienbar“, wenn eine Obergrenze gilt. Optionaler Kurztext (höchstens 200 Zeichen). Offline
+  über die Ausgangs-Warteschlange des Agenten (wie Chat, `client_msg_id`). Die Aufgabenliste kommt mit der Policy.
+- **Bei den Eltern:** neuer Chat-Eintrag `chore_done` („*Zimmer aufräumen* erledigt (+15 min)“) mit **Bestätigen**
+  (Minuten anpassbar) und **Ablehnen**, Push an alle Eltern. Nur die erste Entscheidung zählt; das Kind bekommt eine
+  Desktop-Meldung mit dem Ergebnis.
+- **Zählung „N× pro Tag“:** offene und bestätigte Meldungen zählen, abgelehnte nicht (Nachbessern möglich).
+  Maßgeblich ist der Tag der Meldung beim Kind.
+- **Gutschrift:** in die bestehende Tagesausnahme (`extra_minutes`, ggf. `extra_game_minutes`) des
+  Bestätigungstags. Liegt die Bestätigung nach dem Ende der heute erlaubten Zeit (kein Zeitfenster mehr übrig, laut
+  Tagesplan inkl. Ferien und Sperrzeiten), gilt sie für den nächsten Kalendertag („+15 min für morgen“). Limits je
+  Programm/Kategorie bleiben unberührt (wie alle Gutschriften).
+- **Obergrenze je Kind** (optional, Standard keine) unter *Kind → Zeiten*: höchstens X min pro Tag durch Aufgaben,
+  bezogen auf den Zieltag der Gutschrift. Beim Bestätigen wird auf die Restmenge gekappt, mit Hinweis im Chat-Eintrag.
+- **Verfall:** offene Meldungen verfallen nach 7 Tagen ohne Gutschrift (Status `expired`), mit Hinweis an das Kind.
+- **Anzeige:** Tab *Heute* „Aufgaben: +X min heute“, Statistik mit verdienten Minuten je Tag; Verlauf im Chat.
+- **Kompatibilität:** keine neue Protokollversion; neue Policy-Felder werden von alten Agenten ignoriert. Agenten
+  ab 0.50 melden das Feature `chores`; ohne ein solches Gerät beim Kind zeigt die Aufgabenseite einen Hinweis.
+- **Aufbewahrung:** Meldungen sind Chat-Einträge (Chat-Aufbewahrung). Kein Eintrag ins Verwaltungsprotokoll.
+- **Tests:** pytest (Zählung, Verfall, Kappung, „für morgen“, zwei Eltern gleichzeitig, alte Agenten), Agent- und
+  Tray-Socket-Tests, VM-Smoke Linux und Windows.
+
 ### Zeitkonto (entschieden 2026-11-25, Planungssitzung; umgesetzt 2026-11-25)
 
 - **Je Kind** unter Kind → *Zeiten*, standardmäßig aus. Einstellungen: Anteil 25/50/100 % (Standard 50), höchstens
@@ -1805,8 +1837,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
   mit gecachter Policy.
 
 **Etappe 3 – Belohnung, Benachrichtigung, Desktops (Ziel 0.49):**
-- **Aufgaben → Zeit verdienen:** Eltern legen Aufgaben mit Minutenwert an, das Kind meldet „erledigt“ in der
-  Tray-App, Eltern bestätigen → Gutschrift (bestehende Tagesausnahme).
+- **Aufgaben → Zeit verdienen:** entschieden, siehe „Aufgaben → Zeit verdienen (K6)“ (Ziel jetzt 0.50).
 - **Weich-Modus:** je Kind wählbar – bei Zeitende nur warnen und Eltern informieren statt sperren (für Ältere).
 - **Weitere Alarmkanäle:** ntfy, generischer Webhook, Matrix für Push-Alarme und Anfragen; nur Hinweis + Link,
   kein Inhalt; Kanäle tragen Eltern selbst ein.
@@ -4117,3 +4148,7 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Geräteübersicht) und Feature vorschlagen/Feature-Inbox. Release Notes, News DE/EN; Roadmap `nintendo-switch` und
   `feature-requests` stehen schon auf 0.49. Getestet: Adrian auf dev.kidctl.de mit echtem Nintendo-Konto (Verbindung,
   Zuordnung, Anzeige) und Feature-Mail an features@kidctl.de; Server-/Agent-/Tray-Tests, Doku-Parität, Hugo.
+- 2026-11-30: K6 „Aufgaben → Zeit verdienen“ per /grill-me mit Adrian entschieden (Abschnitt unter
+  Bildschirmzeit): Familienliste mit Zuweisung, wiederholbar/einmalig, Meldung aus der Tray-App, Chat-Eintrag
+  `chore_done` mit Bestätigen/Ablehnen, Gutschrift in die Tagesausnahme (nach Fensterende für morgen), Obergrenze je
+  Kind, Verfall nach 7 Tagen. Ziel 0.50.

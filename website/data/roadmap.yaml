@@ -179,7 +179,7 @@
     de: "Eltern schicken Wünsche für neue Funktionen direkt aus der Weboberfläche an das Entwicklungsteam."
     en: "Parents send wishes for new features to the development team right from the web interface."
 - id: chores
-  status: planned
+  status: in_progress
   title: { de: "Aufgaben gegen Bildschirmzeit", en: "Chores for screen time" }
   text:
     de: "Das Kind meldet erledigte Aufgaben, Eltern bestätigen und schreiben Zeit gut."
