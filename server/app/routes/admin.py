@@ -27,7 +27,7 @@ from .. import (
 )
 from .. import lock as lk
 from .. import schedule as sch
-from .. import applimits, nintendo, timebank
+from .. import applimits, chores, nintendo, timebank
 from kidctl_common import applimits as al
 from ..i18n import N_, _
 from ..middleware import csp
@@ -131,7 +131,8 @@ def _child_page(request: Request, db: Session, child: Child, tab: str = "heute",
                    n_allowed=len(programs.allowed_keys(db, child.id)), max_extra=sch.MAX_EXTRA,
                    lock_durations=lk.DURATIONS, max_grace=lk.MAX_GRACE_MINUTES,
                    app_limits=applimits.limit_rows(db, child.id, today),
-                   nintendo=nintendo.for_child(db, child.id) if settings.nintendo else [])
+                   nintendo=nintendo.for_child(db, child.id) if settings.nintendo else [],
+                   chores_today=chores.earned(db, child.id, today))
     elif tab == "zeiten":
         ctx.update(rules=sch.rules_by_day(child), groups=sch.GROUPS, weekday_names=i18n.weekday_names(),
                    differs=sch.group_differs(child), max_quota=sch.MAX_QUOTA, fmt_minutes=sch.fmt_minutes,
@@ -177,6 +178,20 @@ def child_detail(child_id: int, request: Request, db: Session = Depends(get_db))
 @router.get("/children/{child_id}/zeiten")
 def child_times(child_id: int, request: Request, db: Session = Depends(get_db)):
     return _child_page(request, db, _get_or_404(db, Child, child_id), "zeiten")
+
+
+@router.post("/children/{child_id}/chore-cap", dependencies=[Depends(csrf_protect)])
+async def child_chore_cap(child_id: int, request: Request, cap: str = Form(""), db: Session = Depends(get_db)):
+    """Obergrenze je Tag für Aufgaben-Gutschriften; leer = keine Grenze."""
+    child = _get_or_404(db, Child, child_id)
+    try:
+        child.chore_cap_minutes = sch.parse_minutes(cap, _("Obergrenze"), 480) if cap.strip() else None
+    except sch.ScheduleError as e:
+        db.rollback()
+        return _child_page(request, db, child, "zeiten", status_code=400, chore_error=str(e))
+    db.commit()
+    await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
+    return _redirect(f"/children/{child_id}/zeiten?saved=chores#aufgaben")
 
 
 @router.get("/children/{child_id}/internet")
@@ -381,6 +396,8 @@ def child_stats(child_id: int, request: Request, range: int = 7, db: Session = D
     return render(request, "stats.html", child=child, tab="stats", **_child_head(db, child), bars=bars, scale=scale, sums=stats.week_sums(bars),
                   apps=app_rows, app_days=app_days, app_scale=max([r.minutes for r in app_rows] + [1]),
                   switch=switch, switch_scale=max([m for _d, m in switch] + [1]),
+                  chore_days=sorted(chores.earned_by_day(db, child.id, sch.today_local() - timedelta(days=stats.DAYS - 1)).items(),
+                                    reverse=True),
                   fmt_minutes=sch.fmt_minutes, weekday_names=i18n.weekday_names())
 
 
@@ -452,7 +469,8 @@ def _chat_ctx(db: Session, child: Child) -> dict:
     return dict(child=child, messages=_chat_messages(db, child),
                 sender_name=lambda m: chat.sender_name(db, m, child),
                 weekday_names=i18n.weekday_names(), fmt_minutes=sch.fmt_minutes,
-                max_extra=sch.MAX_EXTRA, has_device=bool(chat.device_ids_for_child(db, child.id)))
+                max_extra=sch.MAX_EXTRA, has_device=bool(chat.device_ids_for_child(db, child.id)),
+                today=sch.today_local())
 
 
 @router.get("/children/{child_id}/chat")
@@ -533,6 +551,28 @@ async def child_access_decide(child_id: int, msg_id: int, request: Request, acti
     await chat.push_to_child(db, msg)
     if msg.status == "approved":
         await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
+    return _redirect(f"/children/{child_id}/chat#m{msg.id}")
+
+
+@router.post("/children/{child_id}/chores/{msg_id}")
+async def child_chore_decide(child_id: int, msg_id: int, request: Request, action: str = Form(...),
+                             minutes: str = Form(""), sess: ParentSession = Depends(csrf_protect),
+                             db: Session = Depends(get_db)):
+    """Aufgabe erledigt: bestätigen (Minuten anpassbar) oder ablehnen."""
+    child = _get_or_404(db, Child, child_id)
+    msg = _get_or_404(db, Message, msg_id)
+    if msg.child_id != child.id or action not in {"approve", "reject"}:
+        raise HTTPException(404)
+    try:
+        value = None
+        if action == "approve" and minutes.strip():
+            value = sch.parse_minutes(minutes, _("Minuten"), chores.MAX_MINUTES)
+        chores.decide(db, msg, sess.parent_id, action == "approve", value)
+    except (chores.ChoreError, sch.ScheduleError) as e:
+        db.rollback()
+        return render(request, "chat.html", status_code=400, tab="chat", **_child_head(db, child), **_chat_ctx(db, child), error=str(e))
+    await chat.push_to_child(db, msg)
+    await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     return _redirect(f"/children/{child_id}/chat#m{msg.id}")
 
 

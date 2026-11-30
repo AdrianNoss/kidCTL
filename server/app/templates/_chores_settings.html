@@ -1,0 +1,51 @@
+{# Einstellungen → Aufgaben (K6): Familienliste mit Zuweisung je Kind #}
+{% macro chore_fields(c, prefix) %}
+  <label>{{ _("Aufgabe") }} <input name="name" maxlength="100" required value="{{ c.name if c else '' }}" placeholder="{{ _('z. B. Zimmer aufräumen') }}"></label>
+  <label>{{ _("Minuten") }} <input type="number" name="minutes" min="1" max="240" required class="short" value="{{ c.minutes if c else 15 }}"></label>
+  <label>{{ _("Wie oft") }}
+    <select name="per_day">
+      <option value="0"{{ " selected" if c and c.per_day == 0 }}>{{ _("einmalig") }}</option>
+      {% for n in range(1, 6) %}<option value="{{ n }}"{{ " selected" if (c.per_day if c else 1) == n }}>{{ _("höchstens {n}× pro Tag").format(n=n) }}</option>{% endfor %}
+    </select></label>
+  <label class="check"><input type="checkbox" name="games" value="1"{{ " checked" if c and c.games }}> {{ _("zählt auch für Spiele") }}</label>
+  <fieldset class="row"><legend>{{ _("Für") }}</legend>
+    {% for ch in chore_children %}<label class="check"><input type="checkbox" name="child_{{ ch.id }}" value="1"{{ " checked" if (ch.id in c.child_ids if c else True) }}> {{ ch.name }}</label>{% endfor %}
+  </fieldset>
+{% endmacro %}
+<section class="card" id="aufgaben">
+  <div class="card-head"><h2>{{ _("Aufgaben") }}</h2></div>
+  {% if saved == "chores" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
+  <p>{{ _("Euer Kind meldet eine erledigte Aufgabe in der kidCTL-App, ihr bestätigt sie im Chat – dann gibt es die Minuten als Gutschrift. Nach dem Ende der heute erlaubten Zeit gilt die Gutschrift für morgen.") }}</p>
+  {% for name in chore_unsupported %}<p class="warn"><small>{{ _("Für Aufgaben braucht der Rechner von {name} kidCTL 0.50 oder neuer.").format(name=name) }}</small></p>{% endfor %}
+  {% if chore_error %}<p class="error">{{ chore_error }}</p>{% endif %}
+  {% if chores %}
+  <table class="responsive">
+    {% for c in chores %}
+    <tr><td><strong>{{ c.name }}</strong><br><small class="muted">{{ _("+{n} min").format(n=c.minutes) }}{% if c.games %} · {{ _("auch Spiele") }}{% endif %} · {{ _("einmalig") if c.per_day == 0 else _("höchstens {n}× pro Tag").format(n=c.per_day) }}</small></td>
+      <td data-label="{{ _('Für') }}">{{ chore_children | selectattr("id", "in", c.child_ids) | map(attribute="name") | join(", ") or _("niemand") }}</td>
+      <td class="right">
+        <details>
+          <summary>{{ _("Bearbeiten") }}</summary>
+          <form method="post" action="/settings/chores/{{ c.id }}" class="row bottom">
+            <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+            {{ chore_fields(c, c.id) }}
+            <button type="submit" class="secondary small">{{ _("Speichern") }}</button>
+          </form>
+          <form method="post" action="/settings/chores/{{ c.id }}/delete" class="inline">
+            <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+            <button type="submit" class="danger small">{{ _("Entfernen") }}</button>
+          </form>
+        </details>
+      </td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">{{ _("Noch keine Aufgaben.") }}</p>{% endif %}
+  {% if chore_children %}
+  <h3>{{ _("Aufgabe hinzufügen") }}</h3>
+  <form method="post" action="/settings/chores" class="row bottom">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    {{ chore_fields(None, "new") }}
+    <button type="submit" class="secondary">{{ _("Hinzufügen") }}</button>
+  </form>
+  {% else %}<p class="muted">{{ _("Legt zuerst ein Kind an.") }}</p>{% endif %}
+</section>

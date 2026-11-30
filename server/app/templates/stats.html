@@ -42,6 +42,17 @@
   </details>
 </section>
 
+{% if chore_days %}
+<section class="card" id="aufgaben">
+  <div class="card-head"><h2>{{ _("Aufgaben") }}</h2></div>
+  <p class="muted"><small>{{ _("Durch bestätigte Aufgaben gutgeschriebene Minuten je Tag.") }}</small></p>
+  <table>
+    <tr><th>{{ _("Tag") }}</th><th class="right">{{ _("verdient") }}</th></tr>
+    {% for day, minutes in chore_days %}<tr><td>{{ fmt_date(day, with_weekday=True, year=False) }}</td><td class="right">{{ fmt_minutes(minutes) }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+
 {% if switch %}
 <section class="card viz" id="nintendo">
   <div class="card-head"><h2>{{ _("Nintendo Switch") }}</h2><span class="pill warn">{{ _("experimentell") }}</span></div>

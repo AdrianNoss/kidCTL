@@ -33,6 +33,11 @@ def today_local() -> date:
     return datetime.now(ZoneInfo(settings.timezone)).date()
 
 
+def now_local() -> datetime:
+    """Jetzt in der Heimat-Zeitzone (ohne Zeitzone, wie die Uhrzeiten der Regeln)."""
+    return datetime.now(ZoneInfo(settings.timezone)).replace(tzinfo=None)
+
+
 def parse_time(raw: str, label: str) -> time:
     try:
         return time.fromisoformat(raw.strip())

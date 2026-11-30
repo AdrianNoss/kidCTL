@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from kidctl_common import protocol as p
 
 from . import access
-from . import applimits
+from . import applimits, chores
 from . import lock as lk
 from . import schedule as sch
 from . import timebank
@@ -76,6 +76,7 @@ def build_policy(db: Session, device_id: int) -> p.Policy:
             lock_grace_seconds=(child.lock_grace_minutes if child.lock_grace_minutes is not None else 1) * 60,
             locked_until=child.locked_until.replace(tzinfo=timezone.utc) if lk.is_locked(child) and child.locked_until else None,
             temp_grants=access.temp_grants(db, child.id),
+            **chores.policy_fields(db, child, today),
         ))
     body = p.Policy(version="", timezone=settings.timezone, users=users, children=children)
     if proto is not None and proto < 2:
@@ -204,6 +205,19 @@ def usage_update_payloads(db: Session, changed: set[tuple[int, date]], source_de
         for device_id in device_ids_for_child(db, child_id) - {source_device}:
             if manager.is_online(device_id):
                 out.append((device_id, usage_update(db, device_id, child_id, day).model_dump(mode="json")))
+    return out
+
+
+def policy_payloads(db: Session, device_ids: set[int]) -> list[tuple[int, dict]]:
+    """Geänderte Policies für die online-Geräte ``device_ids`` – ohne zu senden (Aufruf aus Worker-Threads)."""
+    out = []
+    for device_id in sorted(device_ids):
+        dev = db.get(Device, device_id)
+        if dev is None or not manager.is_online(device_id):
+            continue
+        pol = build_policy(db, device_id)
+        if pol.version != dev.policy_version:
+            out.append((device_id, pol.model_dump(mode="json")))
     return out
 
 

@@ -1,6 +1,6 @@
 {% if not messages %}<p class="muted">{{ _("Noch keine Nachrichten.") }}</p>{% endif %}
 {% for m in messages %}
-<div class="msg {{ 'from-child' if m.from_child else 'from-parent' }}{% if m.kind in ('extension_request', 'access_request') %} request{% endif %}" id="m{{ m.id }}">
+<div class="msg {{ 'from-child' if m.from_child else 'from-parent' }}{% if m.kind in ('extension_request', 'access_request', 'chore_done') %} request{% endif %}" id="m{{ m.id }}">
   <div class="meta">{{ sender_name(m) }} · {{ m.created_at | localtime }}</div>
   {% if m.kind == "extension_request" %}
     {% set day = fmt_date(m.request_day, with_weekday=True, year=False) %}
@@ -65,6 +65,39 @@
     <div><span class="pill ok">{{ _("Heute erlaubt") if m.access_scope == "today" else _("Dauerhaft erlaubt") }}</span>{% if m.access_scope == "permanent" %} <span class="muted">{{ _("– zurücknehmen unter „Websites“ in den Einstellungen") if m.access_kind == "domain" else _("– zurücknehmen unter „Programme“ in den Einstellungen") }}</span>{% endif %}</div>
     {% elif m.status == "rejected" %}
     <div><span class="pill warn">{{ _("Abgelehnt") }}</span></div>
+    {% endif %}
+  {% elif m.kind == "chore_done" %}
+    <div><strong>{{ _("Aufgabe erledigt:") }}</strong> {{ m.chore_name }} <span class="muted">({{ _("+{n} min").format(n=m.requested_minutes or 0) }}{% if m.chore_games %}, {{ _("auch Spiele") }}{% endif %})</span></div>
+    {% if m.body %}<div class="body">„{{ m.body }}“</div>{% endif %}
+    {% if m.status == "pending" %}
+    <div class="actions">
+      <form method="post" action="/children/{{ child.id }}/chores/{{ m.id }}" class="inline">
+        <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="approve">
+        <button type="submit" class="small">{{ _("Bestätigen") }}</button>
+      </form>
+      <form method="post" action="/children/{{ child.id }}/chores/{{ m.id }}" class="inline">
+        <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="reject">
+        <button type="submit" class="small danger">{{ _("Ablehnen") }}</button>
+      </form>
+      <details>
+        <summary>{{ _("Anpassen …") }}</summary>
+        <form method="post" action="/children/{{ child.id }}/chores/{{ m.id }}" class="row">
+          <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="approve">
+          <label>+ <input type="number" name="minutes" min="0" max="240" step="5" value="{{ m.requested_minutes or 0 }}" class="short"> {{ _("min") }}</label>
+          <button type="submit" class="small secondary">{{ _("Angepasst bestätigen") }}</button>
+        </form>
+      </details>
+    </div>
+    {% elif m.status == "approved" %}
+    {% set target = (_("heute") if m.credit_day == today else _("für morgen") if m.credit_day and m.credit_day > today else fmt_date(m.credit_day)) if m.credit_day else "" %}
+    <div><span class="pill ok">{{ _("Bestätigt") }}</span> <span class="muted">{{ _("+{n} min").format(n=m.approved_minutes or 0) }} {{ target }}{% if m.credit_capped %} – {{ _("gekappt, Tageshöchstwert erreicht") }}{% endif %}</span></div>
+    {% elif m.status == "rejected" %}
+    <div><span class="pill warn">{{ _("Abgelehnt") }}</span></div>
+    {% elif m.status == "expired" %}
+    <div><span class="pill">{{ _("Verfallen (nach 7 Tagen nicht bestätigt)") }}</span></div>
     {% endif %}
   {% else %}
     <div class="body">{{ m.body }}</div>

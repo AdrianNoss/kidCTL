@@ -523,6 +523,8 @@ class Child(FamilyScoped, Base):
     bank_cap_minutes: Mapped[int] = mapped_column(Integer, default=30)
     bank_expiry_days: Mapped[int] = mapped_column(Integer, default=7)
     bank_since: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Aufgaben (K6): höchstens so viele Minuten je Tag durch Aufgaben, None = keine Obergrenze
+    chore_cap_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     rules: Mapped[list[WeekdayRule]] = relationship(
@@ -908,6 +910,44 @@ class Message(FamilyScoped, Base):
     access_key: Mapped[str | None] = mapped_column(Matchable("message.access_key"), nullable=True)
     access_name: Mapped[str | None] = mapped_column(Sealed("message.access_name"), nullable=True)
     access_scope: Mapped[str | None] = mapped_column(String(16), nullable=True)  # permanent | today
+    # Nur für chore_done (Aufgabe erledigt, K6): request_day = Tag der Meldung, requested_minutes = Wert der
+    # Aufgabe, approved_minutes = gutgeschrieben, credit_day = Tag der Gutschrift
+    chore_id: Mapped[int | None] = mapped_column(ForeignKey("chore.id", ondelete="SET NULL"), nullable=True,
+                                                 index=True)
+    chore_name: Mapped[str | None] = mapped_column(Sealed("message.chore_name"), nullable=True)
+    chore_games: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    credit_day: Mapped[date | None] = mapped_column(Date, nullable=True)
+    credit_capped: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
+
+class Chore(FamilyScoped, Base):
+    """Aufgabe der Familie (K6): Das Kind meldet sie als erledigt, Eltern bestätigen, Minuten werden gutgeschrieben.
+    ``per_day`` = höchstens so oft je Tag und Kind, 0 = einmalig (nach Bestätigung archiviert)."""
+    __tablename__ = "chore"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(Sealed("chore.name"))
+    minutes: Mapped[int] = mapped_column(Integer)
+    games: Mapped[bool] = mapped_column(Boolean, default=False)   # zählt auch für Spiele
+    per_day: Mapped[int] = mapped_column(Integer, default=1)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    assignments: Mapped[list[ChoreChild]] = relationship(cascade="all, delete-orphan", order_by="ChoreChild.id")
+
+    @property
+    def child_ids(self) -> set[int]:
+        return {a.child_id for a in self.assignments}
+
+
+class ChoreChild(FamilyScoped, Base):
+    """Zuweisung einer Aufgabe an ein Kind."""
+    __tablename__ = "chore_child"
+    __table_args__ = (UniqueConstraint("chore_id", "child_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    chore_id: Mapped[int] = mapped_column(ForeignKey("chore.id", ondelete="CASCADE"), index=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("child.id", ondelete="CASCADE"), index=True)
 
 
 class NintendoLink(FamilyScoped, Base):

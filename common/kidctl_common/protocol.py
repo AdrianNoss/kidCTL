@@ -146,6 +146,20 @@ class AccessRequest(BaseModel):
     reason: str = Field(default="", max_length=MAX_BODY)
 
 
+MAX_CHORE_NOTE = 200
+
+
+class ChoreDone(BaseModel):
+    """Agent -> Server: Das Kind meldet eine Aufgabe als erledigt (K6, ergänzt 2026-11-30; nur Agenten mit
+    ``FEATURE_CHORES``). ``day`` = lokaler Tag der Meldung (zählt gegen „N× pro Tag“), ``note`` optional."""
+    type: Literal["chore_done"] = "chore_done"
+    client_msg_id: str = Field(min_length=8, max_length=64)
+    username: str = Field(max_length=64)
+    chore_id: int = Field(ge=1)
+    day: date
+    note: str = Field(default="", max_length=MAX_CHORE_NOTE)
+
+
 class ChatSync(BaseModel):
     """Agent -> Server: Verlauf ab ``after_id`` für einen Linux-User anfordern."""
     type: Literal["chat_sync"] = "chat_sync"
@@ -157,7 +171,7 @@ ACK_RATE_LIMITED = "rate_limited"
 
 
 class Ack(BaseModel):
-    """Server -> Agent: Bestätigung für ``chat_send``/``extension_request``/``access_request``.
+    """Server -> Agent: Bestätigung für ``chat_send``/``extension_request``/``access_request``/``chore_done``.
 
     ``ok=False`` mit ``error`` = endgültig abgelehnt (z. B. User keinem Kind zugeordnet);
     der Agent verwirft die Nachricht dann ebenfalls. Bei ``error=ACK_RATE_LIMITED`` (zu viele Nachrichten
@@ -181,7 +195,7 @@ class ChatMessage(BaseModel):
     child_id: int
     from_child: bool
     sender_name: str
-    kind: Literal["text", "extension_request", "access_request"]
+    kind: Literal["text", "extension_request", "access_request", "chore_done"]
     body: str
     created_at: datetime  # UTC
     request_day: date | None = None
@@ -196,6 +210,13 @@ class ChatMessage(BaseModel):
     access_key: str | None = None
     access_name: str | None = None
     access_scope: AccessScope | None = None   # bei Genehmigung: dauerhaft bzw. nur heute
+    # Nur für chore_done (Aufgabe erledigt, ergänzt 2026-11-30): ``requested_minutes`` = Wert der Aufgabe,
+    # ``approved_minutes`` = gutgeschrieben, ``credit_day`` = Tag der Gutschrift (heute oder morgen),
+    # ``credit_capped`` = wegen der Obergrenze je Tag gekappt
+    chore_name: str | None = None
+    chore_games: bool | None = None
+    credit_day: date | None = None
+    credit_capped: bool | None = None
 
 
 # ---------- Policy & Nutzungszeit ----------
@@ -280,6 +301,17 @@ class AppLimit(BaseModel):
 LimitSeconds = dict[Annotated[str, Field(max_length=512)], Annotated[int, Field(ge=0, le=2 * 86400)]]
 
 
+class ChoreDef(BaseModel):
+    """Aufgabe für die Tray-App (K6, ergänzt 2026-11-30). ``per_day`` = höchstens so oft je Tag, 0 = einmalig.
+    ``used`` = offene und bestätigte Meldungen am Tag ``ChildPolicy.chore_day`` (einmalig: insgesamt)."""
+    id: int
+    name: str = Field(max_length=100)
+    minutes: int = Field(ge=1, le=240)
+    games: bool = False
+    per_day: int = Field(default=1, ge=0, le=20)
+    used: int = Field(default=0, ge=0)
+
+
 class ChildPolicy(BaseModel):
     id: ChildId
     name: str
@@ -303,6 +335,11 @@ class ChildPolicy(BaseModel):
     free_apps: list[Annotated[str, Field(max_length=512)]] = Field(default=[], max_length=2000)
     # Limits je Programm/Kategorie (ergänzt 2026-11-25); ältere Agenten ignorieren das Feld
     app_limits: list[AppLimit] = Field(default=[], max_length=20)
+    # Aufgaben (K6, ergänzt 2026-11-30); ältere Agenten ignorieren die Felder. Zählung und Rest gelten für
+    # ``chore_day``; ``chore_left_minutes`` = heute noch verdienbar (None = keine Obergrenze).
+    chores: list[ChoreDef] = Field(default=[], max_length=50)
+    chore_day: date | None = None
+    chore_left_minutes: int | None = None
 
     def programs_on(self, day: date) -> list[str]:
         """Freigegebene Programme an ``day``: dauerhafte plus „nur heute“."""
@@ -346,6 +383,7 @@ class Relocate(BaseModel):
 FEATURE_SELF_UPDATE = "self_update"
 FEATURE_FREE_APPS = "free_apps"   # Agent wertet ``ChildPolicy.free_apps`` aus (ab 0.48)
 FEATURE_APP_LIMITS = "app_limits"   # Agent wertet ``ChildPolicy.app_limits`` aus (ab 0.48)
+FEATURE_CHORES = "chores"   # Tray-App meldet Aufgaben (``chore_done``), Agent zeigt ``chore_done``-Einträge (ab 0.50)
 
 
 class UpdateNow(BaseModel):
@@ -489,7 +527,7 @@ class IntegrityReport(BaseModel):
 
 
 AgentMessage = Annotated[
-    Union[Hello, Ping, Pong, ReportUsers, ChatSend, ExtensionRequest, AccessRequest, ChatSync, PolicyAck,
+    Union[Hello, Ping, Pong, ReportUsers, ChatSend, ExtensionRequest, AccessRequest, ChoreDone, ChatSync, PolicyAck,
           UsageReport, ReportApps, BlockedReport, IntegrityReport, AppUsageReport,
           UpdateStatus],
     Field(discriminator="type")]

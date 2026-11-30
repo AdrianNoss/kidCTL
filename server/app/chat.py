@@ -36,6 +36,8 @@ def to_wire(db: Session, msg: Message) -> p.ChatMessage:
         request_target=msg.request_target if msg.kind == "extension_request" else None,
         access_kind=msg.access_kind, access_key=msg.access_key, access_name=msg.access_name,
         access_scope=msg.access_scope,
+        chore_name=msg.chore_name, chore_games=msg.chore_games, credit_day=msg.credit_day,
+        credit_capped=msg.credit_capped,
     )
 
 
@@ -86,7 +88,8 @@ def pending_count(db: Session) -> dict[int, int]:
             Message.request_day >= sch.today_local())
         .group_by(Message.child_id)).all())
     for child_id, n in db.execute(select(Message.child_id, func.count()).where(
-            Message.kind == "access_request", Message.status == "pending").group_by(Message.child_id)):
+            Message.kind.in_(("access_request", "chore_done")), Message.status == "pending")
+            .group_by(Message.child_id)):
         out[child_id] = out.get(child_id, 0) + n
     return out
 
@@ -108,9 +111,13 @@ def notify_parents_new(db: Session, msg: Message) -> None:
             return text.format(name=name, what=", ".join(parts))
         if m.kind == "access_request":
             return _("{name} bittet um Freigabe: {what}").format(name=name, what=m.access_name)
+        if m.kind == "chore_done":
+            return _("{name} hat eine Aufgabe erledigt: {what}").format(name=name, what=m.chore_name)
         return _("Nachricht von {name}").format(name=name)
 
     def body() -> str:
+        if m.kind == "chore_done" and not m.body:
+            return _("+{n} min nach deiner Bestätigung").format(n=m.requested_minutes or 0)
         if m.kind == "access_request" and not m.body:
             text = (_("Anfrage für die Website {name}") if m.access_kind == "domain"
                     else _("Anfrage für das Programm {name}"))

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from .. import access, chat, integrity, nowplaying, policy, programs, selfupdate, stats, webfilter
+from .. import access, chat, chores, integrity, nowplaying, policy, programs, selfupdate, stats, webfilter
 from ..config import settings
 from ..db import get_platform_db
 from ..tenant import family_session, platform_session, set_family
@@ -226,9 +226,13 @@ def _process(family_id: int, device_id: int, msg, last_seen: datetime) -> _Outco
 
         if isinstance(msg, p.Ping):
             out.reply.append(p.Pong())
-        elif isinstance(msg, (p.ChatSend, p.ExtensionRequest, p.AccessRequest)):
+        elif isinstance(msg, (p.ChatSend, p.ExtensionRequest, p.AccessRequest, p.ChoreDone)):
             if isinstance(msg, p.AccessRequest):
                 ack, new = access.receive(db, device_id, msg)
+            elif isinstance(msg, p.ChoreDone):
+                ack, new = chores.receive(db, device_id, msg)
+                if new is not None:   # Zählung „N× pro Tag“ an alle Geräte des Kindes
+                    out.push += policy.policy_payloads(db, chat.device_ids_for_child(db, new.child_id))
             else:
                 ack, new = chat.receive_from_agent(db, device_id, msg)
             out.reply.append(ack)
