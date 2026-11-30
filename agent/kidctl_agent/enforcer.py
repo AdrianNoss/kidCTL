@@ -14,6 +14,7 @@ from .sessions import SessionInfo
 from kidctl_common import i18n
 from kidctl_common.i18n import _, ngettext
 
+from .trust import SCREEN, ScreenTexts, TrustNotifier
 from .rules import BLOCKED, LOCKED, REASON_TEXT, Decision
 
 log = logging.getLogger("kidctl.enforcer")
@@ -37,6 +38,7 @@ class Enforcer:
         self.ending_reason: dict[str, str | None] = {}  # User -> Grund des laufenden Countdowns
         self.reminded: set[str] = set()        # Erinnerung 1 min vor Abmeldung (lange Vorwarnung)
         self.recover_at: float | None = None
+        self.trust = TrustNotifier(desktop, lang_of)   # Vertrauensmodus: Hinweise statt Abmeldung
 
     async def step(self, day: date, sessions: list[SessionInfo], decisions: dict[str, Decision]) -> None:
         """``decisions`` enthält nur zugeordnete User; alle anderen bleiben unangetastet."""
@@ -63,6 +65,9 @@ class Enforcer:
                         await self.desktop.notify(user, uid, _("Wieder freigegeben") if unlocked else _("Bildschirmzeit verlängert"),
                                                   _("Noch {time}.").format(time=_fmt(d.remaining_seconds)))
                     await self._warn(user, uid, day, d.remaining_seconds)
+                    if d.soft_seconds is not None and d.soft_seconds < d.remaining_seconds:
+                        await self.trust.step(user, uid, day, SCREEN, d.soft_seconds, True, ScreenTexts(),
+                                              on_action=self.on_request)
                     continue
 
                 if user not in self.deadline and user not in self.hard:

@@ -319,3 +319,15 @@ msgstr "Not confirmed"
 
 msgid "Verfallen (nicht bestätigt)"
 msgstr "Expired (not confirmed)"
+
+msgid "+{time} über der Zeit"
+msgstr "+{time} over time"
+
+msgid "Vertrauensmodus: Bist du über der Zeit, werden deine Eltern informiert"
+msgstr "Trust mode: if you go over your time, your parents are notified"
+
+msgid "Spielzeit: +{time} über der Zeit"
+msgstr "Game time: +{time} over time"
+
+msgid "{name}: +{time} über der Zeit"
+msgstr "{name}: +{time} over time"

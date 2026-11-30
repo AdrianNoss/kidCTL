@@ -340,6 +340,11 @@ class ChildPolicy(BaseModel):
     chores: list[ChoreDef] = Field(default=[], max_length=50)
     chore_day: date | None = None
     chore_left_minutes: int | None = None
+    # Vertrauensmodus (K13, ergänzt 2026-11-30): Kontingent, Spiele- und Programm-Limits nur warnen statt abmelden/
+    # schließen; nach ``trust_cap_minutes`` Überziehung (None = keine Notbremse) doch hart. Ältere Agenten ignorieren
+    # die Felder (setzen hart durch).
+    trust_mode: bool = False
+    trust_cap_minutes: int | None = Field(default=None, ge=0, le=480)
 
     def programs_on(self, day: date) -> list[str]:
         """Freigegebene Programme an ``day``: dauerhafte plus „nur heute“."""
@@ -384,6 +389,7 @@ FEATURE_SELF_UPDATE = "self_update"
 FEATURE_FREE_APPS = "free_apps"   # Agent wertet ``ChildPolicy.free_apps`` aus (ab 0.48)
 FEATURE_APP_LIMITS = "app_limits"   # Agent wertet ``ChildPolicy.app_limits`` aus (ab 0.48)
 FEATURE_CHORES = "chores"   # Tray-App meldet Aufgaben (``chore_done``), Agent zeigt ``chore_done``-Einträge (ab 0.50)
+FEATURE_TRUST = "trust"   # Agent wertet ``ChildPolicy.trust_mode``/``trust_cap_minutes`` aus (ab 0.50)
 
 
 class UpdateNow(BaseModel):

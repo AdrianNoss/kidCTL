@@ -669,6 +669,33 @@ Das Kind meldet eine erledigte Aufgabe, Eltern bestätigen, die Minuten werden g
 - **Tests:** pytest (Zählung, Verfall, Kappung, „für morgen“, zwei Eltern gleichzeitig, alte Agenten), Agent- und
   Tray-Socket-Tests, VM-Smoke Linux und Windows.
 
+### Vertrauensmodus (K13; entschieden 2026-11-30 per /grill-me, umgesetzt 2026-11-30, Ziel 0.50)
+
+Für ältere Kinder: Bei aufgebrauchter Zeit wird nur gewarnt und die Eltern werden informiert, statt abzumelden.
+Name „Vertrauensmodus“ (EN „Trust mode“).
+
+- **Schalter je Kind** unter *Kind → Zeiten*, gilt an allen Tagen (nicht je Wochentag/Vorlage), Standard aus.
+- **Was weich wird:** Bildschirmzeit-Kontingent (inkl. Gutschriften/Zeitkonto), Spiele-Limit und Limits je
+  Programm/Kategorie. **Hart bleiben:** Zeitfenster (Rahmen), Sperrzeiten und „Jetzt sperren“ samt Login-Sperre.
+- **Beim Kind:** Vorwarnungen wie bisher (Bildschirmzeit 15/5/1 min, Spiele/Programme 5/1 min), aber mit Text
+  „danach bist du über deiner Zeit, deine Eltern werden informiert“. Bei 0 einmal „aufgebraucht – deine Eltern werden
+  informiert“, danach alle 15 min Erinnerung „seit N min über der Zeit“ (Spiele/Programme nur, solange sie laufen).
+  Die Tray-App zeigt die Überziehung dauerhaft („+N min über der Zeit“). Keine Abmeldung, kein Schließen, keine
+  Login-Sperre wegen des Kontingents.
+- **Notbremse (optional, je Kind):** „spätestens nach +N min doch abmelden“ (leer = keine Grenze, Standard). Danach
+  greift der normale harte Ablauf; bei Spiele- und Programm-Limits je Limit für sich (Schließen).
+- **Bei den Eltern:** Push an alle Eltern beim Überschreiten und erneut bei +60 min, höchstens je Grenze
+  (Bildschirmzeit, Spiele, jedes Programm-Limit) und Tag; Link zur Kind-Seite (dort „Jetzt sperren“). Der Server
+  erkennt das aus den Nutzungsmeldungen aller Geräte (auch nachträglich nach Offline-Zeit, nur für heute). Übersicht
+  und *Heute* zeigen die Überziehung live mit Hinweis „Vertrauensmodus“; Statistik/Bericht wie bisher.
+- **Keine automatische Folge:** Überziehung wird nicht vom Folgetag abgezogen; Zeitkonto zahlt an solchen Tagen
+  nichts ein (kein Rest).
+- **Kompatibilität:** keine neue Protokollversion; Policy-Felder `trust_mode`, `trust_cap_minutes`, ältere Agenten
+  ignorieren sie und setzen weiter hart durch. Agenten ab 0.50 melden das Feature `trust`; ohne ein solches Gerät beim
+  Kind zeigt *Zeiten* einen Hinweis. Nintendo Switch ist nicht betroffen (Phase 2).
+- **Tests:** Agent-Unittests (Regeln, Hinweise, Notbremse, Spiele/Programme), pytest (Schalter, Push-Stufen,
+  Dedupe), Tray-Anzeige; VM-Smoke Linux und Windows.
+
 ### Zeitkonto (entschieden 2026-11-25, Planungssitzung; umgesetzt 2026-11-25)
 
 - **Je Kind** unter Kind → *Zeiten*, standardmäßig aus. Einstellungen: Anteil 25/50/100 % (Standard 50), höchstens
@@ -1838,7 +1865,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 
 **Etappe 3 – Belohnung, Benachrichtigung, Desktops (Ziel 0.49):**
 - **Aufgaben → Zeit verdienen:** entschieden, siehe „Aufgaben → Zeit verdienen (K6)“ (Ziel jetzt 0.50).
-- **Weich-Modus:** je Kind wählbar – bei Zeitende nur warnen und Eltern informieren statt sperren (für Ältere).
+- **Vertrauensmodus** (früher „Weich-Modus“): entschieden, siehe „Vertrauensmodus (K13)“ (Ziel jetzt 0.50).
 - **Weitere Alarmkanäle:** ntfy, generischer Webhook, Matrix für Push-Alarme und Anfragen; nur Hinweis + Link,
   kein Inhalt; Kanäle tragen Eltern selbst ein.
 - **Cinnamon und COSMIC** (Roadmap `desktops`).
@@ -4162,3 +4189,19 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Spielzeit, Kappung, Verfall, fremde IDs), Agent `test_chores.py` (Liste, Warteschlange, neuer Tag, Meldungen),
   Tray `test_chore_flow`, alle Suites grün, `alembic check`, Up-/Downgrade, Design-Review Einstellungen/Zeiten.
   Offen: VM-Smoke Linux und Windows.
+- 2026-11-30: K13 „Vertrauensmodus“ (vormals Weich-Modus) per /grill-me entschieden, siehe Abschnitt unter
+  Bildschirmzeit: Schalter je Kind; Kontingent, Spiele- und Programm-Limits weich, Zeitfenster/Sperrzeiten/„Jetzt
+  sperren“ hart; Erinnerung alle 15 min; Push an Eltern bei Überschreiten und +60 min; optionale Notbremse; keine
+  automatische Folge.
+- 2026-11-30: K13 Vertrauensmodus umgesetzt. Server: `child.trust_mode`/`trust_cap_minutes`, Tabelle `trust_notice`
+  (Migration 0035), Karte „Vertrauensmodus“ unter *Zeiten*, Policy-Felder, `app/trust.py` prüft nach jeder
+  Nutzungsmeldung Bildschirmzeit, Spielzeit und Programm-Limits von heute und schickt Push (Stufe 1 beim
+  Überschreiten, Stufe 2 bei +60 min), Überziehung in Übersicht/*Heute* mit Hinweis. Agent (Linux und Windows):
+  `rules.evaluate` liefert `soft_seconds`, hartes Ende = Rahmen/Sperrzeit/Notbremse (`hard_seconds`), Spiele- und
+  Programm-Limits schließen nur noch an der Notbremse; `trust.TrustNotifier` (Vorwarnungen, „aufgebraucht“, alle
+  15 min Erinnerung, Spiele/Programme nur während sie laufen); Feature `trust`. Tray: „+N min über der Zeit“, Zeile
+  „Vertrauensmodus“, kein Countdown-Fenster am weichen Ende (Windows). Getestet: Server `test_trust.py` (Einstellung,
+  Policy, Altgeräte-Hinweis, Push-Stufen je Grenze, Dedupe, Anzeige), Agent `test_trust.py` (Regeln, Notbremse,
+  Hinweise, keine Abmeldung, Tray-Zustand, Spiele/Limits), Tray `test_texts.py`, alle Suites grün; Migration gegen
+  Alt-Schema mit Daten (0034 → 0035, `alembic check`, Down-/Upgrade); Design-Review Zeiten/Heute/Übersicht ohne
+  Befund. Offen: VM-Smoke Linux und Windows.

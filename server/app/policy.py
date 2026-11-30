@@ -77,6 +77,7 @@ def build_policy(db: Session, device_id: int) -> p.Policy:
             locked_until=child.locked_until.replace(tzinfo=timezone.utc) if lk.is_locked(child) and child.locked_until else None,
             temp_grants=access.temp_grants(db, child.id),
             **chores.policy_fields(db, child, today),
+            trust_mode=child.trust_mode, trust_cap_minutes=child.trust_cap_minutes,
         ))
     body = p.Policy(version="", timezone=settings.timezone, users=users, children=children)
     if proto is not None and proto < 2:

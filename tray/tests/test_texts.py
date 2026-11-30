@@ -65,3 +65,24 @@ def test_app_limit_lines():
     assert any(line.startswith("Browser: noch") and "40" in line for line in lines)
     assert "Discord: für heute aufgebraucht" in lines
     assert not any(line.startswith(("Browser", "Discord")) for line in texts.detail_lines(st()))
+
+
+def test_trust_mode_overtime():
+    over = st(trust=True, remaining_seconds=0, over_seconds=25 * 60, used_seconds=85 * 60, game_limit_minutes=30,
+              game_used_seconds=40 * 60, game_over_seconds=10 * 60,
+              limits=[t.TrayLimit(name="Browser", minutes=10, used_seconds=15 * 60)])
+    assert texts.level(over) == "warning"
+    assert texts.status_line(over) == "+25 min über der Zeit"
+    lines = texts.detail_lines(over)
+    assert "Vertrauensmodus: Bist du über der Zeit, werden deine Eltern informiert" in lines
+    assert "Spielzeit: +10 min über der Zeit" in lines and "Browser: +5 min über der Zeit" in lines
+    assert texts.status_line(st(trust=True)) == "Noch 45 min (heute bis 20:00 Uhr)"
+
+
+def test_trust_mode_no_countdown_window():
+    from kidctl_tray.countdown import CountdownTracker
+    tr = CountdownTracker(clock=lambda: 0.0)
+    tr.update(st(trust=True, remaining_seconds=30, gaming=True, game_limit_minutes=1, game_used_seconds=30))
+    assert tr.due() is None
+    tr.update(st(remaining_seconds=30))
+    assert tr.due().kind == "warn"

@@ -59,7 +59,8 @@ def local_users() -> list[p.LocalUser]:
 
 class Agent(AgentCore):
     admin_text = "Admin (wheel/sudo)"
-    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES)
+    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
+                p.FEATURE_TRUST)
 
     def __init__(self, logind, desktop, device: dict | None = None, tray_path: str | None = None) -> None:
         super().__init__(logind, desktop, device)
@@ -135,11 +136,12 @@ class Agent(AgentCore):
         for s in sessions:
             if not (s.is_user_session and s.user in decisions and decisions[s.user].allowed):
                 continue
-            remaining = self.game_remaining(s.user, day)
+            remaining = self.game_hard(s.user, day)
             procs = self._game_processes(s.uid, s.user) if remaining is not None and remaining <= 0 else []
             await self.gamelimit.step(s.user, s.uid, day, remaining, s.user in self.gaming, procs)
+            await self.trust_limits(s.user, s.uid, day, s.user in self.gaming, self.limit_running.get(s.user, set()))
             if limits := self.app_limits(s.user):
-                exhausted = any(self.limit_remaining(s.user, day, lim) <= 0 for lim in limits)
+                exhausted = any((h := self.limit_hard(s.user, day, lim)) is not None and h <= 0 for lim in limits)
                 procs_by = self._limit_processes(s.uid, s.user) if exhausted else {}
                 await self.enforce_limits(s.user, s.uid, day, self.limit_running.get(s.user, set()), procs_by)
 

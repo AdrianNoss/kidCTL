@@ -10,7 +10,7 @@
     <p class="today-sub">{% if child.locked_until %}{{ _("bis {time}").format(time=child.locked_until | localtime) }}{% else %}{{ _("bis zur Freigabe") }}{% endif %}</p>
     {% elif status.overrun_minutes %}
     <p class="today-value">0:00 h</p>
-    <p class="today-sub"><span class="pill warn">{{ _("überzogen um {n} min").format(n=status.overrun_minutes) }}</span></p>
+    <p class="today-sub"><span class="pill warn">{{ (_("Vertrauensmodus: +{n} min über der Zeit") if child.trust_mode else _("überzogen um {n} min")).format(n=status.overrun_minutes) }}</span></p>
     {% else %}
     <p class="today-value">{{ fmt_minutes(status.remaining_minutes) }}</p>
     <p class="today-sub">{{ _("heute noch übrig") }}</p>

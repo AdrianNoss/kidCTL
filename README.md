@@ -36,6 +36,8 @@ child's computer the language of the desktop session is used.
   - Time bank: part of the unused minutes is allowed in addition on the following days (daily cap, expiry).
   - Chores: the child reports a finished chore in the tray app, the parents confirm it in the chat and the minutes
     are credited (optionally game time too, daily cap).
+  - Trust mode for older children: when time is used up, there are reminders instead of a sign-out, and the parents
+    get a push notification; allowed hours and blocked times still apply.
   - Also works offline with the last known rules.
 - **Game limit**: optional separate daily allowance for games (Steam, Heroic, Lutris, Bottles and apps in
   the "Games" group; on Windows also Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect and games started by a

@@ -43,6 +43,8 @@ def fmt_duration(seconds: int) -> str:
 
 
 def level(state: t.TrayState) -> str:
+    if state.allowed and state.trust and state.over_seconds:   # Vertrauensmodus: über der Zeit, aber erlaubt
+        return "warning"
     if not state.allowed or state.remaining_seconds <= 5 * 60:
         return "critical"
     if state.remaining_seconds <= 15 * 60:
@@ -58,6 +60,8 @@ def status_line(state: t.TrayState) -> str:
     if not state.allowed:
         reason = REASON.get(state.reason or "")
         return _(reason) if reason else _("Keine Bildschirmzeit")
+    if state.trust and state.over_seconds:
+        return _("+{time} über der Zeit").format(time=fmt_duration(state.over_seconds))
     if state.until:
         return _("Noch {time} (bis {end} Uhr)").format(time=fmt_duration(state.remaining_seconds),
                                                       end=f"{state.until:%H:%M}")
@@ -79,13 +83,21 @@ def detail_lines(state: t.TrayState) -> list[str]:
     if state.blocks:
         lines.append(_("Sperrzeiten: {list} Uhr").format(list=", ".join(
             f"{b.name + ' ' if b.name else ''}{b.start:%H:%M}–{b.end:%H:%M}" for b in state.blocks)))
-    if state.game_limit_minutes is not None:
+    if state.trust:
+        lines.append(_("Vertrauensmodus: Bist du über der Zeit, werden deine Eltern informiert"))
+    if state.game_limit_minutes is not None and state.trust and state.game_over_seconds:
+        lines.append(_("Spielzeit: +{time} über der Zeit").format(time=fmt_duration(state.game_over_seconds)))
+    elif state.game_limit_minutes is not None:
         left = max(0, state.game_limit_minutes * 60 - state.game_used_seconds)
         lines.append(_("Spielzeit: noch {left} von {total}").format(
             left=fmt_duration(left), total=fmt_duration(state.game_limit_minutes * 60))
             if left else _("Spielzeit für heute aufgebraucht"))
     for lim in state.limits:   # Limits je Programm/Kategorie (Name übersetzt der Agent)
         left = max(0, lim.minutes * 60 - lim.used_seconds)
+        if state.trust and not left and lim.used_seconds > lim.minutes * 60:
+            lines.append(_("{name}: +{time} über der Zeit").format(
+                name=lim.name, time=fmt_duration(lim.used_seconds - lim.minutes * 60)))
+            continue
         lines.append(_("{name}: noch {left} von {total}").format(
             name=lim.name, left=fmt_duration(left), total=fmt_duration(lim.minutes * 60))
             if left else _("{name}: für heute aufgebraucht").format(name=lim.name))

@@ -59,6 +59,12 @@ Per child (the child's page):
   allowed time has ended to tomorrow. Open and confirmed reports count towards "N× per day", rejected ones don't;
   open reports expire after 7 days. Under child → *Times* you can set a daily cap. The child's computer needs kidCTL
   0.50 or newer.
+- **Trust mode** (child → *Times*): for older children. When screen time, game time or a program limit is used up,
+  there is no sign-out and nothing is closed: the child gets notices (beforehand as usual, then every 15 min), you get
+  a push notification when the limit is exceeded and once more after one hour. *Today* and the overview show the
+  overtime. Allowed hours, blocked times and "Lock now" still apply. Optionally an emergency stop applies: after that
+  many minutes of overtime the child is signed out or the program is closed after all. Overtime is not deducted from
+  the next day. The child's computer needs kidCTL 0.50 or newer, older versions still sign out.
 - **Add time**: extra minutes, longer allowed hours or extra game time for
   a specific date. Extension and game time requests from the tray app can also be approved directly
   in the chat.

@@ -27,7 +27,7 @@ from .. import (
 )
 from .. import lock as lk
 from .. import schedule as sch
-from .. import applimits, chores, nintendo, timebank
+from .. import applimits, chores, nintendo, timebank, trust
 from kidctl_common import applimits as al
 from ..i18n import N_, _
 from ..middleware import csp
@@ -142,7 +142,7 @@ def _child_page(request: Request, db: Session, child: Child, tab: str = "heute",
                    holiday_region=cal.region,
                    max_blocks=sch.MAX_BLOCKS, old_devices=policy.old_protocol_devices(db, child),
                    bank=timebank.for_day(db, child, today, cal), tb=timebank,
-                   **_limit_ctx(db, child, devices, today),
+                   **_limit_ctx(db, child, devices, today), trust_old_devices=trust.old_devices(devices),
                    exceptions=db.scalars(select(DayException).where(
                        DayException.child_id == child.id, DayException.day >= today).order_by(DayException.day)).all())
     elif tab == "internet":
@@ -192,6 +192,21 @@ async def child_chore_cap(child_id: int, request: Request, cap: str = Form(""), 
     db.commit()
     await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     return _redirect(f"/children/{child_id}/zeiten?saved=chores#aufgaben")
+
+
+@router.post("/children/{child_id}/trust", dependencies=[Depends(csrf_protect)])
+async def child_trust(child_id: int, request: Request, trust_mode: str = Form(""), cap: str = Form(""),
+                      db: Session = Depends(get_db)):
+    """Vertrauensmodus (K13): Schalter und Notbremse (leer = keine)."""
+    child = _get_or_404(db, Child, child_id)
+    try:
+        trust.apply_settings(child, trust_mode == "1", cap)
+    except sch.ScheduleError as e:
+        db.rollback()
+        return _child_page(request, db, child, "zeiten", status_code=400, trust_error=str(e))
+    db.commit()
+    await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
+    return _redirect(f"/children/{child_id}/zeiten?saved=trust#vertrauen")
 
 
 @router.get("/children/{child_id}/internet")

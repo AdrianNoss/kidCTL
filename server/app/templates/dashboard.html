@@ -31,7 +31,7 @@
         </div>
       </div>
       <div class="kid-left">
-        {% if st.overrun_minutes %}<strong>0:00 h</strong><span class="pill warn">{{ _("überzogen um {n} min").format(n=st.overrun_minutes) }}</span>
+        {% if st.overrun_minutes %}<strong>0:00 h</strong><span class="pill warn">{{ (_("Vertrauensmodus: +{n} min über der Zeit") if c.trust_mode else _("überzogen um {n} min")).format(n=st.overrun_minutes) }}</span>
         {% else %}<strong>{{ fmt_minutes(st.remaining_minutes) }}</strong><span>{{ _("Rest") }}</span>{% endif %}
       </div>
     </div>

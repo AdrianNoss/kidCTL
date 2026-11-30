@@ -16,6 +16,7 @@
       - "Ferienvorlage für Schulferien, Feiertage gelten wie ein Wochenendtag"
       - "Zeitkonto: nicht genutzte Minuten teilweise auf Folgetage übertragen"
       - "Aufgaben: erledigte Aufgaben melden, Eltern bestätigen, Minuten gutschreiben"
+      - "Vertrauensmodus für Ältere: Hinweise statt Abmeldung, Eltern werden informiert"
       - "Funktioniert offline mit der zuletzt bekannten Regel"
     en:
       - "Warnings before time runs out, then sign-out and sign-in lock"
@@ -24,6 +25,7 @@
       - "Holiday schedule for school holidays, public holidays count like a weekend day"
       - "Time bank: carry part of the unused minutes over to the following days"
       - "Chores: report finished chores, parents confirm, minutes get credited"
+      - "Trust mode for older children: notices instead of a sign-out, parents get notified"
       - "Works offline with the last known rules"
   shot_alt: { de: "Zeiten eines Kindes: Wochenvorlage mit Kontingent und Zeitfenstern", en: "A child's times: weekly schedule with allowance and allowed hours" }
 - id: requests

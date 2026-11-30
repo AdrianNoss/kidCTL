@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from .. import access, chat, chores, integrity, nowplaying, policy, programs, selfupdate, stats, webfilter
+from .. import access, chat, chores, integrity, nowplaying, policy, programs, selfupdate, stats, trust, webfilter
 from ..config import settings
 from ..db import get_platform_db
 from ..tenant import family_session, platform_session, set_family
@@ -244,6 +244,7 @@ def _process(family_id: int, device_id: int, msg, last_seen: datetime) -> _Outco
             db.commit()
         elif isinstance(msg, p.UsageReport):
             changed = policy.record_usage(db, device_id, msg)
+            trust.check(db, changed)
             out.push += policy.usage_update_payloads(db, changed, device_id)
             out.push += policy.bank_policy_payloads(db, changed)
         elif isinstance(msg, p.ChatSync):

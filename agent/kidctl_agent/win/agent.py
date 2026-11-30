@@ -83,7 +83,8 @@ def tray_command() -> tuple[str, str] | None:
 
 class WinAgent(AgentCore):
     admin_text = "Administrator"
-    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES)
+    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
+                p.FEATURE_TRUST)
 
     def __init__(self, sessions: WinSessions | None, desktop: WinDesktop | None, device: dict | None = None,
                  accounts: Accounts | None = None) -> None:
@@ -195,9 +196,10 @@ class WinAgent(AgentCore):
     async def _enforce_more(self, day, sessions, decisions: dict[str, Decision]) -> None:
         await self._ensure_trays(sessions, decisions)
         for user in {s.user for s in sessions if s.is_user_session and s.user in decisions and decisions[s.user].allowed}:
-            remaining = self.game_remaining(user, day)
+            remaining = self.game_hard(user, day)
             procs = self._game_procs.get(user, []) if remaining is not None and remaining <= 0 else []
             await self.gamelimit.step(user, 0, day, remaining, user in self.gaming, procs)
+            await self.trust_limits(user, 0, day, user in self.gaming, self.limit_running.get(user, set()))
             if self.app_limits(user):
                 await self.enforce_limits(user, 0, day, self.limit_running.get(user, set()),
                                           self._limit_procs.get(user, {}))

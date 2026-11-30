@@ -25,7 +25,8 @@ from .accounting import Usage
 from .chat import NEW, ChatStore, Outbox, new_client_msg_id
 from .connection import Connection
 from .enforcer import Enforcer
-from .rules import Decision, blocks_on, day_limits, evaluate, game_limit
+from . import trust
+from .rules import Decision, blocks_on, day_limits, evaluate, game_limit, hard_seconds
 
 BACKLOG_SETTLE = 2.0   # s Ruhe nach der letzten nachgeholten Nachricht, bevor die Sammelmeldung kommt
 
@@ -184,6 +185,10 @@ class AgentCore:
             return None
         return limit - self.usage.used_game_seconds(child_id, self.users_of(child_id), day)
 
+    def game_hard(self, user: str, day) -> int | None:
+        """Restspielzeit bis zum Schließen der Spiele (Vertrauensmodus: bis zur Notbremse, ``None`` = nie)."""
+        return hard_seconds(self.child_of(user), self.game_remaining(user, day))
+
     # ---------- Limits je Programm/Kategorie ----------
 
     def child_of(self, user: str) -> p.ChildPolicy | None:
@@ -215,14 +220,31 @@ class AgentCore:
         child_id = self.policy.users[user]
         return lim.minutes * 60 - self.usage.used_limit_seconds(child_id, self.users_of(child_id), day, lim.key)
 
+    def limit_hard(self, user: str, day, lim: p.AppLimit) -> int | None:
+        return hard_seconds(self.child_of(user), self.limit_remaining(user, day, lim))
+
     async def enforce_limits(self, user: str, uid: int, day, running: set[str],
                              processes: dict[str, list[tuple[int, int]]]) -> None:
         """Limits je Programm/Kategorie für einen User mit erlaubter Sitzung: Vorwarnung bzw. passende Prozesse
         schließen. ``running`` = Limits mit laufendem Programm, ``processes`` = Prozesse je Limit."""
         for lim in self.app_limits(user):
-            remaining = self.limit_remaining(user, day, lim)
+            remaining = self.limit_hard(user, day, lim)
             await self.applimits.step(lim.key, self.limit_label(lim), user, uid, day, remaining, lim.key in running,
-                                      processes.get(lim.key, []) if remaining <= 0 else [])
+                                      processes.get(lim.key, []) if remaining is not None and remaining <= 0 else [])
+
+    async def trust_limits(self, user: str, uid: int, day, gaming: bool, running: set[str]) -> None:
+        """Vertrauensmodus: Hinweise zu Spielzeit und Limits je Programm (nur solange gespielt bzw. das Programm
+        läuft). Die Bildschirmzeit übernimmt der Enforcer."""
+        child = self.child_of(user)
+        if child is None or not child.trust_mode:
+            return
+        notes = self.enforcer.trust
+        if (rem := self.game_remaining(user, day)) is not None:
+            await notes.step(user, uid, day, trust.GAMES, rem, gaming, trust.GameTexts(),
+                             on_action=self.open_game_request_dialog)
+        for lim in self.app_limits(user):
+            await notes.step(user, uid, day, lim.key, self.limit_remaining(user, day, lim), lim.key in running,
+                             trust.AppTexts(self.limit_label(lim)))
 
     def tray_limits(self, user: str, day) -> list[t.TrayLimit]:
         out = []
@@ -506,9 +528,13 @@ class AgentCore:
         child = next(c for c in self.policy.children if c.id == child_id)
         quota, start, end = day_limits(child, now.date())
         same = self.users_of(child_id)
+        soft = d.soft_seconds
+        game_left = self.game_remaining(user, now.date()) if child.trust_mode else None
         return t.TrayState(
             restricted=True, child_name=child.name, allowed=d.allowed,
-            remaining_seconds=d.remaining_seconds, reason=d.reason,
+            remaining_seconds=d.remaining_seconds if soft is None else max(0, min(soft, d.remaining_seconds)),
+            reason=d.reason, trust=child.trust_mode, over_seconds=max(0, -soft) if soft is not None else 0,
+            game_over_seconds=max(0, -game_left) if game_left is not None else 0,
             used_seconds=self.usage.used_seconds(child_id, same, now.date()),
             allowed_minutes=quota // 60, window_start=start, window_end=end,
             online=self.online, pending_outbox=self.outbox.pending_for(same),

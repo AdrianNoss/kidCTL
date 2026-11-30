@@ -58,6 +58,12 @@ Je Kind (Seite des Kindes):
   der heute erlaubten Zeit für morgen. Offene und bestätigte Meldungen zählen gegen „N× pro Tag“, abgelehnte nicht;
   offene Meldungen verfallen nach 7 Tagen. Unter Kind → *Zeiten* lässt sich eine Obergrenze je Tag einstellen. Auf
   dem Rechner des Kindes braucht es kidCTL 0.50 oder neuer.
+- **Vertrauensmodus** (Kind → *Zeiten*): für ältere Kinder. Ist die Bildschirmzeit, die Spielzeit oder ein Limit für
+  Programme aufgebraucht, wird nicht abgemeldet und nichts geschlossen: Das Kind bekommt Hinweise (vorher wie gewohnt,
+  danach alle 15 min), ihr eine Push-Nachricht beim Überschreiten und noch einmal nach einer Stunde. *Heute* und die
+  Übersicht zeigen die Überziehung. Zeitfenster, Sperrzeiten und „Jetzt sperren“ gelten weiter. Optional greift eine
+  Notbremse: nach so vielen Minuten Überziehung wird doch abgemeldet bzw. geschlossen. Überziehung wird nicht vom
+  nächsten Tag abgezogen. Auf dem Rechner des Kindes braucht es kidCTL 0.50 oder neuer, ältere melden weiter ab.
 - **Zeit gutschreiben**: zusätzliche Minuten, ein längeres Zeitfenster oder zusätzliche Spielzeit für
   ein bestimmtes Datum. Verlängerungs- und Spielzeit-Anfragen aus der Tray-App lassen sich auch direkt
   im Chat genehmigen.

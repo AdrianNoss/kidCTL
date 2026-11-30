@@ -49,14 +49,15 @@ class CountdownTracker:
             self.dismissed.discard("logout")
         else:
             self.logout_at = now + state.logout_in_seconds
-        if state.allowed and 0 < state.remaining_seconds <= SHOW_BELOW:
+        # Vertrauensmodus: Ende des Kontingents meldet nur ab, wenn der Agent einen Countdown schickt
+        if state.allowed and not state.trust and 0 < state.remaining_seconds <= SHOW_BELOW:
             self.warn_at = now + state.remaining_seconds
         else:
             self.warn_at = None
             self.dismissed.discard("warn")
         games_left = (state.game_limit_minutes * 60 - state.game_used_seconds
                       if state.game_limit_minutes is not None else None)
-        if state.allowed and state.gaming and games_left is not None and 0 < games_left <= SHOW_BELOW:
+        if state.allowed and state.gaming and not state.trust and games_left is not None and 0 < games_left <= SHOW_BELOW:
             self.games_at = now + games_left
         else:
             self.games_at = None

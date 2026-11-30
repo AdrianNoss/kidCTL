@@ -127,6 +127,11 @@ class TrayState(BaseModel):
     # heute noch verdienbar (None = keine Obergrenze)
     chores: list[TrayChore] = []
     chores_left_minutes: int | None = None
+    # Vertrauensmodus (K13, ergänzt 2026-11-30): ``remaining_seconds`` ist dann der Rest des Kontingents,
+    # ``over_seconds``/``game_over_seconds`` die Überziehung (Limits je Programm: ``limits[].used_seconds``)
+    trust: bool = False
+    over_seconds: int = 0
+    game_over_seconds: int = 0
 
 
 class TrayChat(BaseModel):

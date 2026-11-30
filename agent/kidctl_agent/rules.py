@@ -29,6 +29,9 @@ class Decision:
     grace_seconds: int | None = None  # Vorwarnzeit bis zur Abmeldung (None = Standard)
     block: Block | None = None        # laufende Sperrzeit (reason == BLOCKED)
     until: time | None = None         # Ende des erlaubten Abschnitts (Sperrzeit, Rahmenende; ggf. am Folgetag)
+    # Vertrauensmodus: Rest des Kontingents in Sekunden (negativ = Überziehung); ``remaining_seconds`` ist dann die
+    # Zeit bis zum harten Ende (Rahmen, Sperrzeit, Notbremse). None = kein Vertrauensmodus.
+    soft_seconds: int | None = None
 
 
 def _seconds(t: time) -> int:
@@ -127,10 +130,22 @@ def evaluate(child: ChildPolicy, now_local: datetime, used_seconds: int) -> Deci
         return Decision(False, 0, WINDOW_CLOSED)
     quota, _start, _end = day_limits(child, day)
     left_quota = quota - used_seconds
-    if left_quota <= 0:
+    hard_left = hard_seconds(child, left_quota)
+    if hard_left is not None and hard_left <= 0:
         return Decision(False, 0, QUOTA)
     end = seg[1] % DAY
-    return Decision(True, min(left_quota, seg[1] - now_s), until=time(end // 3600, end % 3600 // 60, end % 60))
+    until = time(end // 3600, end % 3600 // 60, end % 60)
+    left_segment = seg[1] - now_s
+    return Decision(True, left_segment if hard_left is None else min(hard_left, left_segment), until=until,
+                    soft_seconds=left_quota if child.trust_mode else None)
+
+
+def hard_seconds(child: ChildPolicy | None, soft: int | None) -> int | None:
+    """Rest bis zum harten Ende einer Mengen-Grenze (Kontingent, Spiele, Programm-Limit): ohne Vertrauensmodus der
+    Rest selbst, mit Vertrauensmodus Rest + Notbremse bzw. ``None`` (ohne Notbremse kein hartes Ende)."""
+    if soft is None or child is None or not child.trust_mode:
+        return soft
+    return None if child.trust_cap_minutes is None else soft + child.trust_cap_minutes * 60
 
 
 def blocks_on(child: ChildPolicy, day: date) -> list[Block]:

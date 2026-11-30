@@ -4246,3 +4246,42 @@ msgstr "also counts for games"
 
 msgid "{name} hat eine Aufgabe erledigt: {what}"
 msgstr "{name} finished a chore: {what}"
+
+msgid "Für ältere Kinder: Ist die Bildschirmzeit, die Spielzeit oder ein Limit für Programme aufgebraucht, wird nicht abgemeldet und nichts geschlossen. Das Kind wird alle 15 Minuten erinnert, ihr bekommt eine Push-Nachricht beim Überschreiten und nach einer Stunde. Zeitfenster, Sperrzeiten und „Jetzt sperren“ gelten weiter."
+msgstr "For older children: when screen time, game time or a program limit is used up, there is no logout and nothing is closed. The child is reminded every 15 minutes, and you get a push notification when the limit is exceeded and again after one hour. Time windows, blocked times and “Lock now” still apply."
+
+msgid "Gilt an allen Tagen."
+msgstr "Applies on all days."
+
+msgid "Notbremse"
+msgstr "Emergency stop"
+
+msgid "Notbremse: spätestens nach so viel Überziehung doch abmelden"
+msgstr "Emergency stop: log out after this much overtime at the latest"
+
+msgid "Vertrauensmodus"
+msgstr "Trust mode"
+
+msgid "Vertrauensmodus verwenden"
+msgstr "Use trust mode"
+
+msgid "Vertrauensmodus: +{n} min über der Zeit"
+msgstr "Trust mode: +{n} min over time"
+
+msgid "Vertrauensmodus: {what} ist aufgebraucht. Sperren kannst du auf der Seite des Kindes."
+msgstr "Trust mode: {what} is used up. You can lock on the child’s page."
+
+msgid "die Bildschirmzeit"
+msgstr "screen time"
+
+msgid "die Spielzeit"
+msgstr "game time"
+
+msgid "{devices} kennt den Vertrauensmodus noch nicht und meldet weiter ab – bitte KidCTL dort aktualisieren."
+msgstr "{devices} does not know trust mode yet and still logs out – please update KidCTL there."
+
+msgid "{name} ist seit 1 Stunde über dem Limit"
+msgstr "{name} has been over the limit for 1 hour"
+
+msgid "{name} ist über dem Limit"
+msgstr "{name} is over the limit"

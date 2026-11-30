@@ -525,6 +525,10 @@ class Child(FamilyScoped, Base):
     bank_since: Mapped[date | None] = mapped_column(Date, nullable=True)
     # Aufgaben (K6): höchstens so viele Minuten je Tag durch Aufgaben, None = keine Obergrenze
     chore_cap_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Vertrauensmodus (K13): Kontingente nur warnen statt abmelden; Notbremse nach so vielen Minuten Überziehung
+    # (None = keine)
+    trust_mode: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    trust_cap_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     rules: Mapped[list[WeekdayRule]] = relationship(
@@ -948,6 +952,19 @@ class ChoreChild(FamilyScoped, Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     chore_id: Mapped[int] = mapped_column(ForeignKey("chore.id", ondelete="CASCADE"), index=True)
     child_id: Mapped[int] = mapped_column(ForeignKey("child.id", ondelete="CASCADE"), index=True)
+
+
+class TrustNotice(FamilyScoped, Base):
+    """Vertrauensmodus (K13): schon an die Eltern gemeldete Überziehung je Kind, Tag und Grenze (``screen``,
+    ``games`` oder Schlüssel eines Programm-Limits); ``level`` 1 = überschritten, 2 = +60 min."""
+    __tablename__ = "trust_notice"
+    __table_args__ = (UniqueConstraint("child_id", "day", "key"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    child_id: Mapped[int] = mapped_column(ForeignKey("child.id", ondelete="CASCADE"), index=True)
+    day: Mapped[date] = mapped_column(Date)
+    key: Mapped[str] = mapped_column(String(512))
+    level: Mapped[int] = mapped_column(Integer, default=1)
 
 
 class NintendoLink(FamilyScoped, Base):

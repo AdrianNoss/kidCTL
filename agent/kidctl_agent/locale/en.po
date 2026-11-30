@@ -219,3 +219,39 @@ msgstr "Already reported – wait for your parents' answer."
 
 msgid "Diese Aufgabe kannst du gerade nicht melden – sie ist schon gemeldet oder nicht mehr vorhanden."
 msgstr "You can't report this chore right now – it's already reported or no longer exists."
+
+msgid "Bildschirmzeit aufgebraucht"
+msgstr "Screen time used up"
+
+msgid "Deine Eltern werden informiert. Du kannst weitermachen – teil dir die Zeit gut ein."
+msgstr "Your parents will be notified. You can carry on – use your time wisely."
+
+msgid "Deine Eltern werden informiert. Spiele bleiben offen."
+msgstr "Your parents will be notified. Games stay open."
+
+msgid "Deine Eltern werden informiert. {name} bleibt offen."
+msgstr "Your parents will be notified. {name} stays open."
+
+msgid "Du bist seit {time} über deiner Bildschirmzeit."
+msgstr "You have been over your screen time for {time}."
+
+msgid "Du bist seit {time} über deiner Spielzeit."
+msgstr "You have been over your game time for {time}."
+
+msgid "Du bist seit {time} über deiner Zeit für {name}."
+msgstr "You have been over your time for {name} for {time}."
+
+msgid "Noch {time} Spielzeit – danach bist du über deiner Zeit und deine Eltern werden informiert."
+msgstr "{time} of game time left – after that you are over your time and your parents will be notified."
+
+msgid "Noch {time} für {name} – danach bist du über deiner Zeit und deine Eltern werden informiert."
+msgstr "{time} left for {name} – after that you are over your time and your parents will be notified."
+
+msgid "Noch {time} – danach bist du über deiner Zeit und deine Eltern werden informiert."
+msgstr "{time} left – after that you are over your time and your parents will be notified."
+
+msgid "Über der Spielzeit"
+msgstr "Over game time"
+
+msgid "Über der Zeit"
+msgstr "Over time"
