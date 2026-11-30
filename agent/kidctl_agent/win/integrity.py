@@ -58,6 +58,15 @@ def check_dns(active: bool, problems) -> list[IntegrityCheck]:
                            detail="; ".join(found))]
 
 
+def check_usb(active: bool, problems) -> list[IntegrityCheck]:
+    """USB-Sperre (nur wenn ein Kind gesperrt ist): Wechselmedien-Richtlinie wie zuletzt gesetzt."""
+    if not active:
+        return []
+    found = problems()
+    return [IntegrityCheck(id="usb", label="USB-Sperre (Wechselmedien-Richtlinie)", ok=not found,
+                           detail="; ".join(found))]
+
+
 BROWSER_POLICIES = (   # (Schlüssel unter HKLM, Wert, erwarteter Inhalt) – setzt der Installer
     (r"SOFTWARE\Policies\Microsoft\Edge", "DnsOverHttpsMode", "off"),
     (r"SOFTWARE\Policies\Google\Chrome", "DnsOverHttpsMode", "off"),

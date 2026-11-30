@@ -27,6 +27,7 @@ from .loginlock import WinLoginLock
 from .pipeserver import PipeTrayServer
 from .sessions import WinSessions
 from .update import Updater
+from .usbmedia import UsbWindows
 from .dnsfilter import WinDnsFilter
 from .watcher import WinProgramWatcher
 from ..apptime import AppTime
@@ -97,6 +98,7 @@ class WinAgent(AgentCore):
         self.programs = WinProgramWatcher(self, install_dir=install_dir())
         self.acl = AclManager(store)
         self.dns = WinDnsFilter(install_dir())
+        self.usb = UsbWindows()
         self.apptime = AppTime.load()
         self.playing: dict[str, dict[str, str]] = {}   # User -> {Spiel-Schlüssel: Name} („spielt gerade“)
         self.gaming: set[str] = set()                   # User mit laufendem Spiel (letzter gezählter Takt)
@@ -159,6 +161,7 @@ class WinAgent(AgentCore):
             self.loginlock.changed = False
             await self._refresh_login_screens()
         await self._blocked_logins()
+        await self.sync_usb()
 
     async def _refresh_login_screens(self) -> None:
         """Der Anmeldebildschirm merkt sich die Kontenliste (ein deaktiviertes Konto fehlt, ein wieder aktiviertes
@@ -355,6 +358,26 @@ class WinAgent(AgentCore):
 
     # ---------- Website-Filter ----------
 
+    def usb_kids(self) -> dict[str, bool]:
+        """SID -> USB-Datenträger gesperrt? Alle lokalen Konten: nicht (mehr) gesperrte werden aufgeräumt, falls die
+        Sperre von uns stammt (Zuordnung entfernt, Schalter aus)."""
+        if self.policy is None:
+            return {}
+        blocked = self.usb_blocked()
+        return {a.sid: a.wire in blocked for a in self.accounts.all()}
+
+    async def sync_usb(self) -> None:
+        """USB-Datenträger: Wechselmedien-Richtlinie je Kind, Hinweise und Meldung an den Server."""
+        kids = self.usb_kids()
+        if not kids or (not any(kids.values()) and not self.usb.dirty):
+            return
+        try:
+            devices = await asyncio.to_thread(self.usb.scan)
+            await self.usb_seen(devices, {s.user: 0 for s in self._sessions if s.is_user_session})
+            await asyncio.to_thread(self.usb.apply, kids, self.usb_allowed(), devices)
+        except Exception:
+            log.exception("USB-Datenträger nicht angleichbar")
+
     def web_kids(self) -> dict[str, tuple[str, int, p.WebFilter]]:
         """SID -> (User, Kind-ID, Filter heute) der zugeordneten Nicht-Admins mit Website-Filter."""
         if self.policy is None:
@@ -477,7 +500,8 @@ class WinAgent(AgentCore):
                 + integrity.check_admins(assigned & present, self.accounts.is_admin_wire)
                 + integrity.check_acl(users, self.acl.problems(users))
                 + integrity.check_dns(bool(self.web_kids()), self.dns.problems)
-                + integrity.check_browser_policies(bool(self.web_kids())))
+                + integrity.check_browser_policies(bool(self.web_kids()))
+                + integrity.check_usb(any((kids := self.usb_kids()).values()), lambda: self.usb.check(kids)))
 
     async def check_integrity(self) -> None:
         try:
@@ -491,6 +515,8 @@ class WinAgent(AgentCore):
                         self.acl.forget(sid)
                 await self.sync_acl()
                 checks = await asyncio.to_thread(self._run_checks)
+            if any(not c.ok and c.id == "usb" for c in checks):   # Richtlinie gelöscht -> beim nächsten Takt neu
+                self.usb.forget()
         except Exception:
             log.exception("Integritätsprüfung fehlgeschlagen")
             return

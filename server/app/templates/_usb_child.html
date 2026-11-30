@@ -1,0 +1,16 @@
+{# Kind → Programme: USB-Datenträger sperren #}
+<section class="card" id="usb">
+  <div class="card-head"><h2>{{ _("USB-Datenträger") }}</h2>
+    <span class="pill{{ ' ok' if child.usb_block }}">{{ _("gesperrt") if child.usb_block else _("erlaubt") }}</span></div>
+  {% if request.query_params.get("saved") == "usb" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
+  <p>{{ _("Gesperrt sind USB-Sticks, externe Festplatten, Speicherkarten, CD/DVD, Abbilder (ISO) und Handys – außer den Datenträgern, die ihr unter Einstellungen → Datenträger erlaubt habt. Auf erlaubten Datenträgern sind nur Dateien nutzbar, Programme bleiben gesperrt. Tastatur, Maus, Headset und Controller sind nie betroffen.") }}</p>
+  {% if child.program_mode != "enforce" %}<p class="muted"><small>{{ _("Hinweis: Programme aus dem Internet lassen sich weiter herunterladen und starten. Dagegen hilft die Programmkontrolle „Sperren“ oben.") }}</small></p>{% endif %}
+  {% if usb_old_devices and child.usb_block %}<p class="warn">{{ _("{devices} kann USB-Datenträger noch nicht sperren – bitte KidCTL dort aktualisieren.").format(devices=usb_old_devices | join(", ")) }}</p>{% endif %}
+  <form method="post" action="/children/{{ child.id }}/usb" class="stack">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <label class="option"><input type="checkbox" name="usb_block" value="1"{% if child.usb_block %} checked{% endif %}>
+      <span>{{ _("USB-Datenträger sperren") }}<small>{{ _("Steckt das Kind einen gesperrten Datenträger ein, kann es ihn bei euch anfragen.") }}</small></span></label>
+    <button type="submit">{{ _("Speichern") }}</button>
+  </form>
+  <p><a href="/settings#datentraeger">{{ _("Erlaubte Datenträger verwalten") }}</a></p>
+</section>

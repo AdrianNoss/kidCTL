@@ -1,0 +1,17 @@
+#!/bin/sh
+# kidctl: Darf <user> den Datenträger mit Seriennummer <serial> einbinden? Aufruf aus der polkit-Regel
+# 49-kidctl-media.rules (als polkitd). Ausgabe „deny“ oder „ok“. Ohne Sperrliste immer „ok“.
+# Aufruf: kidctl-media-check <user> <action-id> <serial>
+POLICY=/run/kidctl/usb-policy
+user=$1 action=$2 serial=$3
+[ -r "$POLICY" ] || { echo ok; exit 0; }
+grep -qxF "block $user" "$POLICY" || { echo ok; exit 0; }
+# Abbilder (loop-setup) haben kein Laufwerk: für gesperrte Kinder nie erlaubt
+case "$action" in *loop-setup) echo deny; exit 0 ;; esac
+# Seriennummer wie der Agent normalisieren: Großbuchstaben, nur A-Z 0-9 . _ -
+norm=$(printf '%s' "$serial" | tr '[:lower:]' '[:upper:]' | tr -cd 'A-Z0-9._-' | cut -c1-128)
+if [ ${#norm} -ge 4 ] && grep -qxF "allow $norm" "$POLICY"; then
+    echo ok
+else
+    echo deny
+fi

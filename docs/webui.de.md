@@ -92,6 +92,21 @@ Je Kind (Seite des Kindes):
   > „Zählt nicht“ braucht KidCTL ab Version 0.48 auf dem Rechner des Kindes; ältere Versionen zählen weiter jede
   > Minute. Die Seite „Programme“ nennt solche Rechner.
 
+- **USB-Datenträger** (Seite „Programme“, Karte unten): sperrt für das Kind USB-Sticks, externe Festplatten,
+  Speicherkarten, CD/DVD, Abbilder (ISO) und Handys. Neue Kinder sind gesperrt, bei Kindern von vor dem Update ist die
+  Sperre aus, bis ihr sie einschaltet. Tastatur, Maus, Headset und Controller sind nie betroffen.
+  - Steckt das Kind einen gesperrten Datenträger ein, bekommt es einen Hinweis mit *Freigabe anfragen*; ihr erlaubt
+    oder lehnt im Chat ab. Unter *Einstellungen → Datenträger* stehen alle gesehenen Datenträger; dort erlaubt oder
+    entzieht ihr sie für die ganze Familie. Erkannt wird ein Datenträger an seiner Seriennummer.
+  - Auf erlaubten Datenträgern sind nur Dateien nutzbar, Programme bleiben gesperrt. Eine Steam-Bibliothek auf einer
+    erlaubten Platte läuft über Steam weiter.
+  - Die Sperre wirkt unabhängig von der Programmkontrolle. Ohne „Sperren“ lassen sich Programme aber weiter aus dem
+    Internet laden; die Grenzen stehen unter [Grenzen und bekannte Lücken](limitations.de.md).
+
+  > [!NOTE]
+  > Die USB-Sperre braucht KidCTL ab Version 0.50 auf dem Rechner des Kindes. Die Seite „Programme“ nennt Rechner
+  > mit älteren Versionen.
+
 - **Internet** (Website-Filter):
   - **Aus**
   - **Whitelist**: nur Freigegebenes. Dafür gibt es Bundles wie YouTube, Wikipedia, Lern-Apps oder

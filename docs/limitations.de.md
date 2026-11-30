@@ -24,12 +24,17 @@ steht im README.
   ein Programm ohne passende Kategorie (unter Windows wird sie am Namen geschätzt) fällt nicht unter die Kategorie;
   dagegen hilft die Programmkontrolle „Sperren“. Webseiten im Browser (z. B. Web-Chat) zählen nur zum Limit
   *Browser*, nicht zu *Chat*.
-- **USB-Sticks und externe Datenträger:** KidCTL schränkt das Einbinden nicht ein. Programme darauf sperrt nur die
-  Programmkontrolle „Sperren“, und zwar erst nach dem Start (unter Windows prüft sie alle 0,5 Sekunden). Bibliotheken,
-  die ein freigegebenes Programm vom Datenträger lädt, sperrt sie nicht. Freigeben lassen sich Programme auf
-  Wechseldatenträgern nicht, weil das Kind den Inhalt austauschen kann. Spiele aus einem freigegebenen Launcher (z. B.
-  eine Steam-Bibliothek auf einer USB-Platte) und Store-Apps auf externen Laufwerken laufen weiter. Unter Windows
-  gelten Thunderbolt-Platten (NVMe) nicht als Wechseldatenträger.
+- **USB-Sticks und externe Datenträger:** Ohne die Einstellung „USB-Datenträger sperren“ schränkt KidCTL das
+  Einbinden nicht ein. Programme darauf sperrt dann nur die Programmkontrolle „Sperren“, und zwar erst nach dem Start
+  (unter Windows prüft sie alle 0,5 Sekunden). Bibliotheken, die ein freigegebenes Programm vom Datenträger lädt,
+  sperrt sie nicht. Freigeben lassen sich Programme auf Wechseldatenträgern nicht, weil das Kind den Inhalt
+  austauschen kann. Spiele aus einem freigegebenen Launcher (z. B. eine Steam-Bibliothek auf einer erlaubten
+  USB-Platte) und Store-Apps auf externen Laufwerken laufen weiter. Unter Windows gelten Thunderbolt-Platten (NVMe)
+  nicht als Wechseldatenträger.
+- **USB-Sperre ist eine Hürde, keine Sicherheit:** Erlaubte Datenträger erkennt KidCTL an der Seriennummer; manche
+  Sticks lassen sich mit Herstellerwerkzeugen umprogrammieren, billige Sticks teilen sich oft eine Seriennummer (die
+  sind dann nicht erlaubbar). Netzwerkfreigaben, Cloud-Ordner und Downloads deckt die Sperre nicht ab – dagegen hilft
+  nur die Programmkontrolle „Sperren“. Neu eingesteckte Datenträger erkennt der Agent im 5-Sekunden-Takt.
 - **VPN und feste IP-Adressen:** Der Website-Filter arbeitet über DNS (Namensauflösung). Wer eine Website direkt
   über ihre IP-Adresse aufruft (auch DNS-over-HTTPS über eine IP-Adresse) oder ein VPN mit fest eingetragenen
   IP-Adressen nutzt, umgeht ihn. VPNs werden nicht aktiv erkannt.
@@ -60,6 +65,10 @@ steht im README.
 - **Desktops:** nur KDE Plasma und GNOME unter Wayland; kein X11, keine anderen Desktops (Cinnamon und COSMIC
   sollen folgen).
 - **Debian/Ubuntu:** nur 64-Bit-PCs (amd64).
+- **USB-Sperre und Handys:** Handys und Kameras sperrt KidCTL, indem es dem Kind den Zugriff auf das Gerät entzieht.
+  Bis dahin können einige Sekunden vergehen; ein Dateimanager, der das Handy in dieser Zeit geöffnet hat, wird beendet.
+  Sticks, die vor dem Einschalten der Sperre eingehängt waren, hängt KidCTL aus (sind sie gerade belegt: nur noch
+  lesbar).
 - **GNOME:** keine automatische Anmeldung (GDM-Autologin) für Kinder – bei aktiver Login-Sperre bliebe der
   Bildschirm schwarz. Das WebUI meldet eine solche Einstellung unter „Integrität“.
 - **Ubuntu:** „Dateien“ (Nautilus) ist immer erlaubt, weil Ubuntus Desktop-Symbole es brauchen.
@@ -93,6 +102,9 @@ steht im README.
 ## Windows
 
 - **Nur x64:** kein Windows auf ARM.
+- **USB-Sperre:** Windows kann Datenträger nur für alle Geräte zugleich sperren. Steckt neben einem erlaubten
+  Datenträger ein fremder, ist für das Kind auch der erlaubte gesperrt. Handys lassen sich unter Windows nicht einzeln
+  erlauben.
 - **Anmeldebildschirm:** Bei der Login-Sperre deaktiviert KidCTL das Konto. Windows blendet es dann auf dem
   Anmeldebildschirm aus (über „Anderer Benutzer“ erscheint nur „Konto deaktiviert“); einen eigenen Hinweis gibt es
   nicht.

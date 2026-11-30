@@ -53,6 +53,9 @@ child's computer the language of the desktop session is used.
   - Modes "Monitor only" or "Block".
   - Catalogue of installed apps, Flatpak (system-wide), Steam and Heroic, on Windows Start menu and Store apps.
   - The child's own programs in the home folder are blocked via noexec (Windows: execution ban on the user profile).
+- **Block USB drives**: sticks, hard drives, memory cards, CD/DVD, disk images and phones are blocked for the child;
+  allowed drives (serial number) apply to the whole family, for files only. The child can ask for a blocked drive in
+  the chat.
 - **Web filter** (DNS):
   - Allow list with service bundles (YouTube, Wikipedia, learning apps, Microsoft 365) or block list with
     block lists (HaGeZi, OISD, StevenBlack).

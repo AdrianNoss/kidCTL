@@ -8,6 +8,7 @@ das meldet er nur; Laufzeit-Zustand (nftables, Resolver, Mounts) stellt er selbs
 from __future__ import annotations
 
 import configparser
+import os
 import json
 import pwd
 import subprocess
@@ -27,6 +28,8 @@ FIREFOX_POLICY = Path("/etc/firefox/policies/policies.json")
 CHROMIUM_POLICY = Path("/etc/chromium/policies/managed/kidctl.json")
 SHARED_NOEXEC = ("/tmp", "/var/tmp", "/dev/shm")
 GDM_CONF = Path("/etc/gdm/custom.conf")
+USB_RULE = (Path("/usr/share/polkit-1/rules.d/49-kidctl-media.rules"), Path("/etc/polkit-1/rules.d/49-kidctl-media.rules"))
+USB_CHECK = Path("/usr/lib/kidctl/kidctl-media-check")
 # Desktop -> (Programm, an dem er erkannt wird; Markierungsdatei des passenden kidctl-Pakets)
 DESKTOP_PACKAGES = {
     "plasma": ("/usr/bin/plasmashell", "/usr/share/kidctl/desktop/plasma"),
@@ -181,3 +184,16 @@ def check_dns(web_children: dict[int, set[str]], run=_run) -> list[IntegrityChec
         out.append(IntegrityCheck(id=f"dns:{cid}", label=f"Website-Filter Kind {cid}", ok=not problems,
                                   detail="; ".join(problems)))
     return out
+
+
+def check_usb(active: bool, problems: list[str], rules=USB_RULE, helper: Path = USB_CHECK) -> list[IntegrityCheck]:
+    """USB-Sperre: polkit-Regel und Prüfprogramm vorhanden, Sperrliste schreibbar (nur wenn ein Kind gesperrt ist)."""
+    if not active:
+        return []
+    found = [str(r) for r in rules if r.is_file()]
+    issues = list(problems)
+    if not found:
+        issues.append("polkit-Regel 49-kidctl-media.rules fehlt")
+    if not os.access(helper, os.X_OK):
+        issues.append(f"{helper} fehlt")
+    return [IntegrityCheck(id="usb", label="USB-Sperre (polkit)", ok=not issues, detail="; ".join(issues))]

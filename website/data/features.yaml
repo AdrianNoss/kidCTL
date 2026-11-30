@@ -55,9 +55,11 @@
     de:
       - "Katalog der installierten Apps, Flatpak, Steam und Heroic; unter Windows Startmenü und Store-Apps"
       - "Selbst heruntergeladene Programme laufen nicht (noexec bzw. Ausführverbot im Profil)"
+      - "USB-Sticks, Festplatten und Handys sperren, erlaubte Datenträger für die ganze Familie"
     en:
       - "Catalogue of installed apps, Flatpak, Steam and Heroic; on Windows Start menu and Store apps"
       - "Self-downloaded programs don't run (noexec or execution ban on the user profile)"
+      - "Block USB sticks, hard drives and phones, allowed drives for the whole family"
   shot_alt: { de: "Programme eines Kindes mit Freigaben", en: "A child's apps with allowed entries" }
 - id: web
   icon: globe

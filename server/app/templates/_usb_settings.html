@@ -1,0 +1,25 @@
+{# Einstellungen → Datenträger: gesehene und erlaubte USB-Datenträger der Familie #}
+<section class="card" id="datentraeger">
+  <div class="card-head"><h2>{{ _("Datenträger") }}</h2></div>
+  {% if saved == "usb" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
+  <p>{{ _("USB-Sticks, Festplatten, Speicherkarten und Handys, die an einem Rechner eurer Kinder angeschlossen waren. Erlaubte Datenträger können alle Kinder nutzen, auch wenn USB-Datenträger für sie gesperrt sind (nur Dateien, keine Programme). Erkannt wird ein Gerät an seiner Seriennummer; Geräte ohne eindeutige Seriennummer erscheinen hier nicht und bleiben gesperrt.") }}</p>
+  {% if usb_devices %}
+  <table class="responsive">
+    {% for d in usb_devices %}
+    <tr><td><strong>{{ usb_label(d) }}</strong>{% if d.allowed %} <span class="pill ok">{{ _("erlaubt") }}</span>{% endif %}<br>
+        <small class="muted">{{ _(usb_kinds.get(d.kind, usb_kinds["disk"])) }}{% if usb_size(d.size_bytes) %} · {{ usb_size(d.size_bytes) }}{% endif %} · <span class="log-key">{{ d.serial }}</span></small></td>
+      <td data-label="{{ _('Zuletzt gesehen') }}">{{ d.last_seen | localtime }}{% if usb_pc.get(d.last_device_id) %}<br><small class="muted">{{ usb_pc[d.last_device_id] }}</small>{% endif %}</td>
+      <td class="right">
+        <form method="post" action="/settings/usb/{{ d.id }}/{{ 'revoke' if d.allowed else 'allow' }}" class="inline">
+          <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+          <button type="submit" class="small{{ ' secondary' if d.allowed }}">{{ _("Entziehen") if d.allowed else _("Erlauben") }}</button>
+        </form>
+        <form method="post" action="/settings/usb/{{ d.id }}/delete" class="inline">
+          <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+          <button type="submit" class="small danger">{{ _("Entfernen") }}</button>
+        </form>
+      </td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">{{ _("Noch keine Datenträger gesehen. Sobald einer an einem Rechner eines Kindes steckt, erscheint er hier.") }}</p>{% endif %}
+</section>

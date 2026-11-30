@@ -129,7 +129,9 @@ class ExtensionRequest(BaseModel):
     target: Literal["screen", "games"] = "screen"
 
 
-AccessKind = Literal["program", "domain"]
+# "usb" (ergänzt 2026-11-30): Datenträger, ``key`` = ``usb:<Seriennummer>`` (nur Agenten mit ``FEATURE_USB`` an
+# Server, deren Policy ``usb_allowed`` enthält)
+AccessKind = Literal["program", "domain", "usb"]
 AccessScope = Literal["permanent", "today"]
 
 
@@ -345,6 +347,9 @@ class ChildPolicy(BaseModel):
     # die Felder (setzen hart durch).
     trust_mode: bool = False
     trust_cap_minutes: int | None = Field(default=None, ge=0, le=480)
+    # USB-Datenträger (ergänzt 2026-11-30): True = Datenträger, Abbilder, CD/DVD, SD-Karten und Handys sind für dieses
+    # Kind gesperrt, außer den in ``Policy.usb_allowed`` erlaubten Geräten. Ältere Agenten ignorieren das Feld.
+    usb_block: bool = False
 
     def programs_on(self, day: date) -> list[str]:
         """Freigegebene Programme an ``day``: dauerhafte plus „nur heute“."""
@@ -371,6 +376,9 @@ class Policy(BaseModel):
     # zugeordneten User, damit neuere Tray-Apps „KidCTL pausiert“ zeigen.
     paused: bool = False
     paused_users: list[UserName] = Field(default=[], max_length=200)
+    # Erlaubte Datenträger der Familie (Seriennummern, normalisiert) – ergänzt 2026-11-30. ``None`` = Server kennt
+    # USB-Datenträger nicht: dann meldet der Agent keine Geräte und fragt nichts an.
+    usb_allowed: list[Annotated[str, Field(max_length=128)]] | None = Field(default=None, max_length=500)
 
 
 class Relocate(BaseModel):
@@ -390,6 +398,7 @@ FEATURE_FREE_APPS = "free_apps"   # Agent wertet ``ChildPolicy.free_apps`` aus (
 FEATURE_APP_LIMITS = "app_limits"   # Agent wertet ``ChildPolicy.app_limits`` aus (ab 0.48)
 FEATURE_CHORES = "chores"   # Tray-App meldet Aufgaben (``chore_done``), Agent zeigt ``chore_done``-Einträge (ab 0.50)
 FEATURE_TRUST = "trust"   # Agent wertet ``ChildPolicy.trust_mode``/``trust_cap_minutes`` aus (ab 0.50)
+FEATURE_USB = "usb"   # Agent sperrt USB-Datenträger (``usb_block``/``usb_allowed``), meldet ``media_report`` (ab 0.50)
 
 
 class UpdateNow(BaseModel):
@@ -403,6 +412,46 @@ class UpdateStatus(BaseModel):
     type: Literal["update_status"] = "update_status"
     state: Literal["running", "failed", "current"]
     detail: str = Field(default="", max_length=300)
+
+
+MEDIA_KINDS = ("disk", "card", "optical", "phone")
+USB_SERIAL_PATTERN = r"^[A-Z0-9._-]{4,128}$"
+
+
+def normalize_serial(raw: str | None) -> str | None:
+    """Seriennummer in einheitlicher Schreibweise (Großbuchstaben, ohne Leer-/Sonderzeichen, Windows-Suffix ``&0``
+    entfernt) oder ``None``, wenn sie fehlt bzw. offensichtlich nicht eindeutig ist."""
+    if not raw:
+        return None
+    s = raw.strip().upper()
+    if "&" in s:   # Windows-Ersatz-ID (zweites Zeichen „&“) bzw. Instanz-Suffix „&0“
+        if len(s) > 1 and s[1] == "&":
+            return None
+        s = s.split("&", 1)[0]
+    s = "".join(c for c in s if c.isalnum() or c in "._-")[:128]
+    if len(s) < 4 or len(set(s)) <= 2 or s in NOT_UNIQUE_SERIALS:
+        return None
+    return s
+
+
+# Seriennummern, die viele billige Geräte gemeinsam haben (nicht eindeutig)
+NOT_UNIQUE_SERIALS = frozenset({"0123456789ABCDEF", "123456789ABCDEF", "0000000000000001", "1234567890",
+                                "123456789", "0123456789", "AAAAAAAAAAAA", "DEADBEEF", "CAFEBABE"})
+
+
+class MediaDevice(BaseModel):
+    """Vom Agenten gesehener Datenträger. ``serial`` = normalisierte Seriennummer (``None`` = nicht eindeutig)."""
+    serial: str | None = Field(default=None, pattern=USB_SERIAL_PATTERN)
+    kind: Literal["disk", "card", "optical", "phone"] = "disk"
+    vendor: str = Field(default="", max_length=64)
+    model: str = Field(default="", max_length=128)
+    size_bytes: int = Field(default=0, ge=0)
+
+
+class MediaReport(BaseModel):
+    """Agent -> Server: gerade angeschlossene Datenträger (nur wenn die Policy ``usb_allowed`` enthält)."""
+    type: Literal["media_report"] = "media_report"
+    devices: list[MediaDevice] = Field(max_length=50)
 
 
 class PolicyAck(BaseModel):
@@ -535,7 +584,7 @@ class IntegrityReport(BaseModel):
 AgentMessage = Annotated[
     Union[Hello, Ping, Pong, ReportUsers, ChatSend, ExtensionRequest, AccessRequest, ChoreDone, ChatSync, PolicyAck,
           UsageReport, ReportApps, BlockedReport, IntegrityReport, AppUsageReport,
-          UpdateStatus],
+          UpdateStatus, MediaReport],
     Field(discriminator="type")]
 ServerMessage = Annotated[
     Union[Welcome, Error, Ping, Pong, Ack, ChatMessage, Policy, UsageUpdate, Relocate, UpdateNow],

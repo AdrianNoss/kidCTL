@@ -53,6 +53,9 @@ gilt die Sprache der Desktop-Sitzung.
   - Modi „Nur protokollieren“ oder „Sperren“.
   - Katalog der installierten Apps, Flatpak (systemweit), Steam und Heroic, unter Windows Startmenü und Store-Apps.
   - Eigene Programme im Home sind durch noexec blockiert (Windows: Ausführverbot im Benutzerprofil).
+- **USB-Datenträger sperren**: Sticks, Festplatten, Speicherkarten, CD/DVD, Abbilder und Handys sind für das Kind
+  gesperrt; erlaubte Datenträger (Seriennummer) gelten für die ganze Familie, nur für Dateien. Das Kind kann einen
+  gesperrten Datenträger im Chat anfragen.
 - **Website-Filter** (DNS):
   - Whitelist mit Dienst-Bundles (YouTube, Wikipedia, Lern-Apps, Microsoft 365) oder Blacklist mit
     Sperrlisten (HaGeZi, OISD, StevenBlack).

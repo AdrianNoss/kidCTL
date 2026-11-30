@@ -4285,3 +4285,57 @@ msgstr "{name} has been over the limit for 1 hour"
 
 msgid "{name} ist über dem Limit"
 msgstr "{name} is over the limit"
+
+msgid "Anfrage für den Datenträger {name}"
+msgstr "Request for the drive {name}"
+
+msgid "CD/DVD"
+msgstr "CD/DVD"
+
+msgid "Datenträger"
+msgstr "Drives"
+
+msgid "Entziehen"
+msgstr "Revoke"
+
+msgid "Erlauben"
+msgstr "Allow"
+
+msgid "Erlauben (alle Kinder)"
+msgstr "Allow (all children)"
+
+msgid "Erlaubte Datenträger verwalten"
+msgstr "Manage allowed drives"
+
+msgid "Gesperrt sind USB-Sticks, externe Festplatten, Speicherkarten, CD/DVD, Abbilder (ISO) und Handys – außer den Datenträgern, die ihr unter Einstellungen → Datenträger erlaubt habt. Auf erlaubten Datenträgern sind nur Dateien nutzbar, Programme bleiben gesperrt. Tastatur, Maus, Headset und Controller sind nie betroffen."
+msgstr "Blocked are USB sticks, external hard drives, memory cards, CD/DVD, disk images (ISO) and phones – except the drives you allowed under Settings → Drives. On allowed drives only files can be used, programs stay blocked. Keyboard, mouse, headset and controller are never affected."
+
+msgid "Handy/Kamera"
+msgstr "Phone/camera"
+
+msgid "Hinweis: Programme aus dem Internet lassen sich weiter herunterladen und starten. Dagegen hilft die Programmkontrolle „Sperren“ oben."
+msgstr "Note: programs from the internet can still be downloaded and started. The program control “Block” above helps against that."
+
+msgid "Noch keine Datenträger gesehen. Sobald einer an einem Rechner eines Kindes steckt, erscheint er hier."
+msgstr "No drives seen yet. As soon as one is plugged into a child’s computer, it shows up here."
+
+msgid "Speicherkarte"
+msgstr "Memory card"
+
+msgid "Steckt das Kind einen gesperrten Datenträger ein, kann es ihn bei euch anfragen."
+msgstr "If the child plugs in a blocked drive, they can ask you to allow it."
+
+msgid "USB-Datenträger"
+msgstr "USB drives"
+
+msgid "USB-Datenträger sperren"
+msgstr "Block USB drives"
+
+msgid "USB-Sticks, Festplatten, Speicherkarten und Handys, die an einem Rechner eurer Kinder angeschlossen waren. Erlaubte Datenträger können alle Kinder nutzen, auch wenn USB-Datenträger für sie gesperrt sind (nur Dateien, keine Programme). Erkannt wird ein Gerät an seiner Seriennummer; Geräte ohne eindeutige Seriennummer erscheinen hier nicht und bleiben gesperrt."
+msgstr "USB sticks, hard drives, memory cards and phones that were plugged into one of your children’s computers. Allowed drives can be used by all children, even if USB drives are blocked for them (files only, no programs). A device is recognised by its serial number; devices without a unique serial number do not appear here and stay blocked."
+
+msgid "{devices} kann USB-Datenträger noch nicht sperren – bitte KidCTL dort aktualisieren."
+msgstr "{devices} cannot block USB drives yet – please update KidCTL there."
+
+msgid "– zurücknehmen unter Einstellungen → Datenträger"
+msgstr "– revoke under Settings → Drives"

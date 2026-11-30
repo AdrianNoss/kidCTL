@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from . import programs
+from . import programs, usb
 from . import schedule as sch
 from .chat import _existing, child_for_user, rate_limited
 from .i18n import N_, _
@@ -37,6 +37,8 @@ class AccessError(ValueError):
 
 def valid_key(kind: str, key: str) -> str | None:
     """Geprüfter Schlüssel (Websites normalisiert) oder ``None``."""
+    if kind == "usb":
+        return usb.valid_key(key)
     if kind == "domain":
         d = normalize_domain(key.removeprefix("domain:")) if key.startswith("domain:") else None
         return f"domain:{d}" if d else None
@@ -81,7 +83,7 @@ def decide(db: Session, msg: Message, parent_id: int, scope: str | None) -> None
     """``scope`` = permanent | today, ``None`` = ablehnen. Atomar gegen gleichzeitige Entscheidungen."""
     if msg.kind != "access_request":
         raise AccessError(_("Keine Freigabe-Anfrage."))
-    if scope is not None and scope not in SCOPES:
+    if scope is not None and scope not in SCOPES or (msg.access_kind == "usb" and scope == "today"):
         raise AccessError(_("Unbekannte Entscheidung."))
     res = db.execute(update(Message).where(Message.id == msg.id, Message.status == "pending")
                      .values(status="approved" if scope else "rejected", access_scope=scope,
@@ -105,6 +107,9 @@ def decide(db: Session, msg: Message, parent_id: int, scope: str | None) -> None
 
 def _allow_permanently(db: Session, msg: Message) -> None:
     key, child_id = msg.access_key, msg.child_id
+    if msg.access_kind == "usb":   # gilt für die ganze Familie
+        usb.allow(db, usb.serial_of(key), msg.access_name or "")
+        return
     if msg.access_kind == "domain":
         domain = key.removeprefix("domain:")
         db.execute(delete(ChildDomain).where(ChildDomain.child_id == child_id, ChildDomain.domain == domain,

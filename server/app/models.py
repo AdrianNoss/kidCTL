@@ -7,7 +7,7 @@ import json
 from datetime import date, datetime, time, timezone
 
 from sqlalchemy import (
-    Boolean, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, Time, UniqueConstraint, text,
+    BigInteger, Boolean, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Text, Time, UniqueConstraint, text,
 )
 from sqlalchemy import event
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column, relationship
@@ -529,6 +529,8 @@ class Child(FamilyScoped, Base):
     # (None = keine)
     trust_mode: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     trust_cap_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # USB-Datenträger sperren (außer erlaubten Geräten der Familie): neue Kinder an, bestehende nach dem Update aus
+    usb_block: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     rules: Mapped[list[WeekdayRule]] = relationship(
@@ -965,6 +967,24 @@ class TrustNotice(FamilyScoped, Base):
     day: Mapped[date] = mapped_column(Date)
     key: Mapped[str] = mapped_column(String(512))
     level: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class MediaDevice(FamilyScoped, Base):
+    """Von einem Agenten gesehener Datenträger (USB-Stick, Platte, SD-Karte, Handy) der Familie; ``allowed`` = für
+    Kinder mit USB-Sperre erlaubt (nur Dateien). ``serial`` normalisiert (``protocol.normalize_serial``)."""
+    __tablename__ = "media_device"
+    __table_args__ = (UniqueConstraint("family_id", "serial"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    serial: Mapped[str] = mapped_column(String(128))
+    kind: Mapped[str] = mapped_column(String(16), default="disk")   # disk | card | optical | phone
+    vendor: Mapped[str] = mapped_column(String(64), default="")
+    model: Mapped[str] = mapped_column(String(128), default="")
+    size_bytes: Mapped[int] = mapped_column(BigInteger, default=0)
+    allowed: Mapped[bool] = mapped_column(Boolean, default=False)
+    first_seen: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_seen: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_device_id: Mapped[int | None] = mapped_column(ForeignKey("device.id", ondelete="SET NULL"), nullable=True)
 
 
 class NintendoLink(FamilyScoped, Base):

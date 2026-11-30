@@ -161,12 +161,11 @@ dynamisch setzen. Aufwand **L**, später.
    CD/DVD, SD-Karten, Handys (MTP).
 
 1. ~~Stufen~~ – entschieden: gesperrt, nur erlaubte Geräte zugreifbar (Frage 0).
-2. Soll der Schalter nur zusammen mit Programmkontrolle „Sperren“ angeboten werden, oder unabhängig davon (dann
-   mit Hinweis, dass Downloads weiter gehen)?
+2. ~~Schalter und „Sperren“~~ – entschieden (2026-11-30): unabhängig, mit Hinweis.
 3. ~~Befund 1 vorziehen~~ – entschieden, umgesetzt.
 4. ~~Erlaubte Geräte (C)~~ – entschieden: ja, per Hardware-Kennung (siehe Frage 0).
 5. ~~Standard~~ – entschieden: gesperrt (für bestehende Kinder siehe Frage 0).
-6. Etappe: nach 0.50 (eigene Sperrlisten) als **0.51**? Agent-Release auf beiden Plattformen nötig.
+6. ~~Etappe~~ – entschieden: 0.50 (zusammen mit K6 und K13).
 
 ## Etappe / Umfang (bei Umsetzung)
 

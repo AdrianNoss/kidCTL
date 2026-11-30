@@ -29,6 +29,7 @@ from .programs import LAUNCHERS, STEAM_KEY, STEAM_SYSTEM
 from .rules import Decision
 from .selfupdate import SelfUpdater
 from .trayserver import TrayServer
+from .usbmedia import UsbLinux
 from .watcher import ProgramWatcher
 
 log = logging.getLogger("kidctl.agent")
@@ -81,6 +82,7 @@ class Agent(AgentCore):
         self.gaming: set[str] = set()      # User mit laufendem Spiel (letzter gezählter Takt)
         self._day = None  # zuletzt gesehener lokaler Tag (Ablauf der Freigaben „nur heute“)
         self.mounts = KidMounts()
+        self.usb = UsbLinux(pids_of=lambda uid: pids_of({uid}))
         self.dns = DnsFilter()
         self.procevents = ProcEvents(self.programs.on_exec, self.programs.on_fork)
         self.loginlock = LoginLock()
@@ -114,6 +116,7 @@ class Agent(AgentCore):
     async def _maintain(self) -> None:
         if self.mounts.releasable():  # aufgeschobenes Aushängen nach der Abmeldung nachholen
             await self.sync_mounts()
+        await self.sync_usb()
         if self._ticks % DESKTOP_EVERY == 0:
             await asyncio.to_thread(self.trust_desktops)
             await asyncio.to_thread(self.sync_gnome_search)
@@ -253,6 +256,17 @@ class Agent(AgentCore):
             except Exception:
                 log.exception("GNOME-Suche von %s nicht anpassbar", user)
 
+    async def sync_usb(self) -> None:
+        """USB-Datenträger: Sperrliste für polkit, Einhängepunkte, Handys; Hinweise und Meldung an den Server."""
+        try:
+            found = await asyncio.to_thread(self.usb.scan)
+            users = {s.user: s.uid for s in self._sessions if s.is_user_session}
+            active = {s.user: s.uid for s in self._sessions if s.is_user_session and s.active}
+            await self.usb_seen([f.media for f in found], users)
+            await asyncio.to_thread(self.usb.apply, self.usb_blocked(), self.usb_allowed(), active, found)
+        except Exception:
+            log.exception("USB-Datenträger nicht angleichbar")
+
     async def sync_mounts(self) -> None:
         """noexec-Homes und Spiele-Bibliotheken an die Policy angleichen (systemd, im Thread)."""
         users = self.programs.users()
@@ -311,7 +325,8 @@ class Agent(AgentCore):
                 + integrity.check_dns(self.web_children())
                 + integrity.check_desktop_packages()
                 + integrity.check_gdm_autologin(set(self.policy.users) if self.policy else set())
-                + integrity.check_tray(self.tray.tray_icons(), set(self.policy.users) if self.policy else set()))
+                + integrity.check_tray(self.tray.tray_icons(), set(self.policy.users) if self.policy else set())
+                + integrity.check_usb(bool(self.usb_blocked()), self.usb.problems))
 
     async def check_integrity(self) -> None:
         """Prüfen, Selbstverwaltetes (nftables, Resolver, Mounts) reparieren, bei Änderung melden."""

@@ -1,0 +1,27 @@
+// kidctl: USB-Datenträger, Abbilder und Speicherkarten für Kinder sperren (außer erlaubten Geräten).
+// Welche Benutzer gesperrt und welche Seriennummern erlaubt sind, schreibt der kidctl-Agent nach
+// /run/kidctl/usb-policy; kidctl-media-check wertet das aus. Fehlt die Datei oder geht etwas schief,
+// entscheidet polkit wie ohne diese Regel (niemand wird ausgesperrt).
+polkit.addRule(function(action, subject) {
+    var ids = ["org.freedesktop.udisks2.filesystem-mount",
+               "org.freedesktop.udisks2.filesystem-mount-other-seat",
+               "org.freedesktop.udisks2.filesystem-mount-system",
+               "org.freedesktop.udisks2.filesystem-fstab",
+               "org.freedesktop.udisks2.loop-setup",
+               "org.freedesktop.udisks2.encrypted-unlock",
+               "org.freedesktop.udisks2.encrypted-unlock-other-seat",
+               "org.freedesktop.udisks2.encrypted-unlock-system"];
+    if (ids.indexOf(action.id) < 0) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    try {
+        var serial = action.lookup("drive.serial") || "";
+        var out = polkit.spawn(["/usr/lib/kidctl/kidctl-media-check", subject.user, action.id, serial]);
+        if (out.trim() == "deny") {
+            return polkit.Result.NO;
+        }
+    } catch (e) {
+        polkit.log("kidctl-media-check: " + e);
+    }
+    return polkit.Result.NOT_HANDLED;
+});

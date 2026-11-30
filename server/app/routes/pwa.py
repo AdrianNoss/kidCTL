@@ -92,7 +92,7 @@ def _settings(request: Request, db: Session, sess: ParentSession, status_code: i
                   backup_done=request.query_params.get("backup"), imported=request.query_params.get("imported"),
                   saved=request.query_params.get("saved"),
                   is_owner=_is_owner(db, sess.parent_id), family_empty=family_export.is_empty(db),
-                  family=db.scalar(select(Family)), **_holiday_ctx(db), **_nintendo_ctx(db), **_chores_ctx(db),
+                  family=db.scalar(select(Family)), **_holiday_ctx(db), **_nintendo_ctx(db), **_chores_ctx(db), **_usb_ctx(db),
                   **_support_ctx(db, sess), **ctx)
 
 
@@ -118,6 +118,15 @@ def _chores_ctx(db: Session) -> dict:
         Device.revoked_at.is_(None), Device.features.contains(FEATURE_CHORES))))
     return {"chores": items, "chore_children": children,
             "chore_unsupported": [c.name for c in children if c.id in assigned and c.id not in supported]}
+
+
+def _usb_ctx(db: Session) -> dict:
+    from .. import usb
+    from ..models import Device
+    devs = usb.devices(db)
+    names = dict(db.execute(select(Device.id, Device.name)).all()) if devs else {}
+    return {"usb_devices": devs, "usb_label": usb.label, "usb_size": usb.fmt_size, "usb_kinds": usb.KINDS,
+            "usb_pc": names}
 
 
 def _nintendo_ctx(db: Session) -> dict:

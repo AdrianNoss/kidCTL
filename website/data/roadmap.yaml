@@ -230,7 +230,7 @@
     de: "Die Switch-Spielzeit zählt ins Tageskontingent des Kindes, und Sperren wirkt auch auf der Switch."
     en: "Switch play time counts towards the child's daily quota, and locking also applies to the Switch."
 - id: usb-media
-  status: planned
+  status: in_progress
   title: { de: "USB-Datenträger sperren", en: "Block USB drives" }
   text:
     de: "USB-Sticks und externe Festplatten sind für Kinder gesperrt, nur von den Eltern erlaubte Geräte funktionieren."

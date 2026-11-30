@@ -107,6 +107,9 @@ def unlock_all() -> int:
     dns.kill_stale()
     dns.restore_adapters()       # DNS der Netzwerkadapter wie vor KidCTL
     print("DNS der Netzwerkadapter wiederhergestellt.")
+    from .win.usbmedia import release_everywhere
+    release_everywhere()
+    print("USB-Sperre entfernt.")
     return 1 if left else 0
 
 

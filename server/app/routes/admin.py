@@ -27,7 +27,7 @@ from .. import (
 )
 from .. import lock as lk
 from .. import schedule as sch
-from .. import applimits, chores, nintendo, timebank, trust
+from .. import applimits, chores, nintendo, timebank, trust, usb
 from kidctl_common import applimits as al
 from ..i18n import N_, _
 from ..middleware import csp
@@ -155,7 +155,8 @@ def _child_page(request: Request, db: Session, child: Child, tab: str = "heute",
         ctx.update(catalog=catalog, catalog_groups=programs.grouped_catalog(catalog), open_groups=programs.OPEN_GROUPS,
                    program_modes=programs.MODES, has_linux=not platforms or "linux" in platforms,
                    has_windows=not platforms or "windows" in platforms,
-                   free_old_devices=programs.free_old_devices(devices) if any(e.free for e in catalog) else [])
+                   free_old_devices=programs.free_old_devices(devices) if any(e.free for e in catalog) else [],
+                   usb_old_devices=usb.old_devices(devices))
     return render(request, f"child_{tab}.html", status_code=status_code, child=child, tab=tab, today=today,
                   **_child_head(db, child), **ctx)
 
@@ -545,9 +546,22 @@ async def child_request_decide(child_id: int, msg_id: int, request: Request,
         db.rollback()
         return render(request, "chat.html", status_code=400, tab="chat", **_child_head(db, child), **_chat_ctx(db, child), error=str(e))
     await chat.push_to_child(db, msg)
-    if msg.status == "approved":
+    if msg.status == "approved" and msg.access_kind == "usb":   # erlaubte Datenträger gelten für die ganze Familie
+        from .pwa import _push_family
+        await _push_family(db)
+    elif msg.status == "approved":
         await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     return _redirect(f"/children/{child_id}/chat#m{msg.id}")
+
+
+@router.post("/children/{child_id}/usb", dependencies=[Depends(csrf_protect)])
+async def child_usb(child_id: int, usb_block: str = Form(""), db: Session = Depends(get_db)):
+    """USB-Datenträger für das Kind sperren (außer erlaubten Geräten) oder erlauben."""
+    child = _get_or_404(db, Child, child_id)
+    child.usb_block = usb_block == "1"
+    db.commit()
+    await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
+    return _redirect(f"/children/{child_id}/programme?saved=usb#usb")
 
 
 @router.post("/children/{child_id}/access/{msg_id}")

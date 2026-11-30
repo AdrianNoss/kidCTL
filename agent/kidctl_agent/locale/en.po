@@ -255,3 +255,24 @@ msgstr "Over game time"
 
 msgid "Über der Zeit"
 msgstr "Over time"
+
+msgid "CD/DVD"
+msgstr "CD/DVD"
+
+msgid "Datenträger gesperrt"
+msgstr "Drive blocked"
+
+msgid "Handy/Kamera"
+msgstr "Phone/camera"
+
+msgid "Speicherkarte"
+msgstr "Memory card"
+
+msgid "USB-Datenträger"
+msgstr "USB drive"
+
+msgid "„{name}“ ist gesperrt. Du kannst deine Eltern um Freigabe bitten."
+msgstr "“{name}” is blocked. You can ask your parents to allow it."
+
+msgid "„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden."
+msgstr "“{name}” is blocked and cannot be allowed individually."

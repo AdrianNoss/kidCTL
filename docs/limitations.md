@@ -22,11 +22,16 @@ version is in the README.
   the app list, browsers also by program name. A renamed portable browser or an app without a matching category (on
   Windows it is estimated from the name) is not covered by the category; app control set to "Block" helps here.
   Websites in the browser (e.g. web chat) only count towards the *Browser* limit, not *Chat*.
-- **USB sticks and external drives:** KidCTL doesn't restrict mounting them. Programs on them are only blocked by
-  app control set to "Block", and only after they start (on Windows it checks every 0.5 seconds). Libraries that an
-  allowed program loads from the drive are not blocked. Programs on removable drives can't be allowed because the
-  child can swap their contents. Games from an allowed launcher (e.g. a Steam library on a USB drive) and Store apps on
-  external drives keep working. On Windows, Thunderbolt drives (NVMe) don't count as removable drives.
+- **USB sticks and external drives:** without the setting "Block USB drives", KidCTL doesn't restrict mounting them.
+  Programs on them are then only blocked by app control set to "Block", and only after they start (on Windows it
+  checks every 0.5 seconds). Libraries that an allowed program loads from the drive are not blocked. Programs on
+  removable drives can't be allowed because the child can swap their contents. Games from an allowed launcher (e.g. a
+  Steam library on an allowed USB drive) and Store apps on external drives keep working. On Windows, Thunderbolt drives
+  (NVMe) don't count as removable drives.
+- **Blocking USB drives is a hurdle, not security:** KidCTL recognises allowed drives by their serial number; some
+  sticks can be reprogrammed with vendor tools, and cheap sticks often share one serial number (those can't be
+  allowed). Network shares, cloud folders and downloads are not covered – only app control set to "Block" helps
+  against those. The agent detects newly plugged drives every 5 seconds.
 - **VPN and fixed IP addresses:** the web filter works via DNS (name resolution). Anyone who opens a website directly
   by its IP address (including DNS-over-HTTPS via an IP address) or uses a VPN with fixed
   IP addresses bypasses it. VPNs are not actively detected.
@@ -58,6 +63,9 @@ version is in the README.
 - **Desktops:** only KDE Plasma and GNOME on Wayland; no X11, no other desktops (Cinnamon and COSMIC
   are to follow).
 - **Debian/Ubuntu:** 64-bit PCs (amd64) only.
+- **Blocking USB drives and phones:** KidCTL blocks phones and cameras by revoking the child's access to the device.
+  This can take a few seconds; a file manager that opened the phone in the meantime is closed. Sticks that were
+  mounted before blocking was switched on are unmounted (if busy: read-only).
 - **GNOME:** no automatic login (GDM autologin) for children – with the sign-in lock active the
   screen would stay black. The web interface reports such a setting under "Integrity".
 - **Ubuntu:** "Files" (Nautilus) is always allowed because Ubuntu's desktop icons need it.
@@ -91,6 +99,9 @@ version is in the README.
 ## Windows
 
 - **x64 only:** no Windows on ARM.
+- **Blocking USB drives:** Windows can only block drives for all devices at once. If a foreign drive is plugged in
+  next to an allowed one, the allowed one is blocked for the child too. Phones can't be allowed individually on
+  Windows.
 - **Sign-in screen:** for the sign-in lock, KidCTL disables the account. Windows then hides it on the
   sign-in screen (via "Other user" only "account disabled" appears); there is no custom
   notice.

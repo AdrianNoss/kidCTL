@@ -18,6 +18,7 @@ from .routes import admin, api, auth, billing as billing_routes, nintendo as nin
 from .routes import tickets as ticket_routes
 from .routes import feature_requests as feature_request_routes
 from .routes import chores as chore_routes
+from .routes import usb as usb_routes
 from .routes import (
     operator_branding, operator_codes, operator_families, operator_invoices, operator_log, operator_mails,
     operator_profile, operator_tickets,
@@ -123,6 +124,7 @@ app.include_router(feature_request_routes.router)
 app.include_router(api.router)
 app.include_router(pwa.router)
 app.include_router(nintendo_routes.router)
+app.include_router(usb_routes.router)
 app.include_router(chore_routes.router)
 app.include_router(wellknown.router)
 app.include_router(admin.router)

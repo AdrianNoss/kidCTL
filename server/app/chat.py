@@ -120,6 +120,7 @@ def notify_parents_new(db: Session, msg: Message) -> None:
             return _("+{n} min nach deiner Bestätigung").format(n=m.requested_minutes or 0)
         if m.kind == "access_request" and not m.body:
             text = (_("Anfrage für die Website {name}") if m.access_kind == "domain"
+                    else _("Anfrage für den Datenträger {name}") if m.access_kind == "usb"
                     else _("Anfrage für das Programm {name}"))
             return text.format(name=m.access_name)
         return m.body

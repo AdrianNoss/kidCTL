@@ -92,6 +92,21 @@ Per child (the child's page):
   > "Doesn't count" needs KidCTL 0.48 or later on the child's computer; older versions keep counting every minute.
   > The "Apps" page lists such computers.
 
+- **USB drives** (page "Programs", card at the bottom): blocks USB sticks, external hard drives, memory cards,
+  CD/DVD, disk images (ISO) and phones for the child. New children are blocked; for children from before the update,
+  blocking is off until you switch it on. Keyboard, mouse, headset and controller are never affected.
+  - If the child plugs in a blocked drive, they get a notice with *Ask for access*; you allow or reject it in the
+    chat. *Settings → Drives* lists all drives seen; there you allow or revoke them for the whole family. A drive is
+    recognised by its serial number.
+  - On allowed drives only files can be used, programs stay blocked. A Steam library on an allowed drive keeps
+    working through Steam.
+  - Blocking works independently of app control. Without "Block", programs can still be downloaded from the
+    internet; the limits are listed under [Limitations and known gaps](limitations.md).
+
+  > [!NOTE]
+  > Blocking USB drives needs KidCTL 0.50 or newer on the child's computer. The "Programs" page names computers
+  > with older versions.
+
 - **Internet** (web filter):
   - **Off**
   - **Allow list**: only what is allowed. There are bundles such as YouTube, Wikipedia, learning apps or

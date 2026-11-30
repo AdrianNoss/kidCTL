@@ -175,6 +175,8 @@ def kidctl_tree() -> Tree:
     t.add_file(f"{lib}/base-programs.txt", HERE / "base-programs.txt", 0o644)
     t.add_file(f"{lib}/kidctl-noexec.sh", ROOT / "packaging/mounts/kidctl-noexec.sh", 0o755)
     t.add_file(f"{lib}/kidctl-nsswitch.sh", ROOT / "packaging/dns/kidctl-nsswitch.sh", 0o755)
+    t.add_file(f"{lib}/kidctl-media-check", ROOT / "packaging/usb/kidctl-media-check", 0o755)
+    t.add_file("/usr/share/polkit-1/rules.d/49-kidctl-media.rules", ROOT / "packaging/usb/49-kidctl-media.rules", 0o644)
     add_vendor(t, f"{lib}/vendor/{VENDOR_PY}")
     t.add_file("/usr/bin/kidctl", ARCH / "kidctl", 0o755)
     t.add_file("/usr/bin/kidctl-tray", ARCH / "kidctl-tray", 0o755)
@@ -213,7 +215,7 @@ def build(out_dir: Path) -> list[Path]:
             # Ubuntu 24.04 (Python 3.12): pydantic 2 und websockets bringt das Paket mit
             "python3-pydantic (>= 2) | python3 (<< 3.13)", "python3-websockets (>= 13) | python3 (<< 3.13)",
             "python3-pyside6.qtwidgets | python3-pyqt6", "python3-pyside6.qtnetwork | python3-pyqt6",
-            "libnotify-bin", "util-linux", "systemd", "libpam-modules", "libpam-runtime", "unbound", "nftables"]),
+            "libnotify-bin", "util-linux", "systemd", "libpam-modules", "libpam-runtime", "unbound", "nftables", "acl", "polkitd"]),
         "Recommends": "kidctl-gnome | kidctl-plasma",
         "Description": "Parental Control – Agent (Bildschirmzeit, Login-Sperre) und Tray-App\n"
                        " Root-Agent und Tray-App von KidCTL. Desktop-Anpassungen in kidctl-gnome bzw. kidctl-plasma.",

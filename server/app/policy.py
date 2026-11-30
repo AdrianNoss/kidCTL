@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from kidctl_common import protocol as p
 
 from . import access
-from . import applimits, chores
+from . import applimits, chores, usb
 from . import lock as lk
 from . import schedule as sch
 from . import timebank
@@ -77,9 +77,10 @@ def build_policy(db: Session, device_id: int) -> p.Policy:
             locked_until=child.locked_until.replace(tzinfo=timezone.utc) if lk.is_locked(child) and child.locked_until else None,
             temp_grants=access.temp_grants(db, child.id),
             **chores.policy_fields(db, child, today),
-            trust_mode=child.trust_mode, trust_cap_minutes=child.trust_cap_minutes,
+            trust_mode=child.trust_mode, trust_cap_minutes=child.trust_cap_minutes, usb_block=child.usb_block,
         ))
-    body = p.Policy(version="", timezone=settings.timezone, users=users, children=children)
+    body = p.Policy(version="", timezone=settings.timezone, users=users, children=children,
+                    usb_allowed=usb.allowed_serials(db))
     if proto is not None and proto < 2:
         body = downgrade_v1(body)
     digest = hashlib.sha256(body.model_dump_json(exclude={"version"}).encode()).hexdigest()[:16]

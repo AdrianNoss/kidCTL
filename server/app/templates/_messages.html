@@ -48,12 +48,13 @@
     <div><span class="pill">{{ _("Verfallen (Tag vorbei)") }}</span></div>
     {% endif %}
   {% elif m.kind == "access_request" %}
-    <div><strong>{{ _("Freigabe-Anfrage:") }}</strong> <span class="pill">{{ _("Website") if m.access_kind == "domain" else _("Programm") }}</span>
+    <div><strong>{{ _("Freigabe-Anfrage:") }}</strong> <span class="pill">{{ _("Website") if m.access_kind == "domain" else _("USB-Datenträger") if m.access_kind == "usb" else _("Programm") }}</span>
       {{ m.access_name }}{% if m.access_kind != "domain" %} <small class="muted log-key">{{ m.access_key }}</small>{% endif %}</div>
     {% if m.body %}<div class="body">„{{ m.body }}“</div>{% endif %}
     {% if m.status == "pending" %}
     <div class="actions">
-      {% for action, label, cls in [("permanent", _("Dauerhaft erlauben"), "small"), ("today", _("Nur heute"), "small secondary"), ("reject", _("Ablehnen"), "small danger")] %}
+      {% set choices = [("permanent", _("Erlauben (alle Kinder)"), "small"), ("reject", _("Ablehnen"), "small danger")] if m.access_kind == "usb" else [("permanent", _("Dauerhaft erlauben"), "small"), ("today", _("Nur heute"), "small secondary"), ("reject", _("Ablehnen"), "small danger")] %}
+      {% for action, label, cls in choices %}
       <form method="post" action="/children/{{ child.id }}/access/{{ m.id }}" class="inline">
         <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="{{ action }}">
@@ -62,7 +63,7 @@
       {% endfor %}
     </div>
     {% elif m.status == "approved" %}
-    <div><span class="pill ok">{{ _("Heute erlaubt") if m.access_scope == "today" else _("Dauerhaft erlaubt") }}</span>{% if m.access_scope == "permanent" %} <span class="muted">{{ _("– zurücknehmen unter „Websites“ in den Einstellungen") if m.access_kind == "domain" else _("– zurücknehmen unter „Programme“ in den Einstellungen") }}</span>{% endif %}</div>
+    <div><span class="pill ok">{{ _("Heute erlaubt") if m.access_scope == "today" else _("Dauerhaft erlaubt") }}</span>{% if m.access_kind == "usb" %} <span class="muted">{{ _("– zurücknehmen unter Einstellungen → Datenträger") }}</span>{% elif m.access_scope == "permanent" %} <span class="muted">{{ _("– zurücknehmen unter „Websites“ in den Einstellungen") if m.access_kind == "domain" else _("– zurücknehmen unter „Programme“ in den Einstellungen") }}</span>{% endif %}</div>
     {% elif m.status == "rejected" %}
     <div><span class="pill warn">{{ _("Abgelehnt") }}</span></div>
     {% endif %}

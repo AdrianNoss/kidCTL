@@ -109,6 +109,9 @@ class AgentCore:
         self._backlog_tasks: dict[int, asyncio.Task] = {}
         self._update_task: asyncio.Task | None = None
         self._update_at: float | None = None
+        # USB-Datenträger: zuletzt gesehene Geräte, gesperrte Geräte je User (für „Freigabe anfragen“)
+        self._usb_seen: set[tuple] | None = None
+        self._usb_recent: dict[str, dict[str, t.BlockedItem]] = {}
 
     # ---------- Plattform ----------
 
@@ -253,6 +256,60 @@ class AgentCore:
                 used = lim.minutes * 60 - self.limit_remaining(user, day, lim)
                 out.append(t.TrayLimit(name=self.limit_label(lim)(), minutes=lim.minutes, used_seconds=max(0, used)))
         return out
+
+    # ---------- USB-Datenträger ----------
+
+    def usb_blocked(self) -> set[str]:
+        """Zugeordnete Nicht-Admins, deren Kind USB-Datenträger gesperrt hat."""
+        if self.policy is None:
+            return set()
+        return {u for u in self.decisions(self.now_local()) if (c := self.child_of(u)) is not None and c.usb_block}
+
+    def usb_allowed(self) -> set[str]:
+        return set(self.policy.usb_allowed or []) if self.policy else set()
+
+    def usb_label(self, d: p.MediaDevice) -> str:
+        name = " ".join(x for x in (d.vendor, d.model) if x).strip()
+        if name:
+            return name
+        return {"card": _("Speicherkarte"), "optical": _("CD/DVD"), "phone": _("Handy/Kamera")}.get(
+            d.kind, _("USB-Datenträger"))
+
+    async def usb_seen(self, devices: list[p.MediaDevice], sessions: dict[str, int]) -> None:
+        """Angeschlossene Datenträger: neue, nicht erlaubte melden die gesperrten Kinder mit Sitzung (``sessions``:
+        User -> UID) – mit „Freigabe anfragen“, wenn das Gerät eindeutig ist und der Server Datenträger kennt.
+        Geänderte Liste an den Server melden."""
+        idents = {(d.serial, d.kind, d.vendor, d.model) for d in devices}
+        first, prev = self._usb_seen is None, self._usb_seen or set()
+        self._usb_seen = idents
+        if idents != prev and self.online and self.policy is not None and self.policy.usb_allowed is not None:
+            await self.conn.send(p.MediaReport(devices=[d for d in devices if d.serial][:50]))
+        if first:   # beim Start nichts melden, was schon steckte
+            return
+        blocked, allowed = self.usb_blocked(), self.usb_allowed()
+        can_ask = self.policy is not None and self.policy.usb_allowed is not None
+        for d in devices:
+            if (d.serial, d.kind, d.vendor, d.model) in prev or (d.serial and d.serial in allowed):
+                continue
+            for user, uid in sessions.items():
+                if user not in blocked:
+                    continue
+                key = f"usb:{d.serial}" if d.serial else None
+                with i18n.use(self.lang_of(user)):
+                    name = self.usb_label(d)
+                    if key and can_ask:
+                        self._usb_recent.setdefault(user, {})[key] = t.BlockedItem(
+                            access_kind="usb", key=key, name=name, last_at=datetime.now(UTC))
+                        body = _("„{name}“ ist gesperrt. Du kannst deine Eltern um Freigabe bitten.").format(name=name)
+                    else:
+                        body = _("„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden.").format(name=name)
+                    title, action = _("Datenträger gesperrt"), _("Freigabe anfragen")
+                log.info("Datenträger %s (%s) für %s gesperrt", name, d.serial or "ohne Seriennummer", user)
+                if key and can_ask:
+                    await self.desktop.notify(user, uid, title, body, on_action=lambda u, k=key: self.open_access_dialog(u, k),
+                                              action=action)
+                else:
+                    await self.desktop.notify(user, uid, title, body)
 
     # ---------- Takt ----------
 
@@ -612,7 +669,7 @@ class AgentCore:
         child_id = self.policy.users[user]
         out: dict[str, t.BlockedItem] = {}
         for u in self.users_of(child_id):
-            for item in self.programs.recent_items(u):
+            for item in [*self.programs.recent_items(u), *self._usb_recent.get(u, {}).values()]:
                 if item.key not in out or item.last_at > out[item.key].last_at:
                     out[item.key] = item
         pending = {m.access_key for m in self.chat.history(child_id)

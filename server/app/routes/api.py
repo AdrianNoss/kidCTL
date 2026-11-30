@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from .. import access, chat, chores, integrity, nowplaying, policy, programs, selfupdate, stats, trust, webfilter
+from .. import access, chat, chores, integrity, nowplaying, policy, programs, selfupdate, stats, trust, usb, webfilter
 from ..config import settings
 from ..db import get_platform_db
 from ..tenant import family_session, platform_session, set_family
@@ -222,6 +222,8 @@ def _process(family_id: int, device_id: int, msg, last_seen: datetime) -> _Outco
             integrity.alarm(dev, integrity.apply_report(dev, msg))
         elif isinstance(msg, p.UpdateStatus):
             selfupdate.on_status(dev, msg)
+        elif isinstance(msg, p.MediaReport):
+            usb.record(db, dev.id, msg)
         db.commit()
 
         if isinstance(msg, p.Ping):

@@ -86,3 +86,7 @@ def test_trust_mode_no_countdown_window():
     assert tr.due() is None
     tr.update(st(remaining_seconds=30))
     assert tr.due().kind == "warn"
+
+
+def test_kind_label_usb():
+    assert texts.kind_label("usb") == "Datenträger" and texts.kind_label("domain") == "Website"

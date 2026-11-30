@@ -2040,26 +2040,41 @@ Nur für den Betreiber von kidctl.de, nicht Teil des Self-Hosting. Details: `too
 - **Tagesübersicht:** Mail per SMTP an `FEATURE_INBOX_REPORT_TO` ab `FEATURE_INBOX_REPORT_HOUR` (Standard 7 Uhr):
   neue Issues, Duplikat-Verdacht, Anzahl Unsortiert, Fehler.
 
-## USB-Datenträger (Grundsatz entschieden 2026-11-26; Details offen, noch nicht umgesetzt)
+## USB-Datenträger (Grundsatz entschieden 2026-11-26; Details per /grill-me 2026-11-30, umgesetzt 2026-11-30, Ziel 0.50)
 
-Recherche: `dev/planung/2026-11-26-usb-datentraeger-recherche.md` (Mechanismen, Restlücken, offene Fragen).
+Recherche: `dev/planung/2026-11-26-usb-datentraeger-recherche.md` (Mechanismen, Restlücken).
 
 - Alle USB-Massenspeicher (Sticks und Festplatten) sind für zugeordnete Kinder **gesperrt**, auf Linux und Windows.
   Zugreifbar sind nur Geräte, die Eltern erlaubt haben.
-- Erkennung erlaubter Geräte über die **Hardware-Kennung** (USB-Seriennummer), nicht über UUID/Label. Der Agent meldet
-  gesehene Datenträger, Eltern erlauben sie im WebUI, die Policy enthält die Kennungen (offline wirksam). Geräte ohne
-  eindeutige Seriennummer werden als „nicht eindeutig“ gekennzeichnet.
-- Gesperrt wird der Zugriff (Einbinden bzw. Lesen), nicht nur das Ausführen. Linux: polkit-Regel für udisks2 mit
-  Ausnahme je Seriennummer. Windows: Agent verhindert den Zugriff auf fremde Laufwerke in der Sitzung des Kindes.
+- Mitgesperrt: Abbilder (ISO, `loop-setup`), CD/DVD, SD-Karten (Bus SD/MMC) und Handys/Kameras (MTP/PTP bzw. WPD).
 - Nie betroffen: Tastatur, Maus, Headset, Controller (HID), Admins und nicht zugeordnete Benutzer.
-- Bereits umgesetzt (0.48): Programme auf Wechseldatenträgern sind nicht freigebbar (Programmkontrolle
-  „Wechseldatenträger“).
+- **Schalter je Kind** (Karte „USB-Datenträger“ im Tab *Programme*), **unabhängig** von der Programmkontrolle; steht
+  diese nicht auf „Sperren“, weist die Karte darauf hin, dass Downloads nicht abgedeckt sind. Neue Kinder gesperrt,
+  bestehende bleiben nach dem Update erlaubt, bis Eltern einschalten.
+- **Erlaubte Datenträger je Familie** (*Einstellungen → Datenträger*), erkannt über die **Hardware-Kennung**
+  (USB-Seriennummer), nicht über UUID/Label. Der Agent meldet gesehene Datenträger (Hersteller, Modell, Größe,
+  Seriennummer, zuletzt gesehen), Eltern erlauben bzw. entziehen sie dort; die Policy enthält die Kennungen (offline
+  wirksam). Geräte ohne eindeutige Seriennummer sind „nicht eindeutig“ und nicht erlaubbar.
 - Erlaubte Geräte: nur **Dateien** zugreifbar; Programme darauf bleiben gesperrt und nicht freigebbar (wie 0.48).
   Launcher-Bibliotheken (Steam) und Store-Apps auf erlaubten Geräten laufen über den freigegebenen Launcher weiter.
-- Liste erlaubter Geräte **je Familie** (gilt für alle Kinder).
-- **Schalter je Kind**: neue Kinder gesperrt, bestehende Kinder bleiben nach dem Update erlaubt, bis Eltern einschalten.
-- Mitgesperrt: Abbilder (ISO, `loop-setup`), CD/DVD, SD-Karten (Bus SD/MMC) und Handys (MTP/WPD).
-- Offen: Zielversion.
+- **Beim Kind:** gesperrter Datenträger → Hinweis „… ist gesperrt“ mit Knopf **Freigabe anfragen** (wie bei
+  Programmen/Websites, über die Warteschlange); Eltern **erlauben** (Gerät in die Familienliste) oder **lehnen ab** im
+  Chat. Nicht eindeutige Geräte: nur Hinweis „kann nicht einzeln freigegeben werden“.
+- **Linux:** polkit-Regel für udisks2 (Einbinden, `loop-setup`, Entsperren) mit Ausnahme je Seriennummer für die
+  gesperrten Kinder; erlaubte Geräte bindet der Agent `noexec,nosuid,nodev` neu ein. Handys/Kameras (MTP/PTP): der
+  Agent entzieht dem Kind in der aktiven Sitzung den Zugriff auf die Gerätedatei (ACL), erlaubte Handys über die
+  Seriennummer; ist das in der VM nicht zuverlässig → Restlücke.
+- **Windows:** Wechselmedien-Richtlinie je Kind (`HKU\<SID>\Software\Policies\Microsoft\Windows\RemovableStorageDevices`,
+  `Deny_All`). Stecken ausschließlich erlaubte Geräte, hebt der Agent die Sperre für das
+  Kind auf; kommt ein fremdes dazu, sperrt er sofort wieder alles (dann auch das erlaubte).
+- **Kompatibilität:** keine neue Protokollversion; neue Policy-Felder, Feature `usb`. Der Agent meldet Geräte und
+  Anfragen nur an Server, deren Policy die neuen Felder enthält.
+- **Integrität:** polkit-Regel bzw. Registry-Werte werden geprüft und gemeldet; Ausschalten und Deinstallation nehmen
+  alles zurück.
+- Bereits umgesetzt (0.48): Programme auf Wechseldatenträgern sind nicht freigebbar (Programmkontrolle
+  „Wechseldatenträger“).
+- **VM vor Auslieferung:** Richtlinie unter Windows Home ohne Neuanmeldung (Stick, USB-HDD, ISO, Handy), udisks2
+  `loop-setup`, Remount aus dem Agenten, MTP-Entzug unter KDE und GNOME.
 
 ## Bewusst nicht umgesetzt / Restlücken
 
@@ -4205,3 +4220,23 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Hinweise, keine Abmeldung, Tray-Zustand, Spiele/Limits), Tray `test_texts.py`, alle Suites grün; Migration gegen
   Alt-Schema mit Daten (0034 → 0035, `alembic check`, Down-/Upgrade); Design-Review Zeiten/Heute/Übersicht ohne
   Befund. Offen: VM-Smoke Linux und Windows.
+- 2026-11-30: USB-Datenträger – Details per /grill-me entschieden (Ziel 0.50): Schalter je Kind unabhängig von der
+  Programmkontrolle (mit Hinweis), Windows schaltet die Wechselmedien-Richtlinie dynamisch (fremdes Gerät sperrt
+  alles), Hinweis beim Kind mit „Freigabe anfragen“ und Entscheidung im Chat, Handys unter Linux per ACL-Entzug
+  (sonst Restlücke).
+- 2026-11-30: USB-Datenträger umgesetzt (VM-Prüfung offen). Protokoll: `ChildPolicy.usb_block`, `Policy.usb_allowed`,
+  `media_report`, Freigabeart `usb` (`usb:<Seriennummer>`, `normalize_serial`), Feature `usb`. Server: Migration
+  0036 (`child.usb_block`, neue Kinder an/bestehende aus; `media_device` je Familie), `app/usb.py`, Karte im Tab
+  *Programme*, *Einstellungen → Datenträger* (erlauben/entziehen/entfernen), Anfrage im Chat nur „Erlauben (alle
+  Kinder)“/„Ablehnen“. Linux: `usbmedia.py` (Erkennung über sysfs/udev, Sperrliste `/run/kidctl/usb-policy`,
+  Remount `noexec` erlaubter bzw. Aushängen fremder Geräte über PID 1, MTP/PTP per ACL-Entzug), polkit-Regel
+  `49-kidctl-media.rules` + `kidctl-media-check` im Arch- und Debian-Paket (Abhängigkeiten `acl`, `polkit`),
+  Integrität „USB-Sperre“. Windows: `win/usbmedia.py` (Laufwerke + Seriennummer aus dem Gerätedeskriptor,
+  `Deny_All` je SID, bei nur erlaubten Geräten frei und WPD gesperrt, Markierung `kidctl`, Aufräumen bei Schalter aus,
+  Zuordnung weg, `unlock-all`/Deinstallation auch in nicht angemeldeten Profilen per `reg load`), Integrität. Kern:
+  Hinweis „Datenträger gesperrt“ mit „Freigabe anfragen“, Meldung gesehener Geräte nur an Server mit
+  `usb_allowed`. Restlücken in `docs/limitations*`. Getestet: Server `test_usb.py`, Agent `test_usb.py` (Erkennung mit
+  Attrappen-sysfs, Sperrliste + `kidctl-media-check`, Remount/Aushängen, ACL, Hinweise, Anfrage, alter Server),
+  `test_windows_usb.py` (Deskriptor, Soll-Werte, Registry-Abgleich, Aufräumen), Tray, alle Suites grün; Migration
+  gegen Alt-Schema mit Daten; Design-Review Programme/Einstellungen. Offen: VM Linux (polkit `drive.serial`,
+  `loop-setup`, Remount, MTP) und Windows (Richtlinie unter Home ohne Neuanmeldung).

@@ -161,7 +161,7 @@ def chore_status(m: ChatMessage) -> str:
 
 
 def kind_label(kind: str | None) -> str:
-    return _("Website") if kind == "domain" else _("Programm")
+    return _("Website") if kind == "domain" else _("Datenträger") if kind == "usb" else _("Programm")
 
 
 def access_status(m: ChatMessage) -> str:
