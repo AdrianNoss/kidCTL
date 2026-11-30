@@ -637,7 +637,7 @@ Abweichungen stehen hier und unter „Restlücken“.
 - Anzeige: Tab „Heute“ nennt Ferien bzw. Feiertag des Tages; Tab „Zeiten“ listet die Sondertage der nächsten 14 Tage.
 - Export/Import der Familie enthält Ferienzeiträume, Feiertagseinstellung und Ferienvorlagen.
 
-### Aufgaben → Zeit verdienen (K6; entschieden 2026-11-30 per /grill-me, Ziel 0.50)
+### Aufgaben → Zeit verdienen (K6; entschieden 2026-11-30 per /grill-me, umgesetzt 2026-11-30, Ziel 0.50)
 
 Das Kind meldet eine erledigte Aufgabe, Eltern bestätigen, die Minuten werden gutgeschrieben.
 
@@ -4152,3 +4152,13 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Bildschirmzeit): Familienliste mit Zuweisung, wiederholbar/einmalig, Meldung aus der Tray-App, Chat-Eintrag
   `chore_done` mit Bestätigen/Ablehnen, Gutschrift in die Tagesausnahme (nach Fensterende für morgen), Obergrenze je
   Kind, Verfall nach 7 Tagen. Ziel 0.50.
+- 2026-11-30: K6 „Aufgaben → Zeit verdienen“ umgesetzt (Branch `k6-aufgaben`, nach `dev`): Tabellen `chore`/`chore_child`,
+  `child.chore_cap_minutes`, Felder für `chore_done` an `message` (Alembic `0034`); `app.chores` (Verwaltung, Zählung,
+  Meldung, Bestätigen mit Kappung und „für morgen“, Verfall stündlich); WebUI Einstellungen → Aufgaben, Kind → Zeiten
+  (Obergrenze), Chat (Bestätigen/Anpassen/Ablehnen), Heute und Statistik. Protokoll: `ChoreDone`, `ChoreDef`,
+  `ChildPolicy.chores/chore_day/chore_left_minutes`, `FEATURE_CHORES`; ein neuer Agent schickt `chore_done` nur, wenn
+  die Policy Aufgaben enthält (also nur an neue Server). Tray: Menü „Aufgabe erledigt …“, Dialog, Chat-Anzeige.
+  Getestet: Server `test_chores.py` (Verwaltung, Zählung, Ablehnen/Bestätigen, angepasst, „für morgen“, einmalig,
+  Spielzeit, Kappung, Verfall, fremde IDs), Agent `test_chores.py` (Liste, Warteschlange, neuer Tag, Meldungen),
+  Tray `test_chore_flow`, alle Suites grün, `alembic check`, Up-/Downgrade, Design-Review Einstellungen/Zeiten.
+  Offen: VM-Smoke Linux und Windows.

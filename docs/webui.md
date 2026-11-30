@@ -53,6 +53,12 @@ Per child (the child's page):
   deletes the balance. The *Today* tab shows how much is added today and how much is in the bank. A day's balance
   reaches a computer as soon as it is connected and then applies offline too until the end of the day; no new agent
   is needed for this.
+- **Chores** (*Settings → Chores*): create chores with a number of minutes and assign them to the children, per chore
+  "at most N× per day" or "once", optionally "also counts for games". The child reports via *Chore done …* in the
+  tray menu, you confirm in the chat (minutes adjustable) or reject. The credit applies to today, after today's
+  allowed time has ended to tomorrow. Open and confirmed reports count towards "N× per day", rejected ones don't;
+  open reports expire after 7 days. Under child → *Times* you can set a daily cap. The child's computer needs kidCTL
+  0.50 or newer.
 - **Add time**: extra minutes, longer allowed hours or extra game time for
   a specific date. Extension and game time requests from the tray app can also be approved directly
   in the chat.

@@ -7,10 +7,10 @@
       <option value="0"{{ " selected" if c and c.per_day == 0 }}>{{ _("einmalig") }}</option>
       {% for n in range(1, 6) %}<option value="{{ n }}"{{ " selected" if (c.per_day if c else 1) == n }}>{{ _("höchstens {n}× pro Tag").format(n=n) }}</option>{% endfor %}
     </select></label>
-  <label class="check"><input type="checkbox" name="games" value="1"{{ " checked" if c and c.games }}> {{ _("zählt auch für Spiele") }}</label>
-  <fieldset class="row"><legend>{{ _("Für") }}</legend>
-    {% for ch in chore_children %}<label class="check"><input type="checkbox" name="child_{{ ch.id }}" value="1"{{ " checked" if (ch.id in c.child_ids if c else True) }}> {{ ch.name }}</label>{% endfor %}
-  </fieldset>
+  <label class="option"><input type="checkbox" name="games" value="1"{{ " checked" if c and c.games }}>
+    <span>{{ _("zählt auch für Spiele") }}<small>{{ _("Gutschrift auch für das Spiele-Limit, falls eines gilt.") }}</small></span></label>
+  <p class="muted"><small>{{ _("Für") }}</small></p>
+  {% for ch in chore_children %}<label class="option"><input type="checkbox" name="child_{{ ch.id }}" value="1"{{ " checked" if (ch.id in c.child_ids if c else True) }}> <span>{{ ch.name }}</span></label>{% endfor %}
 {% endmacro %}
 <section class="card" id="aufgaben">
   <div class="card-head"><h2>{{ _("Aufgaben") }}</h2></div>
@@ -26,7 +26,7 @@
       <td class="right">
         <details>
           <summary>{{ _("Bearbeiten") }}</summary>
-          <form method="post" action="/settings/chores/{{ c.id }}" class="row bottom">
+          <form method="post" action="/settings/chores/{{ c.id }}" class="stack">
             <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
             {{ chore_fields(c, c.id) }}
             <button type="submit" class="secondary small">{{ _("Speichern") }}</button>
@@ -42,7 +42,7 @@
   {% else %}<p class="muted">{{ _("Noch keine Aufgaben.") }}</p>{% endif %}
   {% if chore_children %}
   <h3>{{ _("Aufgabe hinzufügen") }}</h3>
-  <form method="post" action="/settings/chores" class="row bottom">
+  <form method="post" action="/settings/chores" class="stack">
     <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
     {{ chore_fields(None, "new") }}
     <button type="submit" class="secondary">{{ _("Hinzufügen") }}</button>

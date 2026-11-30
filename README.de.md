@@ -34,6 +34,8 @@ gilt die Sprache der Desktop-Sitzung.
   - Ferien und gesetzliche Feiertage (Deutschland, Österreich, Schweiz): eigene Ferienvorlage je Kind, Feiertage
     gelten wie ein wählbarer Wochentag.
   - Zeitkonto: ein Teil der nicht genutzten Minuten gilt an den Folgetagen zusätzlich (Deckel je Tag, Verfall).
+  - Aufgaben: Das Kind meldet eine erledigte Aufgabe in der Tray-App, die Eltern bestätigen im Chat und die Minuten
+    werden gutgeschrieben (optional auch Spielzeit, Obergrenze je Tag).
   - Funktioniert auch offline mit der zuletzt bekannten Regel.
 - **Spiele-Limit**: optional ein eigenes Tageskontingent für Spiele (Steam, Heroic, Lutris, Bottles und Apps der
   Gruppe „Spiele“; unter Windows auch Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect und Spiele, die ein Launcher wie

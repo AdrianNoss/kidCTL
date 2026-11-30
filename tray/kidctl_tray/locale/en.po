@@ -281,3 +281,45 @@ msgstr "{name}: {left} of {total} left"
 
 msgid "{name}: für heute aufgebraucht"
 msgstr "{name}: used up for today"
+
+msgid "Aufgabe erledigt"
+msgstr "Chore done"
+
+msgid "Deine Eltern bestätigen die Aufgabe – dann bekommst du die Minuten dazu."
+msgstr "Your parents confirm the chore – then you get the minutes."
+
+msgid "Heute noch bis zu {n} min verdienbar."
+msgstr "You can still earn up to {n} min today."
+
+msgid "Möchtest du etwas dazu schreiben? (freiwillig)"
+msgstr "Want to add a note? (optional)"
+
+msgid "Melden"
+msgstr "Report"
+
+msgid "Aufgabe erledigt:"
+msgstr "Chore done:"
+
+msgid "Aufgabe erledigt …"
+msgstr "Chore done …"
+
+msgid "schon gemeldet"
+msgstr "already reported"
+
+msgid "heute schon gemeldet"
+msgstr "already reported today"
+
+msgid "Bestätigt: +{n} min"
+msgstr "Confirmed: +{n} min"
+
+msgid "(für {day})"
+msgstr "(for {day})"
+
+msgid "Wartet auf Bestätigung"
+msgstr "Waiting for confirmation"
+
+msgid "Nicht bestätigt"
+msgstr "Not confirmed"
+
+msgid "Verfallen (nicht bestätigt)"
+msgstr "Expired (not confirmed)"

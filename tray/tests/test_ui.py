@@ -246,3 +246,37 @@ def test_about_dialog(qapp, monkeypatch):
     assert expected in body and "https://kidctl.de/" in body and "AGPL-3.0" in body and "security@" not in body
     assert dlg.body.openExternalLinks()
     dlg.close()
+
+
+def test_chore_flow(qapp, tmp_path, monkeypatch):
+    agent = FakeAgent(str(tmp_path / "tray3.sock"))
+    tray = app_mod.TrayApp(qapp, str(tmp_path / "tray3.sock"))
+    assert spin(lambda: agent.lines)
+    agent.push(t.TrayState(restricted=True, child_name="Max", allowed=True, remaining_seconds=3600, online=True))
+    assert spin(lambda: tray.state is not None)
+    assert not tray.chore_action.isVisible()                       # ohne Aufgaben kein Menüeintrag
+    chores = [t.TrayChore(id=3, name="Zimmer aufräumen", minutes=15, available=False),
+              t.TrayChore(id=4, name="Müll rausbringen", minutes=5)]
+    agent.push(t.TrayState(restricted=True, child_name="Max", allowed=True, remaining_seconds=3600, online=True,
+                           chores=chores, chores_left_minutes=20))
+    assert spin(lambda: tray.state.chores == chores)
+    assert tray.chore_action.isVisible()
+
+    dlg = app_mod.ChoreDialog(tray.state)
+    labels = {b.text(): b.isEnabled() for b in dlg.choices.values()}
+    assert labels == {"Zimmer aufräumen (+15 min) – heute schon gemeldet": False, "Müll rausbringen (+5 min)": True}
+    assert dlg.choices[4].isChecked()
+
+    def fake_exec(self):
+        self.note.setPlainText("Altpapier auch")
+        return True
+    monkeypatch.setattr(app_mod.ChoreDialog, "exec", fake_exec)
+    tray.report_chore()
+    assert spin(lambda: {"type": "chore_done", "chore_id": 4, "note": "Altpapier auch"} in agent.lines)
+
+    agent.push(t.TrayChatMessage(message=msg(5, from_child=True, kind="chore_done", body="Altpapier auch",
+                                             status="approved", chore_name="Müll rausbringen", requested_minutes=5,
+                                             approved_minutes=5)))
+    assert spin(lambda: 5 in tray.window.messages)
+    text = tray.window.view.toPlainText()
+    assert "Aufgabe erledigt: Müll rausbringen" in text and "Bestätigt: +5 min" in text

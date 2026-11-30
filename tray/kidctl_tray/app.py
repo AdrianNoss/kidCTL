@@ -18,7 +18,7 @@ from .qt import QAction, QApplication, QLocalServer, QLocalSocket, QMenu, QMessa
 from . import texts, winstyle
 from .texts import _
 from .client import AgentClient
-from .ui import AboutDialog, AccessDialog, BlockedWindow, ChatWindow, RequestDialog, render_icon
+from .ui import AboutDialog, AccessDialog, BlockedWindow, ChatWindow, ChoreDialog, RequestDialog, render_icon
 
 ICON_CHECK_MS = 30_000   # Sichtbarkeit des Tray-Symbols prüfen (Erweiterung ein-/ausgeschaltet)
 INSTANCE_SOCKET = "kidctl-tray.sock"
@@ -51,6 +51,8 @@ class TrayApp:
         self.menu.addAction(_("Chat öffnen"), self.show_chat)
         self.menu.addAction(_("Verlängerung anfordern …"), lambda: self.request_extension())
         self.menu.addAction(_("Gesperrt – Freigabe anfragen …"), self.show_blocked)
+        self.chore_action = self.menu.addAction(_("Aufgabe erledigt …"), self.report_chore)
+        self.chore_action.setVisible(False)   # nur, wenn das Kind Aufgaben hat
         self.menu.addSeparator()
         self.menu.addAction(_("Info"), self.show_about)
         self.tray.setContextMenu(self.menu)
@@ -133,6 +135,14 @@ class TrayApp:
             self.client.send(req)
             self.show_chat()
 
+    def report_chore(self) -> None:
+        if self.state is None or not self.state.chores:
+            return
+        dlg = ChoreDialog(self.state, self.window if self.window.isVisible() else None)
+        if dlg.exec() and (req := dlg.request()):
+            self.client.send(req)
+            self.show_chat()
+
     def show_blocked(self) -> None:
         self.client.send(t.TrayGetBlocked())
         self.blocked.show()
@@ -193,6 +203,7 @@ class TrayApp:
             self.blocked.hide()
             return
         self._first_notice()
+        self.chore_action.setVisible(bool(state.chores))
         self._redraw_icon()
         line = texts.status_line(state)
         self.tray.setToolTip("\n".join(texts.detail_lines(state)))

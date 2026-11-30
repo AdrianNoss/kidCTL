@@ -4126,3 +4126,123 @@ msgstr[1] "{n} profiles"
 
 msgid "heute {used} min"
 msgstr "today {used} min"
+
+msgid "+{n} min heute"
+msgstr "+{n} min today"
+
+msgid "+{n} min nach deiner Bestätigung"
+msgstr "+{n} min after you confirm"
+
+msgid "Angepasst bestätigen"
+msgstr "Confirm adjusted"
+
+msgid "Aufgabe"
+msgstr "Chore"
+
+msgid "Aufgabe erledigt:"
+msgstr "Chore done:"
+
+msgid "Aufgabe hinzufügen"
+msgstr "Add chore"
+
+msgid "Aufgaben"
+msgstr "Chores"
+
+msgid "Aufgaben und ihre Minuten legt ihr unter Einstellungen → Aufgaben fest."
+msgstr "You set up chores and their minutes under Settings → Chores."
+
+msgid "Bestätigt"
+msgstr "Confirmed"
+
+msgid "Bitte einen Namen für die Aufgabe angeben."
+msgstr "Please enter a name for the chore."
+
+msgid "Die Meldung wurde bereits entschieden."
+msgstr "This report has already been decided."
+
+msgid "Durch bestätigte Aufgaben gutgeschriebene Minuten je Tag."
+msgstr "Minutes credited per day for confirmed chores."
+
+msgid "Euer Kind meldet eine erledigte Aufgabe in der kidCTL-App, ihr bestätigt sie im Chat – dann gibt es die Minuten als Gutschrift. Nach dem Ende der heute erlaubten Zeit gilt die Gutschrift für morgen."
+msgstr "Your child reports a finished chore in the kidCTL app, you confirm it in the chat – then the minutes are credited. After today's allowed time has ended, the credit applies to tomorrow."
+
+msgid "Für"
+msgstr "For"
+
+msgid "Für Aufgaben braucht der Rechner von {name} kidCTL 0.50 oder neuer."
+msgstr "For chores, {name}'s computer needs kidCTL 0.50 or newer."
+
+msgid "Höchstens pro Tag durch Aufgaben"
+msgstr "At most per day from chores"
+
+msgid "Höchstens {max} Aufgaben."
+msgstr "At most {max} chores."
+
+msgid "Höchstens {max}× pro Tag."
+msgstr "At most {max}× per day."
+
+msgid "Keine Aufgaben-Meldung."
+msgstr "Not a chore report."
+
+msgid "Legt zuerst ein Kind an."
+msgstr "Add a child first."
+
+msgid "Minuten"
+msgstr "Minutes"
+
+msgid "Minuten bitte zwischen 0 und {max} angeben."
+msgstr "Please enter minutes between 0 and {max}."
+
+msgid "Minuten bitte zwischen 1 und {max} angeben."
+msgstr "Please enter minutes between 1 and {max}."
+
+msgid "Noch keine Aufgaben."
+msgstr "No chores yet."
+
+msgid "Obergrenze"
+msgstr "Limit"
+
+msgid "Verfallen (nach 7 Tagen nicht bestätigt)"
+msgstr "Expired (not confirmed within 7 days)"
+
+msgid "Wie oft"
+msgstr "How often"
+
+msgid "Zu den Aufgaben"
+msgstr "Go to chores"
+
+msgid "auch Spiele"
+msgstr "games too"
+
+msgid "einmalig"
+msgstr "once"
+
+msgid "für morgen"
+msgstr "for tomorrow"
+
+msgid "gekappt, Tageshöchstwert erreicht"
+msgstr "capped, daily maximum reached"
+
+msgid "höchstens {n}× pro Tag"
+msgstr "at most {n}× per day"
+
+msgid "leer = keine Grenze"
+msgstr "empty = no limit"
+
+msgid "Gutschrift auch für das Spiele-Limit, falls eines gilt."
+msgstr "Also credits the game limit, if there is one."
+
+msgid "niemand"
+msgstr "nobody"
+
+msgid "verdient"
+msgstr "earned"
+
+msgid "z. B. Zimmer aufräumen"
+msgstr "e.g. tidy your room"
+
+msgid "zählt auch für Spiele"
+msgstr "also counts for games"
+
+msgid "{name} hat eine Aufgabe erledigt: {what}"
+msgstr "{name} finished a chore: {what}"

@@ -52,6 +52,12 @@ Je Kind (Seite des Kindes):
   Ausschalten löscht das Guthaben. Der Tab *Heute* zeigt, wie viel heute dazukommt und wie viel auf dem Konto ist.
   Das Guthaben eines Tages erreicht einen Rechner, sobald er verbunden ist, und gilt dann auch offline bis Tagesende;
   neue Agenten braucht es dafür nicht.
+- **Aufgaben** (*Einstellungen → Aufgaben*): Aufgaben mit Minutenwert anlegen und den Kindern zuweisen, je Aufgabe
+  „höchstens N× pro Tag“ oder „einmalig“, optional „zählt auch für Spiele“. Das Kind meldet über *Aufgabe erledigt …*
+  im Tray-Menü, ihr bestätigt im Chat (Minuten anpassbar) oder lehnt ab. Die Gutschrift gilt für heute, nach dem Ende
+  der heute erlaubten Zeit für morgen. Offene und bestätigte Meldungen zählen gegen „N× pro Tag“, abgelehnte nicht;
+  offene Meldungen verfallen nach 7 Tagen. Unter Kind → *Zeiten* lässt sich eine Obergrenze je Tag einstellen. Auf
+  dem Rechner des Kindes braucht es kidCTL 0.50 oder neuer.
 - **Zeit gutschreiben**: zusätzliche Minuten, ein längeres Zeitfenster oder zusätzliche Spielzeit für
   ein bestimmtes Datum. Verlängerungs- und Spielzeit-Anfragen aus der Tray-App lassen sich auch direkt
   im Chat genehmigen.

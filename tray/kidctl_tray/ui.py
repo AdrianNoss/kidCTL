@@ -12,7 +12,7 @@ from .qt import (  # noqa: F401 – PySide6 oder PyQt6
 )
 
 from kidctl_common import tray as t
-from kidctl_common.protocol import MAX_BODY, ChatMessage
+from kidctl_common.protocol import MAX_BODY, MAX_CHORE_NOTE, ChatMessage
 
 from . import texts, winstyle
 from .texts import _
@@ -129,6 +129,49 @@ class RequestDialog(QDialog):
     def _check(self) -> None:
         if self.request() is not None:
             self.accept()
+
+
+class ChoreDialog(QDialog):
+    """Aufgabe als erledigt melden: Auswahl aus den Aufgaben des Kindes, Kurztext freiwillig."""
+
+    def __init__(self, state: t.TrayState, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(_("Aufgabe erledigt"))
+        self.choices: dict[int, QRadioButton] = {}
+        group = QButtonGroup(self)
+        lay = QVBoxLayout(self)
+        winstyle.window(self, lay)
+        if head := winstyle.title(_("Aufgabe erledigt")):
+            lay.addWidget(head)
+        info = QLabel(_("Deine Eltern bestätigen die Aufgabe – dann bekommst du die Minuten dazu."))
+        info.setWordWrap(True)
+        lay.addWidget(info)
+        if state.chores_left_minutes is not None:
+            left = QLabel(_("Heute noch bis zu {n} min verdienbar.").format(n=state.chores_left_minutes))
+            winstyle.secondary(left)
+            lay.addWidget(left)
+        first = True
+        for c in state.chores:
+            btn = QRadioButton(texts.chore_label(c))
+            btn.setEnabled(c.available)
+            if c.available and first:
+                btn.setChecked(True)
+                first = False
+            group.addButton(btn)
+            self.choices[c.id] = btn
+            lay.addWidget(btn)
+        self.note = QPlainTextEdit(placeholderText=_("Möchtest du etwas dazu schreiben? (freiwillig)"))
+        self.note.setMaximumHeight(70)
+        lay.addWidget(self.note)
+        ok = _buttons(self, _("Melden"), self.accept)
+        ok.button(QDialogButtonBox.StandardButton.Ok).setEnabled(not first)
+        lay.addWidget(ok)
+
+    def request(self) -> t.TrayChoreDone | None:
+        chore_id = next((cid for cid, btn in self.choices.items() if btn.isChecked()), None)
+        if chore_id is None:
+            return None
+        return t.TrayChoreDone(chore_id=chore_id, note=self.note.toPlainText().strip()[:MAX_CHORE_NOTE])
 
 
 class AboutDialog(QDialog):
@@ -327,6 +370,9 @@ class ChatWindow(QWidget):
                 label = _("Spielzeit") if m.request_target == "games" else _("Verlängerung")
                 body = (f"<b>{html.escape(label)}: {html.escape(texts.request_summary(m))}</b><br>{body}"
                         f"<br><i>{html.escape(texts.request_status(m))}</i>")
+            elif m.kind == "chore_done":
+                body = (f"<b>{html.escape(_('Aufgabe erledigt:'))} {html.escape(m.chore_name or '')}</b>"
+                        + (f"<br>{body}" if body else "") + f"<br><i>{html.escape(texts.chore_status(m))}</i>")
             elif m.kind == "access_request":
                 what = f"{texts.kind_label(m.access_kind)} {m.access_name or ''}"
                 body = (f"<b>{html.escape(_('Freigabe:'))} {html.escape(what)}</b>" + (f"<br>{body}" if body else "")

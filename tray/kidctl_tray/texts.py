@@ -130,6 +130,24 @@ def request_status(m: ChatMessage) -> str:
             "expired": _("Verfallen (Tag vorbei)")}.get(m.status or "", "")
 
 
+def chore_label(c: t.TrayChore) -> str:
+    """„Zimmer aufräumen (+15 min)“, nicht meldbar mit Grund."""
+    text = f"{c.name} (+{c.minutes} min)"
+    if not c.available:
+        text += " – " + (_("schon gemeldet") if c.once else _("heute schon gemeldet"))
+    return text
+
+
+def chore_status(m: ChatMessage) -> str:
+    if m.status == "approved":
+        text = "✔ " + _("Bestätigt: +{n} min").format(n=m.approved_minutes or 0)
+        if m.credit_day is not None and m.credit_day > m.created_at.date():
+            text += " " + _("(für {day})").format(day=f"{m.credit_day:%d.%m.}")
+        return text
+    return {"pending": "⏳ " + _("Wartet auf Bestätigung"), "rejected": "✘ " + _("Nicht bestätigt"),
+            "expired": _("Verfallen (nicht bestätigt)")}.get(m.status or "", "")
+
+
 def kind_label(kind: str | None) -> str:
     return _("Website") if kind == "domain" else _("Programm")
 
