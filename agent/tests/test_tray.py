@@ -351,3 +351,24 @@ def test_state_reports_block_and_until(monkeypatch):
     now[0] = now[0].replace(hour=7, minute=30)
     st = a.tray_state(ME)
     assert st.allowed and st.until == time(8)
+
+
+def test_tray_icon_ignored_while_locked():
+    """GNOME-Sperrbildschirm schaltet AppIndicator ab: „nicht sichtbar“ zählt nur entsperrt (und nach Wartezeit)."""
+    from kidctl_agent.agent import TRAY_SETTLE
+    a, _ = make_agent()
+    reported = {ME: True}
+    a.tray.tray_icons = lambda: dict(reported)
+
+    def sessions(locked):
+        a._sessions = [SessionInfo(id="1", uid=1001, user=ME, session_class="user", active=True, locked=locked,
+                                   state="active")]
+    sessions(False)
+    assert a.tray_visible(0.0) == {}                              # gerade angemeldet: noch nichts gezählt
+    assert a.tray_visible(TRAY_SETTLE) == {ME: True}
+    sessions(True)
+    reported[ME] = False                                          # Sperrbildschirm: Erweiterung aus
+    assert a.tray_visible(TRAY_SETTLE + 30) == {ME: True}
+    sessions(False)                                               # entsperrt, Tray-App meldet noch den alten Wert
+    assert a.tray_visible(TRAY_SETTLE + 40) == {ME: True}
+    assert a.tray_visible(2 * TRAY_SETTLE + 40) == {ME: False}    # weiter unsichtbar: zählt jetzt

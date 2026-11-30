@@ -36,6 +36,7 @@ log = logging.getLogger("kidctl.agent")
 
 DESKTOP_EVERY = 2     # Takte (= 10 s): Desktop-Verknüpfungen erlaubter Programme vertrauen
 APPS_EVERY = 6 * 3600.0  # installierte Anwendungen neu einlesen
+TRAY_SETTLE = 60.0   # s nach dem Entsperren, bis die Meldung der Tray-App (alle 30 s) wieder zählt
 
 
 # Bottles/Lutris als Flatpak (Desktop-Kategorie „Game“): gezählt werden die gestarteten Programme (games.py)
@@ -71,6 +72,8 @@ class Agent(AgentCore):
         self._game_of: dict[tuple[int, int], str | None] = {}  # Prozess -> Spiel-Schlüssel (Cache)
         self.playing: dict[str, dict[str, str]] = {}  # User -> {Spiel-Schlüssel: Name} („spielt gerade“)
         self.tray = TrayServer(self, tray_path)
+        self._tray_seen: dict[str, bool] = {}        # User -> Tray-Symbol sichtbar (zuletzt entsperrt gemeldet)
+        self._unlocked_since: dict[str, float] = {}  # User -> entsperrt seit (boottime)
         self.langs = UserLanguages()   # Sprache der Meldungen je Kind (Desktop-Sitzung)
         # GNOME-Suchanbieter nicht freigegebener Apps abschalten (nur mit echtem UserSession-Objekt)
         self.gnome_search = GnomeSearch(getattr(desktop, "_as_user", lambda *a: None))
@@ -325,8 +328,20 @@ class Agent(AgentCore):
                 + integrity.check_dns(self.web_children())
                 + integrity.check_desktop_packages()
                 + integrity.check_gdm_autologin(set(self.policy.users) if self.policy else set())
-                + integrity.check_tray(self.tray.tray_icons(), set(self.policy.users) if self.policy else set())
+                + integrity.check_tray(self.tray_visible(boottime()), set(self.policy.users) if self.policy else set())
                 + integrity.check_usb(bool(self.usb_blocked()), self.usb.problems))
+
+    def tray_visible(self, now: float) -> dict[str, bool]:
+        """Tray-Symbol je User sichtbar? GNOME schaltet auf dem Sperrbildschirm alle Erweiterungen ab (auch
+        AppIndicator) – die Tray-App meldet dann „nicht sichtbar“. Es zählt daher nur, was sie bei entsperrter
+        Sitzung meldet, frühestens ``TRAY_SETTLE`` s nach dem Entsperren; sonst gilt der letzte solche Wert."""
+        unlocked = {s.user for s in self._sessions if s.is_user_session and not s.locked}
+        self._unlocked_since = {u: self._unlocked_since.get(u, now) for u in unlocked}
+        icons = self.tray.tray_icons()
+        for user, visible in icons.items():
+            if user in unlocked and now - self._unlocked_since[user] >= TRAY_SETTLE:
+                self._tray_seen[user] = visible
+        return {u: self._tray_seen[u] for u in icons if u in self._tray_seen}
 
     async def check_integrity(self) -> None:
         """Prüfen, Selbstverwaltetes (nftables, Resolver, Mounts) reparieren, bei Änderung melden."""

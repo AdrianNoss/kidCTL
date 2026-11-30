@@ -4272,3 +4272,13 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   der Fallback ohne `/connected` blieb ungeprüft); erlaubter Stick frei. K6: Meldung → Bestätigung mit geänderten
   Minuten (+20) → Toast, Limit erhöht. K13: Vorwarnung „danach bist du über deiner Zeit“, Toast „aufgebraucht“, keine
   Abmeldung, `trust_notice` angelegt; Notbremse (+5 min) mit Countdown, Login-Sperre und Abmeldung.
+- 2026-11-30: USB-Sperre, K6 und K13 unter GNOME (Arch-VM, GDM, AppIndicator) geprüft. USB: Hinweis als
+  GNOME-Benachrichtigung; Nautilus „Not authorized“ für fremden Stick; Sperre aus → Einhängen möglich, wieder an →
+  belegt `ro,noexec`, nach Schließen von Nautilus ausgehängt; erlaubter Stick automatisch eingehängt und sofort
+  `noexec`; MTP-Handy erscheint ohne ACL gar nicht. K6 über das AppIndicator-Menü, Gutschrift im Tray. K13: Toast
+  „aufgebraucht“, keine Abmeldung, `trust_notice`, Notbremse meldet ab; gesperrter Bildschirm zählt nicht.
+  Befund behoben: GNOME schaltet auf dem Sperrbildschirm AppIndicator ab, die Tray-App meldete „nicht sichtbar“ →
+  Fehlalarm „Integrität verletzt: Tray-Symbol“ an die Eltern. Jetzt zählt die Meldung nur bei entsperrter Sitzung und
+  frühestens 60 s nach dem Entsperren (`Agent.tray_visible`, Test `test_tray_icon_ignored_while_locked`; in der VM
+  2,5 min gesperrt ohne Meldung). Abbild-Einbinden per Oberfläche bietet GNOME ohne `gnome-disk-utility` nicht an
+  (polkit-Regel ist oberflächenunabhängig, unter KDE geprüft).
