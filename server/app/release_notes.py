@@ -17,8 +17,8 @@ RELEASES: list[dict] = [
             "schicken.",
         ],
         "en": [
-            "Nintendo Switch (experimental): the Switch's play time, games and remaining time for the child under "
-            "“Today” and in the statistics; set up under Settings → Nintendo Switch. Display only, doesn't count "
+            "Nintendo Switch (experimental): the Switch’s play time, games and remaining time for the child under "
+            "“Today” and in the statistics; set up under Settings → Nintendo Switch. Display only, doesn’t count "
             "towards the quota.",
             "The Switch consoles also appear in the device overview.",
             "Suggest a feature: send ideas for new features to the development team right from the web interface.",
