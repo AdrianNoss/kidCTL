@@ -4260,3 +4260,9 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   wirkten nicht; jetzt Geräte-Neustart per `pnputil` (VM: alle vier Fälle greifen sofort). Restlücke (Neustart
   schließt offene Fenster, UAS-Platten) in `docs/limitations*`. Tests: Agent `test_usb.py`, `test_windows_usb.py`
   (pnputil-Ausgabe, Neustart bei Änderung). Offen: GNOME, Windows 10, echtes Handy/UAS-Platte.
+- 2026-11-30: K6 und K13 unter Windows 11 Home (VM) geprüft. K6: Tray-Menü „Aufgabe erledigt …“ → Meldung mit Kurztext
+  im Chat, Bestätigung durch Eltern → Toast „Aufgabe bestätigt“, Limit +15 min, Chat „Bestätigt: +15 min“; zweite
+  Meldung am Tag gesperrt („heute schon gemeldet“). K13: Limit unterschritten → Toast „Bildschirmzeit aufgebraucht –
+  deine Eltern werden informiert“, keine Abmeldung, Tray „+7 min über der Zeit“, `trust_notice` angelegt; Notbremse
+  (+10 min) warnt vorab und meldet ab. Befund behoben: Windows-Stil (`winstyle.py`) zeigte deaktivierte Hauptknöpfe
+  (z. B. „Melden“ ohne wählbare Aufgabe) wie aktive – jetzt eigene Disabled-Regel.

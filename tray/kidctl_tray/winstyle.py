@@ -119,6 +119,8 @@ QPushButton[primary="true"], QPushButton:default {{ background: {t['accent']}; c
     border: 1px solid {t['accent']}; }}
 QPushButton[primary="true"]:hover, QPushButton:default:hover {{ background: {t['accent_hover']}; }}
 QPushButton[primary="true"]:pressed, QPushButton:default:pressed {{ background: {t['accent_pressed']}; }}
+QPushButton[primary="true"]:disabled, QPushButton:default:disabled {{ background: {t['selection']};
+    color: {t['disabled']}; border: 1px solid {t['selection']}; }}
 QLineEdit, QPlainTextEdit, QTextBrowser {{ background: {t['control']};
     border: 1px solid {t['stroke']}; border-bottom: 1px solid {t['stroke_strong']}; border-radius: 4px;
     padding: 5px 8px; selection-background-color: {t['accent']}; selection-color: {t['on_accent']}; }}
