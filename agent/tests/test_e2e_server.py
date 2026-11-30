@@ -133,6 +133,8 @@ def test_full_flow(server):
         await wait_for(lambda: agent.policy is not None)
         assert agent.policy.users == {} and agent.decisions(agent.now_local()) == {}
 
+        # Benutzerbericht des Agenten kann nach der Policy ankommen – auf das Zuordnungsfeld warten
+        await wait_for(lambda: 'name="user_' in web.get(f"/devices/{device['device_id']}").text)
         page = web.get(f"/devices/{device['device_id']}").text
         user_field = re.search(r'name="(user_\d+)"', page).group(1)
         child_id = re.search(r'<option value="(\d+)"', page).group(1)
