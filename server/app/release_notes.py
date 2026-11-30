@@ -6,6 +6,25 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.49.0",
+        "date": "2026-11-30",
+        "de": [
+            "Nintendo Switch (experimentell): Spielzeit, Spiele und Restzeit der Switch beim Kind unter „Heute“ und "
+            "in der Statistik; Einrichtung unter Einstellungen → Nintendo Switch. Nur Anzeige, zählt nicht ins "
+            "Kontingent.",
+            "Die Switch-Konsolen erscheinen auch in der Geräteübersicht.",
+            "Feature vorschlagen: Ideen für neue Funktionen direkt aus der Weboberfläche an das Entwicklungsteam "
+            "schicken.",
+        ],
+        "en": [
+            "Nintendo Switch (experimental): the Switch's play time, games and remaining time for the child under "
+            "“Today” and in the statistics; set up under Settings → Nintendo Switch. Display only, doesn't count "
+            "towards the quota.",
+            "The Switch consoles also appear in the device overview.",
+            "Suggest a feature: send ideas for new features to the development team right from the web interface.",
+        ],
+    },
+    {
         "version": "0.48.0",
         "date": "2026-11-26",
         "de": [

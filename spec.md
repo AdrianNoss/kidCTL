@@ -4113,3 +4113,7 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   „Abgerufen“ (letzter erfolgreicher Abruf der Konsole); Geräteübersicht „Zuletzt gesehen“ = Abruf. Hinweis, dass die
   Restzeit der Bibliothek auch die Schlafenszeit einrechnet und ohne Spielen sinken kann. Getestet: Nintendo- und
   i18n-Tests, Migration 0032 → 0033 mit altem Wert (geleert), `alembic check`, Downgrade/Upgrade.
+- 2026-11-30: Version 0.49.0: Nintendo-Switch-Spielzeit (experimentell, nur Anzeige, inkl. Konsolen in der
+  Geräteübersicht) und Feature vorschlagen/Feature-Inbox. Release Notes, News DE/EN; Roadmap `nintendo-switch` und
+  `feature-requests` stehen schon auf 0.49. Getestet: Adrian auf dev.kidctl.de mit echtem Nintendo-Konto (Verbindung,
+  Zuordnung, Anzeige) und Feature-Mail an features@kidctl.de; Server-/Agent-/Tray-Tests, Doku-Parität, Hugo.
