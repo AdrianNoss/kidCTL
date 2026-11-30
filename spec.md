@@ -4266,3 +4266,9 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   deine Eltern werden informiert“, keine Abmeldung, Tray „+7 min über der Zeit“, `trust_notice` angelegt; Notbremse
   (+10 min) warnt vorab und meldet ab. Befund behoben: Windows-Stil (`winstyle.py`) zeigte deaktivierte Hauptknöpfe
   (z. B. „Melden“ ohne wählbare Aufgabe) wie aktive – jetzt eigene Disabled-Regel.
+- 2026-11-30: USB-Sperre, K6 und K13 unter Windows 10 Pro 22H2 (Build 19045, VM) geprüft – ohne Befund. USB: fremder
+  Stick gesperrt („Zugriff verweigert“) mit Hinweis und „Freigabe anfragen“ aus dem Info-Center; Sperre aus/an bei
+  steckendem Stick greift sofort (Geräte-Neustart per `pnputil`; `/enum-devices /connected` gibt es unter 19045,
+  der Fallback ohne `/connected` blieb ungeprüft); erlaubter Stick frei. K6: Meldung → Bestätigung mit geänderten
+  Minuten (+20) → Toast, Limit erhöht. K13: Vorwarnung „danach bist du über deiner Zeit“, Toast „aufgebraucht“, keine
+  Abmeldung, `trust_notice` angelegt; Notbremse (+5 min) mit Countdown, Login-Sperre und Abmeldung.
