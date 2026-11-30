@@ -8,7 +8,8 @@ Ablauf: Tray sendet ``hello``; Agent antwortet mit ``state`` und ``chat`` (Verla
 danach von sich aus ``state`` (bei Änderung, spätestens alle 30 s), ``chat_message`` (neu/
 geändert) und ``open_request_dialog`` (Klick auf „Verlängerung anfordern“ in der Warnung) bzw.
 ``open_access_dialog`` (Klick auf „Freigabe anfragen“ bei einer Sperre). ``get_blocked`` liefert die
-kürzlich gesperrten Programme/Websites (``blocked``), ``access_request`` fragt eine Freigabe an.
+kürzlich gesperrten Programme/Websites (``blocked``), ``access_request`` fragt eine Freigabe an, ``chore_done``
+meldet eine Aufgabe als erledigt (Liste in ``state.chores``).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, Field, TypeAdapter
 
-from .protocol import MAX_BODY, AccessKind, Block, ChatMessage
+from .protocol import MAX_BODY, MAX_CHORE_NOTE, AccessKind, Block, ChatMessage
 
 TRAY_PROTOCOL_VERSION = 1
 SOCKET_PATH = "/run/kidctl/tray.sock"
@@ -69,6 +70,13 @@ class TrayAccessRequest(BaseModel):
     reason: str = Field(default="", max_length=MAX_BODY)
 
 
+class TrayChoreDone(BaseModel):
+    """Aufgabe als erledigt melden (K6, ergänzt 2026-11-30); Kurztext optional."""
+    type: Literal["chore_done"] = "chore_done"
+    chore_id: int = Field(ge=1)
+    note: str = Field(default="", max_length=MAX_CHORE_NOTE)
+
+
 # ---------- Agent -> Tray ----------
 
 class TrayLimit(BaseModel):
@@ -76,6 +84,16 @@ class TrayLimit(BaseModel):
     name: str
     minutes: int
     used_seconds: int = 0
+
+
+class TrayChore(BaseModel):
+    """Aufgabe für den Dialog „Aufgabe erledigt“; ``available`` False = heute schon gemeldet bzw. offen."""
+    id: int
+    name: str
+    minutes: int
+    games: bool = False
+    once: bool = False
+    available: bool = True
 
 
 class TrayState(BaseModel):
@@ -105,6 +123,10 @@ class TrayState(BaseModel):
     # „Zählt nicht“ (ergänzt 2026-11-25): gerade laufen nur Programme, die keine Bildschirmzeit verbrauchen
     free: bool = False
     limits: list[TrayLimit] = []   # Limits je Programm/Kategorie (ergänzt 2026-11-25)
+    # Aufgaben (K6, ergänzt 2026-11-30): leer = keine Aufgaben (Menüeintrag ausblenden); ``chores_left_minutes`` =
+    # heute noch verdienbar (None = keine Obergrenze)
+    chores: list[TrayChore] = []
+    chores_left_minutes: int | None = None
 
 
 class TrayChat(BaseModel):
@@ -121,7 +143,7 @@ class TrayChatMessage(BaseModel):
 class TrayQueued(BaseModel):
     """Bestätigung: Nachricht/Anfrage liegt in der Warteschlange des Agenten."""
     type: Literal["queued"] = "queued"
-    kind: Literal["chat_send", "extension_request", "access_request"]
+    kind: Literal["chat_send", "extension_request", "access_request", "chore_done"]
     online: bool
 
 
@@ -168,7 +190,7 @@ class TrayError(BaseModel):
 
 
 TrayToAgent = Annotated[Union[TrayHello, TrayChatSend, TrayExtensionRequest, TrayGetBlocked, TrayAccessRequest,
-                              TrayAction],
+                              TrayAction, TrayChoreDone],
                         Field(discriminator="type")]
 AgentToTray = Annotated[Union[TrayState, TrayChat, TrayChatMessage, TrayQueued, TrayOpenRequestDialog,
                               TrayBlocked, TrayOpenAccessDialog, TrayNotify, TrayError], Field(discriminator="type")]

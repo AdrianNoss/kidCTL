@@ -83,7 +83,7 @@ def tray_command() -> tuple[str, str] | None:
 
 class WinAgent(AgentCore):
     admin_text = "Administrator"
-    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS)
+    FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES)
 
     def __init__(self, sessions: WinSessions | None, desktop: WinDesktop | None, device: dict | None = None,
                  accounts: Accounts | None = None) -> None:

@@ -192,3 +192,30 @@ msgid "Noch {n} Minute für {name} – danach wird es geschlossen. Bitte speiche
 msgid_plural "Noch {n} Minuten für {name} – danach wird es geschlossen. Bitte speichern."
 msgstr[0] "{n} minute left for {name} – it will be closed afterwards. Please save."
 msgstr[1] "{n} minutes left for {name} – it will be closed afterwards. Please save."
+
+msgid "Aufgabe nicht bestätigt"
+msgstr "Chore not confirmed"
+
+msgid "„{name}“ wurde nicht rechtzeitig bestätigt."
+msgstr "“{name}” wasn't confirmed in time."
+
+msgid "Aufgabe nicht anerkannt"
+msgstr "Chore not accepted"
+
+msgid "Deine Eltern haben „{chore}“ nicht bestätigt."
+msgstr "Your parents didn't confirm “{chore}”."
+
+msgid "+{n} Minuten für morgen"
+msgstr "+{n} minutes for tomorrow"
+
+msgid "Aufgabe bestätigt"
+msgstr "Chore confirmed"
+
+msgid "Diese Aufgabe gibt es nicht mehr."
+msgstr "This chore no longer exists."
+
+msgid "Schon gemeldet – warte auf die Antwort deiner Eltern."
+msgstr "Already reported – wait for your parents' answer."
+
+msgid "Diese Aufgabe kannst du gerade nicht melden – sie ist schon gemeldet oder nicht mehr vorhanden."
+msgstr "You can't report this chore right now – it's already reported or no longer exists."

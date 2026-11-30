@@ -56,6 +56,16 @@ def _chat_texts(msg: p.ChatMessage, change: str) -> tuple[str, str]:
             parts.append(_("bis {time} Uhr").format(time=f"{msg.approved_window_end:%H:%M}"))
         title = _("Spielzeit verlängert") if msg.request_target == "games" else _("Verlängerung genehmigt")
         return title, _(" und ").join(parts) or _("Genehmigt.")
+    if msg.kind == "chore_done":
+        if msg.status == "expired":
+            return _("Aufgabe nicht bestätigt"), _("„{name}“ wurde nicht rechtzeitig bestätigt.").format(
+                name=msg.chore_name)
+        if msg.status != "approved":
+            return _("Aufgabe nicht anerkannt"), _("Deine Eltern haben „{chore}“ nicht bestätigt.").format(
+                chore=msg.chore_name)
+        tomorrow = msg.credit_day is not None and msg.credit_day > datetime.now().date()   # Systemuhr: nur Text
+        text = (_("+{n} Minuten für morgen") if tomorrow else _("+{n} Minuten")).format(n=msg.approved_minutes or 0)
+        return _("Aufgabe bestätigt"), f"„{msg.chore_name}“: {text}"
     if msg.status != "approved":
         return _("Freigabe abgelehnt"), _("„{name}“ bleibt gesperrt.").format(name=msg.access_name)
     text = _("„{name}“ ist heute erlaubt.") if msg.access_scope == "today" else _("„{name}“ ist ab jetzt erlaubt.")
@@ -353,6 +363,11 @@ class AgentCore:
             item = self.outbox.remove(msg.client_msg_id)
             if not msg.ok:
                 log.warning("Server verwirft Nachricht %s: %s", msg.client_msg_id, msg.error)
+                if msg.error == "chore_unavailable" and item is not None:
+                    with i18n.use(self.lang_of(item.username)):
+                        text = _("Diese Aufgabe kannst du gerade nicht melden – sie ist schon gemeldet oder nicht "
+                                 "mehr vorhanden.")
+                    await self.tray.send_to_user(item.username, t.TrayError(message=text))
                 if msg.error == p.ACK_RATE_LIMITED and item is not None:
                     with i18n.use(self.lang_of(item.username)):
                         text = _("Zu viele Nachrichten in kurzer Zeit – deine letzte Nachricht wurde nicht "
@@ -450,8 +465,10 @@ class AgentCore:
                 _("Von {name}. Öffne den Chat, um sie zu lesen.").format(name=msgs[-1].sender_name)))
 
     async def _notify_chat(self, msg: p.ChatMessage, prev: p.ChatMessage | None, change: str) -> None:
-        decided = prev is not None and prev.status == "pending" and msg.status in ("approved", "rejected")
-        if not ((change == NEW and not msg.from_child) or (decided and msg.kind in ("extension_request", "access_request"))):
+        decided = prev is not None and prev.status == "pending" and (
+            msg.status in ("approved", "rejected") or (msg.status == "expired" and msg.kind == "chore_done"))
+        kinds = ("extension_request", "access_request", "chore_done")
+        if not ((change == NEW and not msg.from_child) or (decided and msg.kind in kinds)):
             return
         await self._notify_users(msg.child_id, lambda: _chat_texts(msg, change))
 
@@ -499,7 +516,22 @@ class AgentCore:
             game_used_seconds=self.usage.used_game_seconds(child_id, same, now.date()),
             logout_in_seconds=self.logout_in(user), gaming=user in getattr(self, "gaming", set()),
             block=d.block, blocks=blocks_on(child, now.date()), until=d.until, free=user in self.free_now,
-            limits=self.tray_limits(user, now.date()))
+            limits=self.tray_limits(user, now.date()), chores=self.tray_chores(child, now.date()),
+            chores_left_minutes=child.chore_left_minutes if child.chore_day == now.date() else None)
+
+    def tray_chores(self, child: p.ChildPolicy, day) -> list[t.TrayChore]:
+        """Aufgaben des Kindes; nicht meldbar, wenn heute (einmalig: überhaupt) schon offen oder bestätigt – laut
+        Policy plus noch nicht zugestellte Meldungen der Warteschlange."""
+        queued: dict[int, int] = {}
+        for i in self.outbox.items.values():
+            if isinstance(i, p.ChoreDone) and self.policy.users.get(i.username) == child.id:
+                queued[i.chore_id] = queued.get(i.chore_id, 0) + 1
+        out = []
+        for c in child.chores:
+            used = (c.used if child.chore_day == day or not c.per_day else 0) + queued.get(c.id, 0)
+            out.append(t.TrayChore(id=c.id, name=c.name, minutes=c.minutes, games=c.games, once=not c.per_day,
+                                   available=used < (c.per_day or 1)))
+        return out
 
     def logout_in(self, user: str) -> int | None:
         """Sekunden bis zur Abmeldung (laufender Countdown), sonst ``None``."""
@@ -531,6 +563,22 @@ class AgentCore:
             reason=req.reason.strip(), target=req.target))
         await self.flush_outbox()
         return self.online
+
+    async def tray_chore(self, user: str, chore_id: int, note: str) -> tuple[bool, str]:
+        """Aufgabe als erledigt melden. Rückgabe (online, Fehlertext)."""
+        if self.policy is None or user not in self.policy.users:
+            return self.online, ""
+        child = next(c for c in self.policy.children if c.id == self.policy.users[user])
+        chore = next((c for c in self.tray_chores(child, self.now_local().date()) if c.id == chore_id), None)
+        with i18n.use(self.lang_of(user)):
+            if chore is None:
+                return self.online, _("Diese Aufgabe gibt es nicht mehr.")
+            if not chore.available:
+                return self.online, _("Schon gemeldet – warte auf die Antwort deiner Eltern.")
+        self.outbox.add(p.ChoreDone(client_msg_id=new_client_msg_id(), username=user, chore_id=chore_id,
+                                    day=self.now_local().date(), note=note.strip()[:p.MAX_CHORE_NOTE]))
+        await self.flush_outbox()
+        return self.online, ""
 
     def _blocked_items(self, user: str) -> dict[str, t.BlockedItem]:
         """Kürzlich Gesperrtes aller Benutzer desselben Kindes (Websites laufen unter einem User),

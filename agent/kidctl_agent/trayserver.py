@@ -158,7 +158,7 @@ class TrayServer:
             with i18n.use(self.handler.lang_of(user)):
                 await self._send(client, t.TrayError(message=_("Dieser Benutzer ist keinem Kind zugeordnet.")))
             return
-        if isinstance(msg, (t.TrayChatSend, t.TrayExtensionRequest, t.TrayAccessRequest)) \
+        if isinstance(msg, (t.TrayChatSend, t.TrayExtensionRequest, t.TrayAccessRequest, t.TrayChoreDone)) \
                 and self.handler.outbox_full(user):
             with i18n.use(self.handler.lang_of(user)):
                 await self._send(client, t.TrayError(
@@ -176,6 +176,13 @@ class TrayServer:
             await self._send(client, t.TrayQueued(kind="extension_request", online=online))
         elif isinstance(msg, t.TrayGetBlocked):
             await self._send(client, self.handler.tray_blocked(user))
+        elif isinstance(msg, t.TrayChoreDone):
+            online, error = await self.handler.tray_chore(user, msg.chore_id, msg.note)
+            if error:
+                await self._send(client, t.TrayError(message=error))
+            else:
+                await self._send(client, t.TrayQueued(kind="chore_done", online=online))
+                await self._send(client, self.handler.tray_state(user))
         elif isinstance(msg, t.TrayAccessRequest):
             online, error = await self.handler.tray_access(user, msg.key, msg.reason)
             if error:
