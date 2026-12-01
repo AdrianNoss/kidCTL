@@ -37,8 +37,8 @@ Je Kind (Seite des Kindes):
   > Limits für Programme braucht KidCTL ab Version 0.48 auf dem Rechner des Kindes; ältere Versionen setzen sie
   > nicht durch. Die Karte nennt solche Rechner.
 
-- **Ferien und Feiertage**: Ferienzeiträume tragt ihr einmal für die Familie unter *Einstellungen → Ferien &
-  Feiertage* ein; an diesen Tagen gilt für jedes Kind seine **Ferienvorlage** (Kind → *Zeiten*, gleiche Felder wie
+- **Ferien und Feiertage**: Ferienzeiträume tragt ihr einmal für die Familie unter *Einstellungen → Familie →
+  Ferien & Feiertage* ein; an diesen Tagen gilt für jedes Kind seine **Ferienvorlage** (Kind → *Zeiten*, gleiche Felder wie
   die Wochenvorlage; solange sie nicht gespeichert ist, gilt auch in den Ferien die Wochenvorlage). Dort wählt ihr
   auch die **gesetzlichen Feiertage** (Deutschland, Österreich, Schweiz mit Bundesland bzw. Kanton oder nur
   landesweite): Ein Feiertag gilt wie ein wählbarer Wochentag (Standard Sonntag), in den Ferien aus der
@@ -52,7 +52,7 @@ Je Kind (Seite des Kindes):
   Ausschalten löscht das Guthaben. Der Tab *Heute* zeigt, wie viel heute dazukommt und wie viel auf dem Konto ist.
   Das Guthaben eines Tages erreicht einen Rechner, sobald er verbunden ist, und gilt dann auch offline bis Tagesende;
   neue Agenten braucht es dafür nicht.
-- **Aufgaben** (*Einstellungen → Aufgaben*): Aufgaben mit Minutenwert anlegen und den Kindern zuweisen, je Aufgabe
+- **Aufgaben** (*Einstellungen → Familie → Aufgaben*): Aufgaben mit Minutenwert anlegen und den Kindern zuweisen, je Aufgabe
   „höchstens N× pro Tag“ oder „einmalig“, optional „zählt auch für Spiele“. Das Kind meldet über *Aufgabe erledigt …*
   im Tray-Menü, ihr bestätigt im Chat (Minuten anpassbar) oder lehnt ab. Die Gutschrift gilt für heute, nach dem Ende
   der heute erlaubten Zeit für morgen. Offene und bestätigte Meldungen zählen gegen „N× pro Tag“, abgelehnte nicht;
@@ -96,7 +96,7 @@ Je Kind (Seite des Kindes):
   Speicherkarten, CD/DVD, Abbilder (ISO) und Handys. Neue Kinder sind gesperrt, bei Kindern von vor dem Update ist die
   Sperre aus, bis ihr sie einschaltet. Tastatur, Maus, Headset und Controller sind nie betroffen.
   - Steckt das Kind einen gesperrten Datenträger ein, bekommt es einen Hinweis mit *Freigabe anfragen*; ihr erlaubt
-    oder lehnt im Chat ab. Unter *Einstellungen → Datenträger* stehen alle gesehenen Datenträger; dort erlaubt oder
+    oder lehnt im Chat ab. Unter *Einstellungen → Familie → Datenträger* stehen alle gesehenen Datenträger; dort erlaubt oder
     entzieht ihr sie für die ganze Familie. Erkannt wird ein Datenträger an seiner Seriennummer.
   - Auf erlaubten Datenträgern sind nur Dateien nutzbar, Programme bleiben gesperrt. Eine Steam-Bibliothek auf einer
     erlaubten Platte läuft über Steam weiter.
@@ -160,7 +160,7 @@ beginnt, ergibt Englisch.
 
 ## Feature vorschlagen
 
-Einstellungen → „Feature vorschlagen“ (im gehosteten Betrieb auch auf der Seite *Support*): Titel (höchstens 120
+Einstellungen → Info → „Feature vorschlagen“ (im gehosteten Betrieb auch auf der Seite *Support*): Titel (höchstens 120
 Zeichen), Kategorie, Beschreibung (höchstens 5000 Zeichen) und optional, wie wichtig dir der Wunsch ist. Der Vorschlag
 geht per E-Mail an das Entwicklungsteam. Deine E-Mail-Adresse geht nur mit, wenn du „Rückfragen erlaubt“ anhakst;
 dafür braucht dein Profil eine bestätigte Adresse. Jedes Elternteil kann bis zu 5 Vorschläge am Tag schicken.

@@ -156,7 +156,7 @@ family is paused: the agents lift all restrictions, the web interface only shows
 delete). After another 90 days without a subscription the family is deleted automatically, with warnings 30, 7 and
 1 day before. None of this exists in single mode.
 
-**Family name and billing details:** The owner enters the family name under "Settings" and the billing details in
+**Family name and billing details:** The owner enters the family name under "Settings → Account & data" and the billing details in
 the subscription card (name or company, address, country, email for invoices, optional VAT ID). If they are missing
 although they are needed (paid plan, last 7 days of the trial), the family sees a notice and you see "Billing details
 missing" in the overview. The family page shows the details and lets you change the name. Both are encrypted with a
@@ -189,7 +189,7 @@ a template: service period from the day after "paid until", items freely editabl
 it to the family's billing email. Afterwards the invoice cannot be changed; corrections only via "Cancel invoice" (a
 cancellation invoice with its own number and reference). "Mark as paid" sets the subscription to active and "paid
 until" to the end of the service period – a pause ends immediately. Parents see their invoices under "Settings →
-Subscription". The "Invoices" list shows totals per year and exports a year as CSV or a ZIP with all PDFs. Invoices
+Account & data → Subscription". The "Invoices" list shows totals per year and exports a year as CSV or a ZIP with all PDFs. Invoices
 are kept when a family is deleted and are deleted automatically once the retention period has expired (8 years from
 the end of the year of issue).
 
@@ -215,17 +215,17 @@ versions to the address in your profile. "Send to N families" sends in the backg
 in – each in their language (without an English text: German), with a greeting and an unsubscribe link (including
 "one-click unsubscribe" in the email program). Afterwards the newsletter cannot be changed and stays in the archive
 with the number of families and emails; sending is recorded in the activity log. Families opt in themselves (off by
-default): at sign-up or under "Settings → News by email"; they unsubscribe there or via the link in every email.
+default): at sign-up or under "Settings → Notifications → News by email"; they unsubscribe there or via the link in every email.
 Existing families have not opted in.
 
 > [!IMPORTANT]
 > The invoice template has not been reviewed by a tax advisor yet. `python dev/sample_invoices.py` creates samples
 > of both tax modes – show them to a tax advisor before the first real invoice.
 
-**Support view:** The owner of a family grants access under "Settings → Support access" for 1, 24 or 72 hours; any
+**Support view:** The owner of a family grants access under "Settings → Account & data → Support access" for 1, 24 or 72 hours; any
 parent can end it at any time. While it is valid, the overview shows "View" next to the family. You then see its
 pages like a parent, but read-only (no changes, no messages, no profiles), with a banner; the view ends after 2 hours,
-with the grant or when you sign out. Every page view is logged and visible to the family in the settings. The session lasts 12 hours; `ADMIN_ALLOW_NETS` restricts the area to certain networks.
+with the grant or when you sign out. Every page view is logged and visible to the family under "Settings → Account & data". The session lasts 12 hours; `ADMIN_ALLOW_NETS` restricts the area to certain networks.
 
 ## Set up the phone
 
@@ -265,6 +265,6 @@ the same way. With a passkey, both steps are skipped
 When the password or authenticator changes, the parent receives an email notice and
 their other sessions are ended.
 
-**Usage report:** Under **Profile → Usage report by email**, each parent can enable a
+**Usage report:** Under **Settings → Notifications → Usage report by email**, each parent can enable a
 weekly (Mondays) or monthly (on the 1st) report, sent from 7 am. "Preview" shows
 it in the browser, "Send now" sends it immediately to try it out.

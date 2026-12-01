@@ -160,7 +160,7 @@ Die Agenten heben alle Einschränkungen auf, das WebUI zeigt nur noch Einstellun
 weiteren 90 Tagen ohne Abo wird die Familie automatisch gelöscht, mit Vorwarnung 30, 7 und 1 Tag vorher. Im
 Einzelbetrieb gibt es das alles nicht.
 
-**Familienname und Rechnungsangaben:** Der Inhaber trägt unter „Einstellungen“ den Namen der Familie und in der
+**Familienname und Rechnungsangaben:** Der Inhaber trägt unter „Einstellungen → Konto & Daten“ den Namen der Familie und in der
 Abo-Karte die Rechnungsangaben ein (Name bzw. Firma, Anschrift, Land, E-Mail für Rechnungen, optional USt-IdNr.).
 Fehlen sie, obwohl sie gebraucht werden (bezahlter Tarif, Testphase in den letzten 7 Tagen), sieht die Familie einen
 Hinweis und du in der Übersicht „Rechnungsangaben fehlen“. Auf der Familienseite siehst du die Angaben und kannst den
@@ -193,7 +193,7 @@ frei änderbar (negative Beträge für Rabatte). „Ausstellen und senden“ ver
 Beträge und Steuermodus ein, erzeugt das PDF und schickt es an die Rechnungs-E-Mail der Familie. Danach ist die Rechnung
 unveränderlich; Korrekturen nur per „Stornieren“ (Storno-Rechnung mit eigener Nummer und Bezug). „Als bezahlt
 markieren“ setzt das Abo aktiv und „bezahlt bis“ auf das Ende des Leistungszeitraums – ein Ruhemodus endet sofort.
-Eltern sehen ihre Rechnungen unter „Einstellungen → Abo“. Die Liste „Rechnungen“ zeigt Summen je Jahr und exportiert
+Eltern sehen ihre Rechnungen unter „Einstellungen → Konto & Daten → Abo“. Die Liste „Rechnungen“ zeigt Summen je Jahr und exportiert
 ein Jahr als CSV bzw. ZIP mit allen PDFs. Rechnungen bleiben beim Löschen einer Familie erhalten und werden
 automatisch gelöscht, wenn die Aufbewahrungsfrist abgelaufen ist (8 Jahre ab Ende des Ausstellungsjahres).
 
@@ -219,18 +219,18 @@ Betreff und Text auf Deutsch, optional auf Englisch. Den Text formatierst du mit
 Familien, die zugestimmt haben – jeweils in ihrer Sprache (ohne englischen Text: Deutsch), mit Anrede und Abmeldelink
 (auch „Abmelden mit einem Klick“ im Mailprogramm). Danach ist der Newsletter unveränderlich und bleibt mit Zahl der
 Familien und Mails im Archiv; der Versand steht im Verwaltungsprotokoll. Familien stimmen selbst zu (Opt-in, Standard
-aus): bei der Registrierung oder unter „Einstellungen → Neuigkeiten per E-Mail“; dort und über den Link in jeder Mail
+aus): bei der Registrierung oder unter „Einstellungen → Benachrichtigungen → Neuigkeiten per E-Mail“; dort und über den Link in jeder Mail
 bestellen sie wieder ab. Bestehende Familien haben nicht zugestimmt.
 
 > [!IMPORTANT]
 > Die Rechnungsvorlage ist noch nicht steuerlich geprüft. Muster beider Steuermodi erzeugt
 > `python dev/sample_invoices.py` – vor der ersten echten Rechnung dem Steuerberater vorlegen.
 
-**Support-Ansicht:** Der Inhaber einer Familie gibt unter „Einstellungen → Support-Zugriff“ für 1, 24 oder 72 Stunden
+**Support-Ansicht:** Der Inhaber einer Familie gibt unter „Einstellungen → Konto & Daten → Support-Zugriff“ für 1, 24 oder 72 Stunden
 frei; jedes Elternteil kann die Freigabe jederzeit beenden. Solange sie gilt, steht in der Übersicht bei der Familie
 „Ansehen“. Du siehst dann ihre Seiten wie ein Elternteil, aber nur lesend (keine Änderungen, keine Nachrichten, keine
 Profile), mit Banner; die Ansicht endet nach 2 Stunden, mit der Freigabe oder beim Abmelden. Jeder Seitenaufruf
-wird protokolliert und ist für die Familie in den Einstellungen sichtbar. Die Sitzung gilt 12 Stunden; mit `ADMIN_ALLOW_NETS` lässt sich der Bereich
+wird protokolliert und ist für die Familie unter „Einstellungen → Konto & Daten“ sichtbar. Die Sitzung gilt 12 Stunden; mit `ADMIN_ALLOW_NETS` lässt sich der Bereich
 auf bestimmte Netze beschränken.
 
 ## Handy einrichten
@@ -271,6 +271,6 @@ Der Verwaltungsbereich (`/admin/login`) funktioniert genauso. Mit einem Passkey 
 Bei Passwort- oder Authenticator-Änderungen bekommt das Elternteil einen Hinweis per E-Mail, und
 seine anderen Sitzungen werden beendet.
 
-**Nutzungsbericht:** Unter **Profil → Nutzungsbericht per E-Mail** lässt sich je Elternteil ein
+**Nutzungsbericht:** Unter **Einstellungen → Benachrichtigungen → Nutzungsbericht per E-Mail** lässt sich je Elternteil ein
 wöchentlicher (montags) oder monatlicher (am 1.) Bericht aktivieren, jeweils ab 7 Uhr. „Vorschau“ zeigt
 ihn im Browser, „Jetzt senden“ verschickt ihn sofort zum Ausprobieren.

@@ -38,7 +38,7 @@ Per child (the child's page):
   > Program limits need KidCTL 0.48 or later on the child's computer; older versions don't enforce them. The card
   > lists such computers.
 
-- **School holidays and public holidays**: enter school holiday periods once for the family under *Settings →
+- **School holidays and public holidays**: enter school holiday periods once for the family under *Settings → Family →
   Holidays*; on those days each child's **school holiday schedule** applies (child → *Times*, same fields as the
   weekly schedule; until it is saved, the weekly schedule also applies during school holidays). There you also pick
   the **public holidays** (Germany, Austria, Switzerland with state or canton, or nationwide only): a public holiday
@@ -53,7 +53,7 @@ Per child (the child's page):
   deletes the balance. The *Today* tab shows how much is added today and how much is in the bank. A day's balance
   reaches a computer as soon as it is connected and then applies offline too until the end of the day; no new agent
   is needed for this.
-- **Chores** (*Settings → Chores*): create chores with a number of minutes and assign them to the children, per chore
+- **Chores** (*Settings → Family → Chores*): create chores with a number of minutes and assign them to the children, per chore
   "at most N× per day" or "once", optionally "also counts for games". The child reports via *Chore done …* in the
   tray menu, you confirm in the chat (minutes adjustable) or reject. The credit applies to today, after today's
   allowed time has ended to tomorrow. Open and confirmed reports count towards "N× per day", rejected ones don't;
@@ -96,7 +96,7 @@ Per child (the child's page):
   CD/DVD, disk images (ISO) and phones for the child. New children are blocked; for children from before the update,
   blocking is off until you switch it on. Keyboard, mouse, headset and controller are never affected.
   - If the child plugs in a blocked drive, they get a notice with *Ask for access*; you allow or reject it in the
-    chat. *Settings → Drives* lists all drives seen; there you allow or revoke them for the whole family. A drive is
+    chat. *Settings → Family → Drives* lists all drives seen; there you allow or revoke them for the whole family. A drive is
     recognised by its serial number.
   - On allowed drives only files can be used, programs stay blocked. A Steam library on an allowed drive keeps
     working through Steam.
@@ -158,7 +158,7 @@ start with `de` results in English.
 
 ## Suggest a feature
 
-Settings → "Suggest a feature" (in hosted operation also on the *Support* page): title (at most 120 characters),
+Settings → About → "Suggest a feature" (in hosted operation also on the *Support* page): title (at most 120 characters),
 category, description (at most 5000 characters) and optionally how important the wish is to you. The suggestion is
 sent by email to the development team. Your email address is only included if you tick "Follow-up questions allowed";
 this needs a confirmed address in your profile. Each parent can send up to 5 suggestions a day.

@@ -4332,3 +4332,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Bericht), bestehende Tests auf die neuen Adressen; volle Server-Suite gegen PostgreSQL; Design-Review
   (DE/EN, hell/dunkel, mobil/Desktop) ohne Konsolen-/Layoutbefunde – behoben: doppelte Beschriftung „Name der
   Familie“, aktiver Reiter auf dem Handy außerhalb der Leiste.
+- 2026-12-01: Doku zu den Einstellungs-Reitern nachgezogen (DE/EN): Pfade in `webui`, `server`, `backup` und
+  `nintendo` nennen jetzt den Reiter (*Familie*, *Benachrichtigungen*, *Konto & Daten*, *Info*), Nutzungsbericht unter
+  *Einstellungen → Benachrichtigungen* statt *Profil*; README und Website-Funktionsliste nennen keine Einstellungspfade
+  (unverändert). `dev/screenshots.py` gelaufen: übernommen nur die mobilen Motive *Statistik* und *Protokoll* (aktiver
+  Reiter jetzt sichtbar), übrige Abweichungen waren nur Datumswerte. Geprüft: `check_docs_parity.py`, `hugo --minify`.

@@ -26,7 +26,7 @@ die heutige Spielzeit je Profil und die gespielten Spiele, dazu Limit und Restze
 
 Voraussetzung: Die Switch ist in der App „Nintendo Switch Parental Controls“ mit eurem Nintendo-Account verknüpft.
 
-1. In KidCTL **Einstellungen → Nintendo Switch → Verbindung einrichten** wählen.
+1. In KidCTL **Einstellungen → Familie → Nintendo Switch → Verbindung einrichten** wählen.
 2. **Bei Nintendo anmelden** öffnen, am besten an einem Computer. Auf einem Handy mit der Nintendo-App fängt die App
    den nächsten Schritt ab.
 3. Mit dem Nintendo-Account anmelden, mit dem ihr die Switch in der App verwaltet.
@@ -36,7 +36,7 @@ Voraussetzung: Die Switch ist in der App „Nintendo Switch Parental Controls“
 
 Der Anmeldelink gilt 30 Minuten und nur einmal. Klappt es nicht, unter dem Einfügefeld **Neuen Link erzeugen** wählen und von vorn beginnen.
 
-Nach etwa einer Minute erscheinen unter Einstellungen die Konsolen mit ihren Spielerprofilen. Jedes Profil ordnet ihr
+Nach etwa einer Minute erscheinen unter *Einstellungen → Familie* die Konsolen mit ihren Spielerprofilen. Jedes Profil ordnet ihr
 einem Kind zu. Profile ohne Zuordnung (z. B. eure eigenen) bleiben in der Liste, erscheinen aber bei keinem Kind. Die Konsolen stehen außerdem in der Geräteübersicht
 (Profile, heutige Spielzeit, zuletzt gesehen).
 
@@ -53,7 +53,7 @@ einem Kind zu. Profile ohne Zuordnung (z. B. eure eigenen) bleiben in der Liste,
 
 | Anzeige | Bedeutung |
 |---|---|
-| „neu anmelden“ | Nintendo lehnt die Anmeldung ab (Passwort geändert, Zugriff widerrufen). KidCTL fragt nicht mehr ab, bis ihr unter Einstellungen neu anmeldet. |
+| „neu anmelden“ | Nintendo lehnt die Anmeldung ab (Passwort geändert, Zugriff widerrufen). KidCTL fragt nicht mehr ab, bis ihr unter *Einstellungen → Familie* neu anmeldet. |
 | „Fehler“ mit Code | Nintendo war nicht erreichbar oder hat einen Fehler gemeldet. KidCTL versucht es automatisch wieder, mit wachsendem Abstand bis 15 Minuten. Angezeigt werden die letzten bekannten Werte. |
 | „Fehler (update_required)“ | Nintendo erwartet eine neuere App-Version. Das behebt erst ein KidCTL-Update mit neuer Bibliothek. |
 | Konsole „veraltet“ | Der letzte Abruf dieser Konsole ist fehlgeschlagen. Die Werte sind vom letzten erfolgreichen Abruf. |

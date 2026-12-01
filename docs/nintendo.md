@@ -26,7 +26,7 @@ today's play time per profile and the games played, plus the console's limit and
 
 Requirement: the Switch is linked to your Nintendo Account in the "Nintendo Switch Parental Controls" app.
 
-1. In KidCTL choose **Settings → Nintendo Switch → Set up connection**.
+1. In KidCTL choose **Settings → Family → Nintendo Switch → Set up connection**.
 2. Open **Sign in with Nintendo**, preferably on a computer. On a phone with the Nintendo app, the app intercepts
    the next step.
 3. Sign in with the Nintendo Account you use to manage the Switch in the app.
@@ -36,7 +36,7 @@ Requirement: the Switch is linked to your Nintendo Account in the "Nintendo Swit
 
 The sign-in link is valid for 30 minutes and only once. If it fails, choose **Generate new link** below the input field and start over.
 
-After about a minute, Settings lists the consoles with their player profiles. Assign each profile to a child.
+After about a minute, *Settings → Family* lists the consoles with their player profiles. Assign each profile to a child.
 Profiles without an assignment (e.g. your own) stay in the list but don't appear for any child. The consoles also show up in the device overview
 (profiles, today's play time, last seen).
 
@@ -53,7 +53,7 @@ Profiles without an assignment (e.g. your own) stay in the list but don't appear
 
 | Display | Meaning |
 |---|---|
-| "sign in again" | Nintendo rejects the sign-in (password changed, access revoked). KidCTL stops polling until you sign in again under Settings. |
+| "sign in again" | Nintendo rejects the sign-in (password changed, access revoked). KidCTL stops polling until you sign in again under *Settings → Family*. |
 | "Error" with a code | Nintendo was unreachable or reported an error. KidCTL retries automatically, with growing intervals up to 15 minutes. The last known values are shown. |
 | "Error (update_required)" | Nintendo expects a newer app version. Only a KidCTL update with a newer library fixes this. |
 | Console "outdated" | The last update of this console failed. The values are from the last successful update. |
