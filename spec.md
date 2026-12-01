@@ -1870,6 +1870,12 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
   kein Inhalt; Kanäle tragen Eltern selbst ein.
 - **Cinnamon und COSMIC** (Roadmap `desktops`).
 
+**Geplant (ohne Version):**
+- **Einstellungen neu ordnen** (Roadmap `settings-layout`, aufgenommen 2026-12-01): Die Seite *Einstellungen* ist mit
+  den Funktionen der letzten Versionen (Aufgaben, Datenträger, Feiertage, Benachrichtigungen …) unübersichtlich
+  geworden. Ziel: klar gegliederte Bereiche, schneller zu finden, was man sucht. Anforderungen noch nicht
+  abgestimmt (/grill-me vor der Umsetzung).
+
 **Ideen ohne Termin (nicht auf der Roadmap):** Lernmodus auf Knopfdruck, lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
 
@@ -4282,3 +4288,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   frühestens 60 s nach dem Entsperren (`Agent.tray_visible`, Test `test_tray_icon_ignored_while_locked`; in der VM
   2,5 min gesperrt ohne Meldung). Abbild-Einbinden per Oberfläche bietet GNOME ohne `gnome-disk-utility` nicht an
   (polkit-Regel ist oberflächenunabhängig, unter KDE geprüft).
+- 2026-12-01: Roadmap: „Einstellungen neu ordnen“ (`settings-layout`) als geplant aufgenommen – die Seite
+  *Einstellungen* ist unübersichtlich geworden; Anforderungen folgen per /grill-me.
