@@ -74,7 +74,7 @@
   {% elif billing_banner.kind == "grace" %}{{ _("Euer Abo ist abgelaufen. Ab {date} ist KidCTL pausiert.").format(date=fmt_date(billing_banner.date.date())) | brand }}
   {% elif billing_banner.kind == "address" %}{{ _("Bitte hinterlegt eure Rechnungsangaben.") }}
   {% else %}{{ _("Die Testphase endet am {date}.").format(date=fmt_date(billing_banner.date.date())) }}{% if billing_banner.address %} {{ _("Bitte hinterlegt eure Rechnungsangaben.") }}{% endif %}{% endif %}
-  <a href="/settings#abo">{{ _("Zum Abo") }}</a></p>{% endif %}
+  <a href="/settings/konto#abo">{{ _("Zum Abo") }}</a></p>{% endif %}
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 {% if notice %}<p class="success">{{ notice }}</p>{% endif %}
 {% block content %}{% endblock %}

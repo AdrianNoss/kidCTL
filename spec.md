@@ -747,6 +747,13 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
 - **Umfang:** keine neue Logik, keine Datenbankänderung. Speichern leitet auf den richtigen Reiter zurück
   (`?saved=…`). Tests je Reiter und Umleitung; Design-Review, Screenshots (`dev/screenshots.py`), Doku DE/EN.
 - **Reihenfolge:** erster Schritt von 0.51, vor Nintendo Phase 2.
+- **Umsetzung (Server/WebUI):** `GET /settings/{reiter}` (unbekannt → 404), je Reiter nur dessen Daten.
+  Nutzungsbericht: `POST /settings/report`, `/settings/report/send`, `GET /settings/report/preview` (ersetzen
+  `/profile/report…`; in der Support-Ansicht gesperrt, dort zeigt der Reiter nur einen Hinweis). Mail-Link
+  „Bericht ändern oder abbestellen“ → `/settings/benachrichtigungen#bericht`. Warnpunkt gehostet =
+  Abo-Banner-Bedingung (`billing.banner`: Schonfrist, pausiert, Testphase endet, Rechnungsangaben fehlen),
+  eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
+  Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
 ## Programm-Whitelist
 
@@ -2033,7 +2040,7 @@ Teil B des Arbeitspakets „Nintendo-Anbindung + Feature-Request-Kanal“; abges
 - **Server-Version:** `server/app/release_notes.py`, oberster Eintrag = laufende Version (Version, Datum, 2–4
   Stichpunkte DE/EN für Eltern). Bei jedem Release mitpflegen; ein Test prüft die Gleichheit mit
   `agent/kidctl_agent/__init__.py`.
-- **Info-Abschnitt:** Eltern unter Einstellungen (`/settings#info`), Betreiber unter `/admin/info` (beide Rollen;
+- **Info-Abschnitt:** Eltern unter Einstellungen (`/settings/info`), Betreiber unter `/admin/info` (beide Rollen;
   Navigation, am Handy unter „Mehr“). Gleicher Baustein `_info.html`: Version, Release-Datum, Protokollversion,
   Stichpunkte der laufenden Version, Lizenz AGPL-3.0, security@kidctl.de, Links Projektseite, Release Notes, Doku,
   Quellcode (`SOURCE_URL`). Whitelabel: zusätzlich „<Name> basiert auf KidCTL“.
@@ -4316,3 +4323,12 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   *Einstellungen* ist unübersichtlich geworden; Anforderungen folgen per /grill-me.
 - 2026-12-01: „Einstellungen neu ordnen“ per /grill-me entschieden (Reiter Familie, Benachrichtigungen, Konto & Daten,
   Info; Nutzungsbericht aus dem Profil; Warnpunkt; alte Anker ohne Weiterleitung), Ziel 0.51 vor Nintendo Phase 2.
+- 2026-12-01: „Einstellungen neu ordnen“ umgesetzt (Server/WebUI; Doku und Screenshots folgen): Reiter
+  `/settings/familie|benachrichtigungen|konto|info`, Nutzungsbericht aus dem Profil nach *Benachrichtigungen*
+  (`/settings/report…`), Warnpunkt an *Konto & Daten*, alle Umleitungen, Push-/Mail-Links und Banner auf die neuen
+  Adressen. Roadmap `settings-layout` → in Arbeit. Getestet: neue `test_settings_tabs.py` (Inhalt und Reihenfolge je
+  Reiter gehostet/eigener Server, Nicht-Inhaber, Umleitungen nach Speichern und Fehlern, Warnpunkt Backup und Abo,
+  Support-Ansicht ohne persönlichen Bericht), `test_report.py` auf den neuen Reiter umgestellt (Profil ohne
+  Bericht), bestehende Tests auf die neuen Adressen; volle Server-Suite gegen PostgreSQL; Design-Review
+  (DE/EN, hell/dunkel, mobil/Desktop) ohne Konsolen-/Layoutbefunde – behoben: doppelte Beschriftung „Name der
+  Familie“, aktiver Reiter auf dem Handy außerhalb der Leiste.

@@ -32,13 +32,13 @@ def _family(**kw):
 
 def test_owner_names_family_encrypted(client, parent, operator):  # noqa: F811
     login(client, parent)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     r = client.post("/settings/family", data={"csrf_token": tok, "name": "Familie Muster"}, follow_redirects=False)
     assert r.status_code == 303
     with engine.connect() as c:
         raw = c.execute(text("SELECT name FROM family WHERE id = 1")).scalar()
     assert raw.startswith("p1:") and "Muster" not in raw                       # verschlüsselt gespeichert
-    assert 'value="Familie Muster"' in client.get("/settings").text
+    assert 'value="Familie Muster"' in client.get("/settings/konto").text
     client.cookies.clear()
     admin_login(client, operator)
     assert "Familie Muster" in client.get("/admin").text                         # Betreiber kann lesen
@@ -51,19 +51,19 @@ def test_owner_names_family_encrypted(client, parent, operator):  # noqa: F811
 def test_only_owner_renames(client, parent):
     papa = add_parent(username="papa")
     login(client, papa)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     assert client.post("/settings/family", data={"csrf_token": tok, "name": "X"}).status_code == 403
 
 
 def test_billing_address_required_and_banner(client, parent, operator, saas):  # noqa: F811
     _family(plan="standard", billing_status="trial", trial_ends_at=utcnow() + timedelta(days=20))
     login(client, parent)
-    assert "Rechnungsangaben" in client.get("/settings").text
+    assert "Rechnungsangaben" in client.get("/settings/konto").text
     assert "Bitte hinterlegt eure Rechnungsangaben" not in client.get("/").text  # Testphase noch lang
     _family(billing_status="active", paid_until=utcnow() + timedelta(days=300))
     assert "Bitte hinterlegt eure Rechnungsangaben" in client.get("/").text      # aktiv ohne Angaben
 
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     r = client.post("/settings/billing", data={"csrf_token": tok, **ADDRESS, "city": ""})
     assert r.status_code == 400 and "Pflichtfelder" in r.text and 'value="Hauptstraße 1"' in r.text
     r = client.post("/settings/billing", data={"csrf_token": tok, **ADDRESS, "email": "kaputt"})
@@ -92,7 +92,7 @@ def test_missing_address_shows_in_admin(client, parent, operator, saas):  # noqa
 
 def test_billing_address_saas_only_and_owner_only(client, parent):
     login(client, parent)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     assert client.post("/settings/billing", data={"csrf_token": tok, **ADDRESS}).status_code == 404
 
 

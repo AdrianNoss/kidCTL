@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import asyncio
-import secrets
 from datetime import time, timedelta
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import RedirectResponse
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -22,7 +21,7 @@ from ..models import (
     WeekdayRule, utcnow,
 )
 from .. import (
-    access, accounts, blocklog, chat, i18n, nowplaying, passkeys, policy, programs, report, selfupdate, stats, vacations,
+    access, accounts, blocklog, chat, i18n, nowplaying, passkeys, policy, programs, selfupdate, stats, vacations,
     versions, webfilter,
 )
 from .. import lock as lk
@@ -30,7 +29,6 @@ from .. import schedule as sch
 from .. import applimits, chores, nintendo, timebank, trust, usb
 from kidctl_common import applimits as al
 from ..i18n import N_, _
-from ..middleware import csp
 from ..security import (
     csrf_protect, hash_password, new_pairing_code, new_totp_secret, require_session, token_hash, totp_qr_svg,
 )
@@ -788,7 +786,7 @@ def _profile(request: Request, parent: Parent, status_code: int = 200, **ctx):
     from sqlalchemy.orm import object_session
     sess = request.state.session
     return render(request, "profile.html", status_code=status_code, parent=parent,
-                  mail_enabled=settings.mail_enabled, intervals=report.INTERVALS, send_hour=report.SEND_HOUR,
+                  mail_enabled=settings.mail_enabled,
                   passkey_list=passkeys.list_for(object_session(parent), "parent", parent.id),
                   fresh=passkeys.is_fresh(sess), fresh_until=sess.confirmed_at and sess.confirmed_at + passkeys.FRESH,
                   **ctx)
@@ -800,7 +798,6 @@ _check_password = accounts.check_password
 PROFILE_NOTICES = {"saved": N_("Profil gespeichert."),
                    "email_sent": N_("Bestätigungslink gesendet – bitte das Postfach prüfen."), "password": N_("Passwort geändert. Andere Sitzungen wurden abgemeldet."),
                    "totp": N_("Neuer Authenticator eingerichtet. Andere Sitzungen wurden abgemeldet."),
-                   "report": N_("Nutzungsbericht gespeichert."), "report_sent": N_("Nutzungsbericht gesendet."),
                    "confirmed": N_("Bestätigt. Für 5 Minuten kannst du Passwort, Authenticator und Passkeys ändern."),
                    "passkey_added": N_("Passkey angelegt."), "passkey_removed": N_("Passkey entfernt."),
                    "passkey_renamed": N_("Passkey umbenannt.")}
@@ -847,46 +844,6 @@ def profile_email_verify(request: Request, sess: ParentSession = Depends(csrf_pr
     if not accounts.send_email_verification(db, parent):
         return _profile(request, parent, 502, error=_("Versand fehlgeschlagen (Details im Server-Log)."))
     return _redirect("/profile?msg=email_sent")
-
-
-@router.post("/profile/report")
-def profile_report(request: Request, interval: str = Form(""), sess: ParentSession = Depends(csrf_protect),
-                   db: Session = Depends(get_db)):
-    parent = db.get(Parent, sess.parent_id)
-    if interval not in report.INTERVALS:
-        return _profile(request, parent, 400, error=_("Ungültiger Zeitraum."))
-    if interval and not accounts.email_usable(parent):
-        return _profile(request, parent, 400, error=_("Für den Nutzungsbericht zuerst eine E-Mail-Adresse eintragen und bestätigen."))
-    if interval != parent.report_interval:
-        report.activate(parent, interval, sch.today_local())
-        db.commit()
-    return _redirect("/profile?msg=report")
-
-
-def _report_period(parent: Parent, interval: str) -> report.Period:
-    interval = interval if interval in ("weekly", "monthly") else (parent.report_interval or "weekly")
-    return report.last_period(interval, sch.today_local())
-
-
-@router.post("/profile/report/send")
-def profile_report_send(request: Request, interval: str = Form(""), sess: ParentSession = Depends(csrf_protect),
-                        db: Session = Depends(get_db)):
-    """Bericht für den letzten abgeschlossenen Zeitraum sofort senden (zum Ausprobieren)."""
-    parent = db.get(Parent, sess.parent_id)
-    if not parent.email or not settings.mail_enabled:
-        return _profile(request, parent, 400, error=_("Versand nicht möglich: keine E-Mail-Adresse bzw. kein SMTP eingerichtet."))
-    if not report.send(db, parent, _report_period(parent, interval)):
-        return _profile(request, parent, 502, error=_("Versand fehlgeschlagen (Details im Server-Log)."))
-    return _redirect("/profile?msg=report_sent")
-
-
-@router.get("/profile/report/preview", response_class=HTMLResponse)
-def profile_report_preview(request: Request, interval: str = "", db: Session = Depends(get_db)):
-    parent = db.get(Parent, request.state.session.parent_id)
-    from .. import mailer
-    nonce = secrets.token_urlsafe(16)   # Mail-HTML mit Inline-Styles: als <style> mit Nonce (CSP ohne unsafe-inline)
-    html = mailer.csp_safe(mailer.preview_html(report.render(db, parent, _report_period(parent, interval))[2]), nonce)
-    return HTMLResponse(html, headers={"Content-Security-Policy": csp(nonce)})
 
 
 @router.post("/profile/password")

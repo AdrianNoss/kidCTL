@@ -52,12 +52,12 @@ def _owner_of_new_family(name="Neu"):
 
 
 def _export(client, password=PASSWORD):
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     return client.post("/settings/export", data={"csrf_token": tok, "current_password": password})
 
 
 def _import(client, data, password=PASSWORD):
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     return client.post("/settings/import", data={"csrf_token": tok, "current_password": password},
                        files={"file": ("export.zip", data, "application/zip")}, follow_redirects=False)
 
@@ -78,7 +78,7 @@ def test_export_import_roundtrip_into_other_family(client, parent):
     client.cookies.clear()
     assert two_step_login(client, "/login", owner.username, PASSWORD,
                           pyotp.TOTP(owner.totp_secret).now()).status_code == 303
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     assert 'action="/settings/import"' in page
     r2 = _import(client, r.content)
     assert r2.status_code == 303
@@ -94,7 +94,7 @@ def test_export_import_roundtrip_into_other_family(client, parent):
         assert msg.body == "Abendessen!" and msg.child_id == kid.id and msg.sender_parent_id is None
     with SessionLocal() as db:                                                  # Quelle unverändert
         assert db.scalar(select(Device.token_hash)) == "t" * 64
-    assert 'action="/settings/import"' not in client.get("/settings").text     # jetzt nicht mehr leer
+    assert 'action="/settings/import"' not in client.get("/settings/konto").text     # jetzt nicht mehr leer
 
 
 def test_import_rejects_bad_files(client, parent):
@@ -116,14 +116,14 @@ def test_import_rejects_bad_files(client, parent):
 def test_only_owner_exports(client, parent):
     papa = add_parent(username="papa")
     login(client, papa)
-    assert "nur der Inhaber" in client.get("/settings").text
-    tok = csrf_from(client.get("/settings").text)
+    assert "nur der Inhaber" in client.get("/settings/konto").text
+    tok = csrf_from(client.get("/settings/konto").text)
     assert client.post("/settings/export", data={"csrf_token": tok, "current_password": PASSWORD}).status_code == 403
 
 
 def test_saas_hides_database_backup(client, parent, saas):
     login(client, parent)
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     assert "Datenbank-Backup" not in page and "Familie löschen" in page
     tok = csrf_from(page)
     assert client.post("/settings/backup", data={"csrf_token": tok}).status_code == 404
@@ -141,7 +141,7 @@ def test_owner_deletes_family(client, parent, saas, monkeypatch):
     _fill(parent.id)
     other, _ = _owner_of_new_family("Andere")
     login(client, parent)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     r = client.post("/settings/delete-family", data={"csrf_token": tok, "current_password": PASSWORD, "confirm": "nein"})
     assert r.status_code == 400
     r = client.post("/settings/delete-family", data={"csrf_token": tok, "current_password": PASSWORD, "confirm": "LÖSCHEN"},
@@ -155,7 +155,7 @@ def test_owner_deletes_family(client, parent, saas, monkeypatch):
 
 def test_single_mode_cannot_delete_family(client, parent):
     login(client, parent)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     assert client.post("/settings/delete-family", data={"csrf_token": tok, "current_password": PASSWORD,
                                                        "confirm": "LÖSCHEN"}).status_code == 404
 

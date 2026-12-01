@@ -45,14 +45,14 @@ def _optin(family_id=1, on=True):
 
 def test_family_toggles_newsletter(client, parent, saas):
     login(client, parent)
-    page = client.get("/settings").text
+    page = client.get("/settings/benachrichtigungen").text
     assert 'id="newsletter"' in page and "Neuigkeiten erhalten" in page
     tok = csrf_from(page)
     r = client.post("/settings/newsletter", data={"csrf_token": tok, "subscribe": "1"}, follow_redirects=False)
     assert r.status_code == 303
     with platform_db() as db:
         assert db.get(Family, 1).newsletter_at is not None
-    assert "Abonniert seit" in client.get("/settings").text
+    assert "Abonniert seit" in client.get("/settings/benachrichtigungen").text
     client.post("/settings/newsletter", data={"csrf_token": tok})
     with platform_db() as db:
         assert db.get(Family, 1).newsletter_at is None

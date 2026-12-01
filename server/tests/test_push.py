@@ -88,7 +88,7 @@ def test_subscribe_requires_csrf_and_https(client, parent):
     assert _subscribe(client, sub).status_code == 200  # idempotent
     with SessionLocal() as db:
         assert len(db.scalars(select(PushSubscription)).all()) == 1
-    assert "Aktive Geräte für deinen Account: <strong>1</strong>" in client.get("/settings").text
+    assert "Aktive Geräte für deinen Account: <strong>1</strong>" in client.get("/settings/benachrichtigungen").text
 
     tok = csrf_from(client.get("/children").text)
     client.post("/push/unsubscribe", json={"endpoint": sub["endpoint"]}, headers={"X-CSRF-Token": tok})
@@ -102,9 +102,9 @@ def test_test_push_is_encrypted_and_signed(client, parent, monkeypatch):
     _subscribe(client, sub)
     sent = capture(monkeypatch)
 
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/benachrichtigungen").text)
     r = client.post("/push/test", data={"csrf_token": tok}, follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/settings?sent=1"
+    assert r.status_code == 303 and r.headers["location"] == "/settings/benachrichtigungen?sent=1#push"
 
     req = sent[0]
     assert req["url"] == sub["endpoint"]
@@ -113,7 +113,7 @@ def test_test_push_is_encrypted_and_signed(client, parent, monkeypatch):
     assert vapid.startswith("vapid t=") and f"k={os.environ['VAPID_PUBLIC_KEY']}" in vapid
     payload = json.loads(http_ece.decrypt(req["data"], private_key=key, auth_secret=auth,
                                           version="aes128gcm"))
-    assert payload["title"] == "KidCTL" and payload["url"] == "/settings"
+    assert payload["title"] == "KidCTL" and payload["url"] == "/settings/benachrichtigungen"
 
 
 def test_child_message_triggers_push(client, parent, monkeypatch):
@@ -137,8 +137,8 @@ def test_gone_subscription_removed(client, parent, monkeypatch):
     _, _, sub = make_subscription()
     _subscribe(client, sub)
     capture(monkeypatch, status=410)
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/benachrichtigungen").text)
     r = client.post("/push/test", data={"csrf_token": tok}, follow_redirects=False)
-    assert r.headers["location"] == "/settings?sent=0"
+    assert r.headers["location"] == "/settings/benachrichtigungen?sent=0#push"
     with SessionLocal() as db:
         assert db.scalar(select(PushSubscription)) is None

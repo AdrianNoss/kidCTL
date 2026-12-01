@@ -62,7 +62,7 @@ def test_due_and_alarm(client, parent, monkeypatch):
 def test_settings_page_and_manual_backup(client, parent):
     _clear()
     login(client, parent)
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     assert "Datenbank-Backup" in page and "Noch kein Backup vorhanden." in page and "Einstellungen" in page
     r = client.post("/settings/backup", data={"csrf_token": csrf_from(page)}, follow_redirects=True)
     assert "Backup erstellt." in r.text and "Letztes Backup:" in r.text and "1 Backup vorhanden" in r.text
@@ -117,7 +117,7 @@ def test_download_requires_password(client, parent):
     _clear()
     login(client, parent)
     info = backup.run()
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     tok = csrf_from(page)
     assert "Herunterladen" in page
     r = client.post("/settings/backup/download", data={"csrf_token": tok, "name": info.path.name, "current_password": "falsch"})

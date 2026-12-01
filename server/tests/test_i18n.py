@@ -106,7 +106,7 @@ def test_english_pages_render(client, parent):
                       ("/children/1/stats", "Screen time per day"), ("/children/1/protokoll", "Activity log"),
                       ("/children/1/protokoll?kind=game", "Games"), ("/children/1/chat", "No messages yet."),
                       ("/devices", "Add device"), ("/parents", "Parent accounts"), ("/settings", "Settings"),
-                      ("/profile", "Usage report by email"), ("/profile/report/preview", "Weekly report")]:
+                      ("/settings/benachrichtigungen", "Usage report by email"), ("/settings/report/preview", "Weekly report")]:
         r = client.get(url)
         assert r.status_code == 200 and text in r.text, url
         assert "Bildschirmzeit" not in r.text and "Speichern" not in r.text, url

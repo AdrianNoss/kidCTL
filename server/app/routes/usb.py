@@ -28,4 +28,4 @@ async def usb_device(dev_id: int, action: str, sess: ParentSession = Depends(csr
     db.commit()
     from .pwa import _push_family
     await _push_family(db)
-    return RedirectResponse("/settings?saved=usb#datentraeger", status_code=303)
+    return RedirectResponse("/settings/familie?saved=usb#datentraeger", status_code=303)

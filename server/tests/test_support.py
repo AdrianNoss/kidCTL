@@ -19,7 +19,7 @@ def saas(monkeypatch):
 
 
 def _grant(client, hours=24):
-    tok = csrf_from(client.get("/settings").text)
+    tok = csrf_from(client.get("/settings/konto").text)
     return client.post("/settings/support", data={"csrf_token": tok, "hours": hours}, follow_redirects=False)
 
 
@@ -33,9 +33,9 @@ def test_owner_grants_operator_reads_only(client, parent, operator, saas):  # no
         db.add(Child(name="Lena"))
         db.commit()
     login(client, parent)
-    assert "Support-Zugriff freigeben" in client.get("/settings").text
+    assert "Support-Zugriff freigeben" in client.get("/settings/konto").text
     assert _grant(client).status_code == 303
-    assert "freigegeben bis" in client.get("/settings").text
+    assert "freigegeben bis" in client.get("/settings/konto").text
     client.cookies.clear()
 
     admin_login(client, operator)
@@ -74,7 +74,7 @@ def test_revoke_ends_open_view_and_parent_sees_log(client, parent, operator, saa
 
     client.cookies.clear()
     login(client, papa)                                                                 # Elternteil, nicht Inhaber
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     assert "Freigabe beenden" in page and "Protokoll der Support-Zugriffe" in page and "/children" in page
     tok = csrf_from(page)
     assert client.post("/settings/support", data={"csrf_token": tok, "hours": 24}).status_code == 403
@@ -117,6 +117,6 @@ def test_operator_logout_ends_view(client, parent, operator, saas):  # noqa: F81
 
 def test_single_mode_has_no_support_section(client, parent):
     login(client, parent)
-    assert "Support-Zugriff" not in client.get("/settings").text
-    tok = csrf_from(client.get("/settings").text)
+    assert "Support-Zugriff" not in client.get("/settings/konto").text
+    tok = csrf_from(client.get("/settings/konto").text)
     assert client.post("/settings/support", data={"csrf_token": tok, "hours": 24}).status_code == 404

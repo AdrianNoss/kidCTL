@@ -156,7 +156,7 @@ def _notify(family_id: int, subject: str, text: str, **fmt) -> None:
         def body():
             return _(text).format(**{k: (i18n.fmt_date(v.date()) if isinstance(v, datetime) else v)
                                      for k, v in fmt.items()})
-        send_to_parents_sync(title, body, "/settings#abo", tag="billing", family_id=family_id)
+        send_to_parents_sync(title, body, "/settings/konto#abo", tag="billing", family_id=family_id)
     except Exception:
         log.exception("Push zum Abo an Familie %s fehlgeschlagen", family_id)
 

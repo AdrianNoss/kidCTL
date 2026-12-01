@@ -47,7 +47,7 @@ def _verified(parent, email="mama@example.org"):
 def test_off_without_recipient(client, parent):
     login(client, parent)
     assert client.get("/feature-request").status_code == 404
-    assert 'href="/feature-request"' not in client.get("/settings").text
+    assert 'href="/feature-request"' not in client.get("/settings/info").text
 
 
 def test_requires_login(client, outbox):
@@ -57,7 +57,7 @@ def test_requires_login(client, outbox):
 def test_mail_format_v1_without_contact(client, parent, outbox):
     _verified(parent)
     login(client, parent)
-    assert 'href="/feature-request"' in client.get("/settings").text
+    assert 'href="/feature-request"' in client.get("/settings/info").text
     r = _post(client, title="  Switch\r\n<b>anbinden</b>  ", importance="high",
               description="Erste Zeile\r\n---\n<script>x</script>Zweite\x07 Zeile\n")
     assert r.status_code == 303 and r.headers["location"] == "/feature-request?sent=1"

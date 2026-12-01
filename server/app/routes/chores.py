@@ -36,10 +36,10 @@ async def _save(request: Request, db: Session, sess: ParentSession, chore: Chore
     except chores.ChoreError as e:
         db.rollback()
         from .pwa import _settings
-        return _settings(request, db, sess, status_code=400, chore_error=str(e))
+        return _settings(request, db, sess, "familie", status_code=400, chore_error=str(e))
     db.commit()
     await _push(db)
-    return RedirectResponse("/settings?saved=chores#aufgaben", status_code=303)
+    return RedirectResponse("/settings/familie?saved=chores#aufgaben", status_code=303)
 
 
 def _get(db: Session, chore_id: int) -> Chore:
@@ -65,4 +65,4 @@ async def chore_delete(chore_id: int, sess: ParentSession = Depends(csrf_protect
     chores.archive(_get(db, chore_id))
     db.commit()
     await _push(db)
-    return RedirectResponse("/settings?saved=chores#aufgaben", status_code=303)
+    return RedirectResponse("/settings/familie?saved=chores#aufgaben", status_code=303)

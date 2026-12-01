@@ -3,7 +3,7 @@
   <h2>{{ _("Aufgaben") }}</h2>
   {% if request.query_params.get("saved") == "chores" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
   {% if chore_error %}<p class="error">{{ chore_error }}</p>{% endif %}
-  <p>{{ _("Aufgaben und ihre Minuten legt ihr unter Einstellungen → Aufgaben fest.") }} <a href="/settings#aufgaben">{{ _("Zu den Aufgaben") }}</a></p>
+  <p>{{ _("Aufgaben und ihre Minuten legt ihr unter Einstellungen → Aufgaben fest.") }} <a href="/settings/familie#aufgaben">{{ _("Zu den Aufgaben") }}</a></p>
   <form method="post" action="/children/{{ child.id }}/chore-cap" class="stack">
     <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
     <label>{{ _("Höchstens pro Tag durch Aufgaben") }} <span class="unit"><input type="number" name="cap" min="0" max="480" step="5" value="{{ child.chore_cap_minutes if child.chore_cap_minutes is not none else '' }}" class="short"> {{ _("min") }}</span>

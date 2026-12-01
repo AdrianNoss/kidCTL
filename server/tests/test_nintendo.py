@@ -414,6 +414,6 @@ def test_devices_page_lists_consoles(client, parent, monkeypatch):
     _run(nintendo.poll_family(TEST_FAMILY, None))
     page = client.get("/devices").text
     assert "Wohnzimmer" in page and "Nintendo Switch" in page and "2 Profile" in page
-    assert "heute 45 min / 120 min" in page and 'href="/settings#nintendo"' in page
+    assert "heute 45 min / 120 min" in page and 'href="/settings/familie#nintendo"' in page
     client.post("/settings/nintendo/unlink", data={"csrf_token": tok})
     assert "Wohnzimmer" not in client.get("/devices").text

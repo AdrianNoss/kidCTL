@@ -33,7 +33,7 @@ def test_info_requires_login(client):
 
 def test_settings_show_info(client, parent):
     login(client, parent)
-    page = client.get("/settings").text
+    page = client.get("/settings/info").text
     assert 'id="info"' in page and f"KidCTL {about.VERSION}" in page
     for url in (about.HOMEPAGE, about.RELEASES_URL, about.DOCS_URL, about.SECURITY_EMAIL, "AGPL-3.0"):
         assert url in page
@@ -45,7 +45,7 @@ def test_whitelabel_names_kidctl(client, parent, monkeypatch):
     from app import branding, web
     monkeypatch.setitem(web.templates.env.globals, "brand", lambda: branding.Brand(name="Familienschutz", custom=True))
     login(client, parent)
-    assert "Familienschutz basiert auf KidCTL" in client.get("/settings").text
+    assert "Familienschutz basiert auf KidCTL" in client.get("/settings/info").text
 
 
 @pytest.mark.parametrize("role", ["admin", "support"])
@@ -101,7 +101,7 @@ def test_newer_version_hint(client, parent, monkeypatch):
             return await about.check_latest(c)
     assert asyncio.run(run()) == "99.0.0"
     login(client, parent)
-    assert "Version 99.0.0 ist verfügbar." in client.get("/settings").text
+    assert "Version 99.0.0 ist verfügbar." in client.get("/settings/info").text
 
 
 def test_version_check_errors_keep_state(monkeypatch):

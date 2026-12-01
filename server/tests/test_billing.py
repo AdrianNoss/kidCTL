@@ -88,11 +88,11 @@ def test_trial_grace_pause_resume(client, parent, saas, outbox, pushed):
     assert _check(now + timedelta(days=14)) == "paused" and _get().paused_at is not None
     assert "gelöscht" in outbox[-1][2]
     r = client.get("/children", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/settings#abo"    # Ruhemodus: nur Einstellungen
-    page = client.get("/settings").text
+    assert r.status_code == 303 and r.headers["location"] == "/settings/konto#abo"    # Ruhemodus: nur Einstellungen
+    page = client.get("/settings/konto").text
     assert "KidCTL ist pausiert" in page and 'action="/settings/export"' in page
     tok = csrf_from(page)
-    assert client.post("/children", data={"csrf_token": tok, "name": "X"}, follow_redirects=False).headers["location"] == "/settings#abo"
+    assert client.post("/children", data={"csrf_token": tok, "name": "X"}, follow_redirects=False).headers["location"] == "/settings/konto#abo"
     import asyncio
     asyncio.run(billing.push_changed({1: "paused"}))
     assert pushed and len(pushed[-1]) == 1                                         # Pause an die Agenten
@@ -187,7 +187,7 @@ def test_child_limit(client, parent, saas, monkeypatch):
 
 def test_settings_shows_plan(client, parent, saas):
     login(client, parent)
-    page = client.get("/settings").text
+    page = client.get("/settings/konto").text
     assert 'id="abo"' in page and "Tarif: Kostenlos" in page
     assert re.search(r"Online-Bezahlung", page) is None                           # kostenlos: kein Hinweis
     assert PASSWORD

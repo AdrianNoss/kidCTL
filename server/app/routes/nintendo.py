@@ -29,20 +29,20 @@ def _enabled() -> None:
 
 
 def _back(saved: str = "nintendo") -> RedirectResponse:
-    return RedirectResponse(f"/settings?saved={saved}#nintendo", status_code=303)
+    return RedirectResponse(f"/settings/familie?saved={saved}#nintendo", status_code=303)
 
 
 def _error(request: Request, db: Session, sess: ParentSession, code: str):
     from ..i18n import _
     from .pwa import _settings
-    return _settings(request, db, sess, status_code=400, nintendo_error=_(ERRORS[code]))
+    return _settings(request, db, sess, "familie", status_code=400, nintendo_error=_(ERRORS[code]))
 
 
 @router.post("/settings/nintendo/start", dependencies=[Depends(_enabled)])
 async def nintendo_start(sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     await nintendo.start_link(db)
     db.commit()
-    return RedirectResponse("/settings#nintendo", status_code=303)
+    return RedirectResponse("/settings/familie#nintendo", status_code=303)
 
 
 @router.post("/settings/nintendo/link", dependencies=[Depends(_enabled)])

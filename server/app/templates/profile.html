@@ -34,35 +34,6 @@
   </form>
   {% endif %}
 
-<section class="card">
-  <h2>{{ _("Nutzungsbericht per E-Mail") }}</h2>
-  <p>{{ _("Eine Zusammenfassung je Kind: Bildschirmzeit je Tag, Tage über dem Limit, meistgenutzte Programme und Spiele, gesperrte Aktionen und Verlängerungsanfragen.") }}
-    {{ _("Versand ab {hour} Uhr für die abgelaufene Woche bzw. den abgelaufenen Monat.").format(hour=send_hour) }}</p>
-  {% if not parent.email %}<p class="muted"><small>{{ _("Dafür oben zuerst eine E-Mail-Adresse eintragen.") }}</small></p>
-  {% elif not mail_enabled %}<p class="muted"><small>{{ _("Auf diesem Server ist kein E-Mail-Versand eingerichtet (SMTP in .env).") }}</small></p>{% endif %}
-  <form method="post" action="/profile/report" class="report-form">
-    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
-    <label>{{ _("Bericht") }}
-      <select name="interval"{% if not parent.email %} disabled{% endif %}>
-        {% for key, label in intervals.items() %}<option value="{{ key }}"{% if parent.report_interval == key %} selected{% endif %}>{{ _(label) }}</option>{% endfor %}
-      </select>
-    </label>
-    <button type="submit"{% if not parent.email %} disabled{% endif %}>{{ _("Speichern") }}</button>
-  </form>
-  {% set iv = parent.report_interval or "weekly" %}
-  <div class="actions">
-    <a href="/profile/report/preview?interval={{ iv }}" class="btn ghost" target="_blank" rel="noopener">{{ _("Vorschau") }}</a>
-    {% if parent.email and mail_enabled %}
-    <form method="post" action="/profile/report/send" class="inline">
-      <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
-      <input type="hidden" name="interval" value="{{ iv }}">
-      <button type="submit" class="secondary">{{ _("Jetzt an {email} senden").format(email=parent.email) }}</button>
-    </form>
-    {% endif %}
-  </div>
-  <p class="muted"><small>{{ _("Vorschau und „Jetzt senden“ zeigen die letzte Woche.") if iv == "weekly" else _("Vorschau und „Jetzt senden“ zeigen den letzten Monat.") }}</small></p>
-</section>
-
 <form method="post" action="/profile/password" class="card">
   <h2>{{ _("Passwort ändern") }}</h2>
   <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">

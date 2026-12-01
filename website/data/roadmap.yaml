@@ -236,7 +236,7 @@
     de: "USB-Sticks und externe Festplatten sind für Kinder gesperrt, nur von den Eltern erlaubte Geräte funktionieren."
     en: "USB sticks and external hard drives are blocked for children; only devices allowed by parents work."
 - id: settings-layout
-  status: planned
+  status: in_progress
   version: "0.51"
   title: { de: "Übersichtlichere Einstellungen", en: "Clearer settings" }
   text:

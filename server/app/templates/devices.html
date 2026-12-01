@@ -21,7 +21,7 @@
     {% endfor %}
     {% for c in consoles %}
     <tr>
-      <td><a href="/settings#nintendo" class="entity">{{ c.name or _("Konsole") }}</a></td>
+      <td><a href="/settings/familie#nintendo" class="entity">{{ c.name or _("Konsole") }}</a></td>
       <td data-label="{{ _('Host') }}">{{ _("Nintendo Switch") }}{% if c.model %} <small class="muted">{{ c.model }}</small>{% endif %}</td>
       <td>{% if c.stale %}<span class="pill warn">{{ _("veraltet") }}</span>{% endif %}
           <span class="pill" title="{{ _('Spieler: {names}').format(names=c.players | map(attribute='nickname') | join(', ')) }}">{{ ngettext("{n} Profil", "{n} Profile", c.players | length).format(n=c.players | length) }}</span>

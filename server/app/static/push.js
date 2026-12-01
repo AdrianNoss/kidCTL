@@ -1,4 +1,4 @@
-// Web Push auf diesem Gerät aktivieren/deaktivieren (Seite /settings).
+// Web Push auf diesem Gerät aktivieren/deaktivieren (Seite /settings/benachrichtigungen).
 (function () {
   const box = document.getElementById("push");
   if (!box) return;

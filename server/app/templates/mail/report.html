@@ -4,7 +4,7 @@
 {% set preheader %}{% for r in reports %}{{ r.child.name }}: {{ fmt(r.total) }}{% if not loop.last %} · {% endif %}{% endfor %}{% endset %}
 {% set text_template = "mail/report.txt" %}
 {% set reason = _("Du erhältst diese Mail, weil du im Profil den Nutzungsbericht „{interval}“ aktiviert hast.").format(interval=_(intervals[period.interval])) %}
-{% set unsubscribe = (_("Bericht ändern oder abbestellen"), base_url ~ "/profile") %}
+{% set unsubscribe = (_("Bericht ändern oder abbestellen"), base_url ~ "/settings/benachrichtigungen#bericht") %}
 {% block content %}
   <tr><td bgcolor="{{ C.surface }}" class="k-card" style="background:{{ C.surface }};border:1px solid {{ C.border }};border-radius:16px;padding:24px 24px 8px;">
     <div class="k-accent" style="font:500 14px/1.4 {{ sans }};color:{{ C.accent }};">{{ period.title }}</div>

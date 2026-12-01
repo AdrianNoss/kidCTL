@@ -13,6 +13,15 @@ document.addEventListener("click", (ev) => {
   if (button && !confirm(button.dataset.confirm)) ev.preventDefault();
 });
 
+// Reiter (Kind, Einstellungen): auf schmalen Bildschirmen den aktiven Reiter in die sichtbare Leiste holen.
+(function () {
+  const tab = document.querySelector(".tabs .tab.active");
+  if (!tab) return;
+  const bar = tab.parentElement;
+  const over = tab.getBoundingClientRect().right - bar.getBoundingClientRect().right;
+  if (over > 0) bar.scrollLeft += over + 16;
+})();
+
 // Darstellung: automatisch (System) → hell → dunkel. Gespeichert als Cookie, damit der Server die Seite gleich
 // richtig ausliefert (kein Aufblitzen); ohne JavaScript gilt die Systemeinstellung.
 (function () {

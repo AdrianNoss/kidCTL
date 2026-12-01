@@ -104,7 +104,7 @@ async def _login_required(_request: Request, _exc: LoginRequired):
 
 @app.exception_handler(FamilyPaused)
 async def _family_paused(_request: Request, _exc: FamilyPaused):
-    return RedirectResponse("/settings#abo", status_code=303)
+    return RedirectResponse("/settings/konto#abo", status_code=303)
 
 
 @app.get("/healthz")

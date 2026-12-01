@@ -6,7 +6,7 @@ import logging
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -75,25 +75,55 @@ def brand_logo():
     return Response(data, media_type="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
+SETTINGS_TABS = ("familie", "benachrichtigungen", "konto", "info")
+
+
 @router.get("/settings")
 def settings_page(request: Request, sess: ParentSession = Depends(require_session),
                   db: Session = Depends(get_db)):
-    return _settings(request, db, sess)
+    return _settings(request, db, sess, "familie")
 
 
-def _settings(request: Request, db: Session, sess: ParentSession, status_code: int = 200, **ctx):
-    count = len(db.scalars(select(PushSubscription.id)
-                           .where(PushSubscription.parent_id == sess.parent_id)).all())
-    return render(request, "settings.html", status_code=status_code, push_enabled=settings.push_enabled,
-                  vapid_public_key=settings.vapid_public_key, subscription_count=count,
-                  sent=request.query_params.get("sent"),
-                  backups=[] if settings.saas else backup.backups(), backup_error=None if settings.saas else backup.last_error(),
-                  backup_keep=backup.KEEP, backup_hour=backup.BACKUP_HOUR,
-                  backup_done=request.query_params.get("backup"), imported=request.query_params.get("imported"),
-                  saved=request.query_params.get("saved"),
-                  is_owner=_is_owner(db, sess.parent_id), family_empty=family_export.is_empty(db),
-                  family=db.scalar(select(Family)), **_holiday_ctx(db), **_nintendo_ctx(db), **_chores_ctx(db), **_usb_ctx(db),
-                  **_support_ctx(db, sess), **ctx)
+@router.get("/settings/{tab}")
+def settings_tab(tab: str, request: Request, sess: ParentSession = Depends(require_session),
+                 db: Session = Depends(get_db)):
+    if tab not in SETTINGS_TABS:
+        raise HTTPException(404)
+    return _settings(request, db, sess, tab)
+
+
+def _settings(request: Request, db: Session, sess: ParentSession, tab: str, status_code: int = 200, **ctx):
+    """Einstellungen als Reiter mit eigener Adresse; je Reiter nur dessen Daten laden."""
+    family = db.scalar(select(Family))
+    if tab == "familie":
+        ctx = {**_holiday_ctx(db), **_nintendo_ctx(db), **_chores_ctx(db), **_usb_ctx(db), **ctx}
+    elif tab == "benachrichtigungen":
+        count = len(db.scalars(select(PushSubscription.id)
+                               .where(PushSubscription.parent_id == sess.parent_id)).all())
+        from .. import report
+        ctx = {"push_enabled": settings.push_enabled, "vapid_public_key": settings.vapid_public_key,
+               "subscription_count": count, "sent": request.query_params.get("sent"),
+               "mail_enabled": settings.mail_enabled, "intervals": report.INTERVALS,
+               "send_hour": report.SEND_HOUR, **ctx}
+    elif tab == "konto":
+        ctx = {"is_owner": _is_owner(db, sess.parent_id), "family_empty": family_export.is_empty(db),
+               "backup_keep": backup.KEEP, "backup_hour": backup.BACKUP_HOUR,
+               "backup_done": request.query_params.get("backup"), "imported": request.query_params.get("imported"),
+               **_support_ctx(db, sess), **ctx}
+    return render(request, "settings.html", status_code=status_code, tab=tab, family=family,
+                  saved=request.query_params.get("saved"), **_konto_warn_ctx(db, family), **ctx)
+
+
+def _konto_warn_ctx(db: Session, family) -> dict:
+    """Warnpunkt am Reiter „Konto & Daten“: Abo/Rechnungsangaben (gehostet) bzw. Backup (eigener Server)."""
+    if settings.saas:
+        from .. import billing
+        from ..models import BillingAddress
+        return {"konto_warn": bool(family and billing.banner(family, db.scalar(select(BillingAddress))))}
+    backups, error = backup.backups(), backup.last_error()
+    from ..web import _today_minus
+    stale = bool(backups) and backups[0].at.date() < _today_minus(1)
+    return {"backups": backups, "backup_error": error, "konto_warn": bool(error) or stale}
 
 
 def _holiday_ctx(db: Session) -> dict:
@@ -216,7 +246,7 @@ def family_rename(name: str = Form(""), sess: ParentSession = Depends(csrf_prote
         raise HTTPException(403, "Nur der Inhaber der Familie")
     db.scalar(select(Family)).name = name.strip()[:128]
     db.commit()
-    return RedirectResponse("/settings?saved=family#family", status_code=303)
+    return RedirectResponse("/settings/konto?saved=family#family", status_code=303)
 
 
 # ---------- Ferien und Feiertage (alle Eltern) ----------
@@ -235,12 +265,12 @@ async def vacation_add(request: Request, name: str = Form(""), first_day: str = 
     try:
         name, first, last = vacations.parse_vacation(name, first_day, last_day)
     except vacations.VacationError as e:
-        return _settings(request, db, sess, status_code=400, vacation_error=str(e),
+        return _settings(request, db, sess, "familie", status_code=400, vacation_error=str(e),
                          vacation_form={"name": name, "first_day": first_day, "last_day": last_day})
     db.add(Vacation(name=name, first_day=first, last_day=last))
     db.commit()
     await _push_family(db)
-    return RedirectResponse("/settings?saved=vacation#ferien", status_code=303)
+    return RedirectResponse("/settings/familie?saved=vacation#ferien", status_code=303)
 
 
 @router.post("/settings/vacations/{vacation_id}/delete")
@@ -253,7 +283,7 @@ async def vacation_delete(vacation_id: int, sess: ParentSession = Depends(csrf_p
     db.delete(vac)
     db.commit()
     await _push_family(db)
-    return RedirectResponse("/settings?saved=vacation#ferien", status_code=303)
+    return RedirectResponse("/settings/familie?saved=vacation#ferien", status_code=303)
 
 
 @router.post("/settings/holidays")
@@ -266,10 +296,10 @@ async def holidays_set(request: Request, region: str = Form(""), as_weekday: str
         vacations.set_region(db, country, subdiv, as_weekday)
     except vacations.VacationError as e:
         db.rollback()
-        return _settings(request, db, sess, status_code=400, holiday_error=str(e))
+        return _settings(request, db, sess, "familie", status_code=400, holiday_error=str(e))
     db.commit()
     await _push_family(db)
-    return RedirectResponse("/settings?saved=holidays#ferien", status_code=303)
+    return RedirectResponse("/settings/familie?saved=holidays#ferien", status_code=303)
 
 
 # ---------- Newsletter (Opt-in je Familie) ----------
@@ -285,7 +315,65 @@ def newsletter_toggle(subscribe: str = Form(""), sess: ParentSession = Depends(c
     elif not subscribe:
         family.newsletter_at = None
     db.commit()
-    return RedirectResponse("/settings?saved=newsletter#newsletter", status_code=303)
+    return RedirectResponse("/settings/benachrichtigungen?saved=newsletter#newsletter", status_code=303)
+
+
+# ---------- Nutzungsbericht per E-Mail (je Elternteil, Reiter „Benachrichtigungen“) ----------
+
+REPORT_TAB = "/settings/benachrichtigungen"
+
+
+def _report_error(request: Request, db: Session, sess, status_code: int, error: str):
+    return _settings(request, db, sess, "benachrichtigungen", status_code, report_error=error)
+
+
+@router.post("/settings/report")
+def report_interval(request: Request, interval: str = Form(""), sess: ParentSession = Depends(csrf_protect),
+                    db: Session = Depends(get_db)):
+    from .. import report, schedule as sch
+    parent = db.get(Parent, sess.parent_id)
+    if interval not in report.INTERVALS:
+        return _report_error(request, db, sess, 400, _("Ungültiger Zeitraum."))
+    if interval and not accounts.email_usable(parent):
+        return _report_error(request, db, sess, 400,
+                             _("Für den Nutzungsbericht zuerst eine E-Mail-Adresse eintragen und bestätigen."))
+    if interval != parent.report_interval:
+        report.activate(parent, interval, sch.today_local())
+        db.commit()
+    return RedirectResponse(f"{REPORT_TAB}?saved=report#bericht", status_code=303)
+
+
+def _report_period(parent: Parent, interval: str):
+    from .. import report, schedule as sch
+    interval = interval if interval in ("weekly", "monthly") else (parent.report_interval or "weekly")
+    return report.last_period(interval, sch.today_local())
+
+
+@router.post("/settings/report/send")
+def report_send(request: Request, interval: str = Form(""), sess: ParentSession = Depends(csrf_protect),
+                db: Session = Depends(get_db)):
+    """Bericht für den letzten abgeschlossenen Zeitraum sofort senden (zum Ausprobieren)."""
+    from .. import report
+    parent = db.get(Parent, sess.parent_id)
+    if not parent.email or not settings.mail_enabled:
+        return _report_error(request, db, sess, 400,
+                             _("Versand nicht möglich: keine E-Mail-Adresse bzw. kein SMTP eingerichtet."))
+    if not report.send(db, parent, _report_period(parent, interval)):
+        return _report_error(request, db, sess, 502, _("Versand fehlgeschlagen (Details im Server-Log)."))
+    return RedirectResponse(f"{REPORT_TAB}?saved=report_sent#bericht", status_code=303)
+
+
+@router.get("/settings/report/preview", response_class=HTMLResponse)
+def report_preview(request: Request, interval: str = "", sess: ParentSession = Depends(require_session),
+                   db: Session = Depends(get_db)):
+    """Vorschau der Mail; in der Support-Ansicht gesperrt (``support.BLOCKED``)."""
+    import secrets
+    from .. import mailer, report
+    from ..middleware import csp
+    parent = db.get(Parent, sess.parent_id)
+    nonce = secrets.token_urlsafe(16)   # Mail-HTML mit Inline-Styles: als <style> mit Nonce (CSP ohne unsafe-inline)
+    html = mailer.csp_safe(mailer.preview_html(report.render(db, parent, _report_period(parent, interval))[2]), nonce)
+    return HTMLResponse(html, headers={"Content-Security-Policy": csp(nonce)})
 
 
 @router.get("/newsletter/unsubscribe/{family_id}/{sig}", include_in_schema=False)
@@ -326,14 +414,14 @@ async def billing_address_save(request: Request, sess: ParentSession = Depends(c
     missing = [k for k in BillingAddress.REQUIRED if not values[k]]
     email_error = accounts.email_error(values["email"]) if values["email"] else None
     if missing or email_error:
-        return _settings(request, db, sess, 400, billing_form=values,
+        return _settings(request, db, sess, "konto", 400, billing_form=values,
                          billing_error=email_error or _("Bitte alle Pflichtfelder ausfüllen."))
     address = db.scalar(select(BillingAddress)) or BillingAddress()
     for k, v in values.items():
         setattr(address, k, v)
     db.add(address)
     db.commit()
-    return RedirectResponse("/settings?saved=billing#abo", status_code=303)
+    return RedirectResponse("/settings/konto?saved=billing#abo", status_code=303)
 
 
 # ---------- Export, Import, Familie löschen (Etappe 4.5) ----------
@@ -342,7 +430,7 @@ async def billing_address_save(request: Request, sess: ParentSession = Depends(c
 def family_export_download(request: Request, current_password: str = Form(""),
                            sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     if error := _owner_with_password(request, db, sess, current_password):
-        return _settings(request, db, sess, 400, export_error=error)
+        return _settings(request, db, sess, "konto", 400, export_error=error)
     data = family_export.export_zip(db)
     log.warning("Familien-Export (Familie %s) durch Account %s", request.state.family_id, sess.parent_id)
     name = f"kidctl-familie-{utcnow():%Y-%m-%d}.zip"
@@ -363,16 +451,16 @@ IMPORT_ERRORS = {
 async def family_import(request: Request, file: UploadFile = File(...), current_password: str = Form(""),
                         sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     if error := _owner_with_password(request, db, sess, current_password):
-        return _settings(request, db, sess, 400, import_error=error)
+        return _settings(request, db, sess, "konto", 400, import_error=error)
     data = await file.read(family_export.MAX_ZIP + 1)
     try:
         if len(data) > family_export.MAX_ZIP:
             raise family_export.ImportError_("too_large")
         counts = family_export.import_zip(db, data)
     except family_export.ImportError_ as e:
-        return _settings(request, db, sess, 400, import_error=_(IMPORT_ERRORS.get(str(e), IMPORT_ERRORS["content"])))
+        return _settings(request, db, sess, "konto", 400, import_error=_(IMPORT_ERRORS.get(str(e), IMPORT_ERRORS["content"])))
     log.warning("Familien-Import (Familie %s): %s", request.state.family_id, counts)
-    return RedirectResponse(f"/settings?imported={counts.get('child', 0)}#data", status_code=303)
+    return RedirectResponse(f"/settings/konto?imported={counts.get('child', 0)}#data", status_code=303)
 
 
 @router.post("/settings/delete-family")
@@ -382,9 +470,9 @@ async def family_delete(request: Request, current_password: str = Form(""), conf
     if not settings.saas:
         raise HTTPException(404)
     if error := _owner_with_password(request, db, sess, current_password):
-        return _settings(request, db, sess, 400, delete_error=error)
+        return _settings(request, db, sess, "konto", 400, delete_error=error)
     if confirm.strip().lower() not in ("löschen", "delete"):
-        return _settings(request, db, sess, 400, delete_error=_("Zur Bestätigung bitte LÖSCHEN eingeben."))
+        return _settings(request, db, sess, "konto", 400, delete_error=_("Zur Bestätigung bitte LÖSCHEN eingeben."))
     from .. import policy
     from ..models import Device, Family
     from ..tenant import delete_family
@@ -413,14 +501,14 @@ def support_grant(hours: int = Form(24), sess: ParentSession = Depends(csrf_prot
     if hours not in support.DURATIONS:
         raise HTTPException(400)
     support.grant(db, sess.parent_id, hours)
-    return RedirectResponse("/settings#support", status_code=303)
+    return RedirectResponse("/settings/konto#support", status_code=303)
 
 
 @router.post("/settings/support/revoke")
 def support_revoke(sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     """Jedes Elternteil kann die Freigabe sofort beenden – auch eine gerade offene Support-Ansicht."""
     support.revoke(db)
-    return RedirectResponse("/settings#support", status_code=303)
+    return RedirectResponse("/settings/konto#support", status_code=303)
 
 
 @router.post("/settings/backup/download")
@@ -435,7 +523,7 @@ def backup_download(request: Request, name: str = Form(""), current_password: st
                                                                                       current_password)
     if error:
         db.commit()   # Fehlversuch zählt
-        return _settings(request, db, sess, 400, download_error=error)
+        return _settings(request, db, sess, "konto", 400, download_error=error)
     log.warning("Backup %s heruntergeladen von %s", info.path.name, parent.username)
     return FileResponse(info.path, media_type="application/octet-stream", filename=info.path.name,
                         headers={"Cache-Control": "no-store"})
@@ -451,7 +539,7 @@ def backup_now(sess: ParentSession = Depends(csrf_protect)):
     except Exception:
         log.exception("Backup fehlgeschlagen")
         result = "error"
-    return RedirectResponse(f"/settings?backup={result}#backup", status_code=303)
+    return RedirectResponse(f"/settings/konto?backup={result}#backup", status_code=303)
 
 
 class SubscriptionKeys(BaseModel):
@@ -495,6 +583,6 @@ def push_unsubscribe(sub: UnsubscribeIn, sess: ParentSession = Depends(csrf_prot
 
 @router.post("/push/test")
 def push_test(request: Request, sess: ParentSession = Depends(csrf_protect)):
-    n = send_to_parents_sync(branding.name(), lambda: _("Test-Benachrichtigung – Push funktioniert."), "/settings",
+    n = send_to_parents_sync(branding.name(), lambda: _("Test-Benachrichtigung – Push funktioniert."), "/settings/benachrichtigungen",
                              tag="test", parent_id=sess.parent_id, family_id=request.state.family_id)
-    return RedirectResponse(f"/settings?sent={n}", status_code=303)
+    return RedirectResponse(f"/settings/benachrichtigungen?sent={n}#push", status_code=303)

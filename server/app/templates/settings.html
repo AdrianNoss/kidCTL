@@ -1,20 +1,16 @@
 {% extends "base.html" %}
-{% block title %}{{ _("Einstellungen") }} – {{ brand().name }}{% endblock %}
+{% set tab_labels = {"familie": _("Familie"), "benachrichtigungen": _("Benachrichtigungen"), "konto": _("Konto & Daten"), "info": _("Info")} %}
+{% block title %}{{ tab_labels[tab] }} · {{ _("Einstellungen") }} – {{ brand().name }}{% endblock %}
 {% block content %}
 <div class="page-head"><h1>{{ _("Einstellungen") }}</h1></div>
+<nav class="tabs" aria-label="{{ _('Bereiche der Einstellungen') }}">
+  {% for key, label in tab_labels.items() %}
+  <a href="/settings/{{ key }}" class="tab{% if tab == key %} active{% endif %}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}{% if key == "konto" and konto_warn %} <span class="pill warn" title="{{ _('Hier ist etwas zu tun') }}"><span aria-hidden="true">!</span><span class="sr-only">{{ _("Hier ist etwas zu tun") }}</span></span>{% endif %}</a>
+  {% endfor %}
+</nav>
 
-<section class="card" id="family">
-  <div class="card-head"><h2>{{ _("Familie") }}</h2></div>
-  {% if saved == "family" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
-  {% if is_owner %}
-  <form method="post" action="/settings/family" class="row bottom">
-    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
-    <label>{{ _("Name der Familie") }} <input name="name" maxlength="128" value="{{ family.name if family else '' }}" placeholder="{{ _('z. B. Familie Müller') }}"></label>
-    <button type="submit" class="secondary">{{ _("Speichern") }}</button>
-  </form>
-  {% else %}<p>{{ family.name or _("ohne Namen") }}</p>{% endif %}
-  {% if SAAS %}<p class="muted"><small>{{ _("Der Name hilft dem Betreiber, eure Familie bei Fragen zuzuordnen.") }}</small></p>{% endif %}
-</section>
+{% if tab == "familie" %}
+{% include "_chores_settings.html" %}
 
 <section class="card" id="ferien">
   <div class="card-head"><h2>{{ _("Ferien & Feiertage") }}</h2></div>
@@ -69,11 +65,81 @@
   </form>
 </section>
 
-{% include "_chores_settings.html" %}
-
 {% include "_usb_settings.html" %}
 
 {% if nintendo_children is defined %}{% include "_nintendo_settings.html" %}{% endif %}
+
+{% elif tab == "benachrichtigungen" %}
+<p class="muted">{{ _("Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich. Neuigkeiten per E-Mail gelten für die ganze Familie.") if SAAS and family else _("Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich.") }}</p>
+<h2 class="section-title">{{ _("Push-Benachrichtigungen") }}</h2>
+{% if not push_enabled %}
+<section class="card">
+  <p class="warn">{{ _("Web Push ist auf dem Server nicht konfiguriert.") }}</p>
+  <p>{{ _("VAPID-Schlüssel erzeugen und in .env eintragen, dann Container neu starten:") }}</p>
+  <pre>docker compose run --rm kidctl python -m app.cli vapid-keys</pre>
+</section>
+{% else %}
+<section class="card" id="push" data-key="{{ vapid_public_key }}" data-csrf="{{ csrf_token }}"
+  data-t-unsupported="{{ _('Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone: Seite erst zum Home-Bildschirm hinzufügen und von dort öffnen.') }}"
+  data-t-denied="{{ _('Benachrichtigungen sind im Browser blockiert – bitte in den Website-Einstellungen erlauben.') }}"
+  data-t-on="{{ _('Auf diesem Gerät aktiv.') }}" data-t-off="{{ _('Auf diesem Gerät nicht aktiv.') }}"
+  data-t-enable-failed="{{ _('Aktivieren fehlgeschlagen:') }}" data-t-disable-failed="{{ _('Deaktivieren fehlgeschlagen:') }}">
+  <p>{{ _("Push-Benachrichtigungen bei neuen Nachrichten und Anfragen – pro Gerät/Browser einzeln aktivieren.") }}</p>
+  <p id="push-status" class="muted">{{ _("Prüfe …") }}</p>
+  <p class="row">
+    <button type="button" id="push-on" hidden>{{ _("Auf diesem Gerät aktivieren") }}</button>
+    <button type="button" id="push-off" class="danger" hidden>{{ _("Auf diesem Gerät deaktivieren") }}</button>
+  </p>
+  <p class="muted"><small>{{ _("iPhone/iPad: Seite zuerst über „Teilen → Zum Home-Bildschirm“ als App installieren und von dort öffnen.") }}</small></p>
+</section>
+<form method="post" action="/push/test" class="card" id="push-test">
+  <h2>{{ _("Test") }}</h2>
+  <div class="row">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <span>{{ _("Aktive Geräte für deinen Account:") }} <strong>{{ subscription_count }}</strong></span>
+    <button type="submit" class="secondary small">{{ _("Test-Benachrichtigung senden") }}</button>
+    {% if sent is not none %}<span class="pill {{ 'ok' if sent != '0' else 'warn' }}">{{ _("{n} zugestellt").format(n=sent) }}</span>{% endif %}
+  </div>
+</form>
+<script src="/static/push.js" defer></script>
+{% endif %}
+
+<section class="card" id="bericht">
+  <div class="card-head"><h2>{{ _("Nutzungsbericht per E-Mail") }}</h2>
+    {% if not support_view %}<span class="pill{{ ' ok' if current_parent.report_interval }}">{{ _("an") if current_parent.report_interval else _("aus") }}</span>{% endif %}</div>
+  {% if saved == "report" %}<p class="success">{{ _("Nutzungsbericht gespeichert.") }}</p>
+  {% elif saved == "report_sent" %}<p class="success">{{ _("Nutzungsbericht gesendet.") }}</p>{% endif %}
+  {% if report_error %}<p class="error">{{ report_error }}</p>{% endif %}
+  <p>{{ _("Eine Zusammenfassung je Kind: Bildschirmzeit je Tag, Tage über dem Limit, meistgenutzte Programme und Spiele, gesperrte Aktionen und Verlängerungsanfragen.") }}
+    {{ _("Versand ab {hour} Uhr für die abgelaufene Woche bzw. den abgelaufenen Monat.").format(hour=send_hour) }}</p>
+  {% if support_view %}<p class="muted"><small>{{ _("Diese Einstellung gilt je Elternteil und ist in der Support-Ansicht nicht sichtbar.") }}</small></p>
+  {% else %}
+  {% set p = current_parent %}
+  {% if not p.email %}<p class="muted"><small>{{ _("Dafür zuerst im Profil eine E-Mail-Adresse eintragen.") }} <a href="/profile">{{ _("Zum Profil") }}</a></small></p>
+  {% elif not mail_enabled %}<p class="muted"><small>{{ _("Auf diesem Server ist kein E-Mail-Versand eingerichtet (SMTP in .env).") }}</small></p>{% endif %}
+  <form method="post" action="/settings/report" class="report-form">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <label>{{ _("Bericht") }}
+      <select name="interval"{% if not p.email %} disabled{% endif %}>
+        {% for key, label in intervals.items() %}<option value="{{ key }}"{% if p.report_interval == key %} selected{% endif %}>{{ _(label) }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit"{% if not p.email %} disabled{% endif %}>{{ _("Speichern") }}</button>
+  </form>
+  {% set iv = p.report_interval or "weekly" %}
+  <div class="actions">
+    <a href="/settings/report/preview?interval={{ iv }}" class="btn ghost" target="_blank" rel="noopener">{{ _("Vorschau") }}</a>
+    {% if p.email and mail_enabled %}
+    <form method="post" action="/settings/report/send" class="inline">
+      <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+      <input type="hidden" name="interval" value="{{ iv }}">
+      <button type="submit" class="secondary">{{ _("Jetzt an {email} senden").format(email=p.email) }}</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="muted"><small>{{ _("Vorschau und „Jetzt senden“ zeigen die letzte Woche.") if iv == "weekly" else _("Vorschau und „Jetzt senden“ zeigen den letzten Monat.") }}</small></p>
+  {% endif %}
+</section>
 
 {% if SAAS and family %}
 <section class="card" id="newsletter">
@@ -88,7 +154,23 @@
   </form>
   {% if family.newsletter_at %}<p class="muted"><small>{{ _("Abonniert seit {date}.").format(date=fmt_date(family.newsletter_at.date())) }}</small></p>{% endif %}
 </section>
+{% endif %}
 
+{% elif tab == "konto" %}
+<section class="card" id="family">
+  <div class="card-head"><h2>{{ _("Name der Familie") }}</h2></div>
+  {% if saved == "family" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
+  {% if is_owner %}
+  <form method="post" action="/settings/family" class="row bottom">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <label><span class="sr-only">{{ _("Name der Familie") }}</span> <input name="name" maxlength="128" value="{{ family.name if family else '' }}" placeholder="{{ _('z. B. Familie Müller') }}"></label>
+    <button type="submit" class="secondary">{{ _("Speichern") }}</button>
+  </form>
+  {% else %}<p>{{ family.name or _("ohne Namen") }}</p>{% endif %}
+  {% if SAAS %}<p class="muted"><small>{{ _("Der Name hilft dem Betreiber, eure Familie bei Fragen zuzuordnen.") }}</small></p>{% endif %}
+</section>
+
+{% if SAAS and family %}
 <section class="card" id="abo">
   <div class="card-head"><h2>{{ _("Abo") }}</h2>
     {% if billing_state.phase == "paused" %}<span class="pill danger">{{ _("pausiert") }}</span>
@@ -165,14 +247,6 @@
 </section>
 {% endif %}
 
-{% if feature_requests_on() %}
-<section class="card" id="feature">
-  <div class="card-head"><h2>{{ _("Feature vorschlagen") }}</h2></div>
-  <p class="muted"><small>{{ _("Dir fehlt etwas? Schick uns deine Idee.") }}</small></p>
-  <a href="/feature-request" class="btn secondary">{{ _("Feature vorschlagen") }}</a>
-</section>
-{% endif %}
-
 <section class="card" id="data">
   <div class="card-head"><h2>{{ _("Daten der Familie") }}</h2></div>
   {% if imported %}<p class="success">{{ _("Import abgeschlossen. Geräte bitte neu koppeln – ihre Kopplung gilt nur auf dem alten Server.") }}</p>{% endif %}
@@ -238,38 +312,15 @@
 </section>
 {% endif %}
 
-<h2 class="section-title">{{ _("Push-Benachrichtigungen") }}</h2>
-{% if not push_enabled %}
-<section class="card">
-  <p class="warn">{{ _("Web Push ist auf dem Server nicht konfiguriert.") }}</p>
-  <p>{{ _("VAPID-Schlüssel erzeugen und in .env eintragen, dann Container neu starten:") }}</p>
-  <pre>docker compose run --rm kidctl python -m app.cli vapid-keys</pre>
-</section>
 {% else %}
-<section class="card" id="push" data-key="{{ vapid_public_key }}" data-csrf="{{ csrf_token }}"
-  data-t-unsupported="{{ _('Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone: Seite erst zum Home-Bildschirm hinzufügen und von dort öffnen.') }}"
-  data-t-denied="{{ _('Benachrichtigungen sind im Browser blockiert – bitte in den Website-Einstellungen erlauben.') }}"
-  data-t-on="{{ _('Auf diesem Gerät aktiv.') }}" data-t-off="{{ _('Auf diesem Gerät nicht aktiv.') }}"
-  data-t-enable-failed="{{ _('Aktivieren fehlgeschlagen:') }}" data-t-disable-failed="{{ _('Deaktivieren fehlgeschlagen:') }}">
-  <p>{{ _("Push-Benachrichtigungen bei neuen Nachrichten und Anfragen – pro Gerät/Browser einzeln aktivieren.") }}</p>
-  <p id="push-status" class="muted">{{ _("Prüfe …") }}</p>
-  <p class="row">
-    <button type="button" id="push-on" hidden>{{ _("Auf diesem Gerät aktivieren") }}</button>
-    <button type="button" id="push-off" class="danger" hidden>{{ _("Auf diesem Gerät deaktivieren") }}</button>
-  </p>
-  <p class="muted"><small>{{ _("iPhone/iPad: Seite zuerst über „Teilen → Zum Home-Bildschirm“ als App installieren und von dort öffnen.") }}</small></p>
-</section>
-<form method="post" action="/push/test" class="card">
-  <h2>{{ _("Test") }}</h2>
-  <div class="row">
-    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
-    <span>{{ _("Aktive Geräte für deinen Account:") }} <strong>{{ subscription_count }}</strong></span>
-    <button type="submit" class="secondary small">{{ _("Test-Benachrichtigung senden") }}</button>
-    {% if sent is not none %}<span class="pill {{ 'ok' if sent != '0' else 'warn' }}">{{ _("{n} zugestellt").format(n=sent) }}</span>{% endif %}
-  </div>
-</form>
-<script src="/static/push.js" defer></script>
-{% endif %}
-
 {% include "_info.html" %}
+
+{% if feature_requests_on() %}
+<section class="card" id="feature">
+  <div class="card-head"><h2>{{ _("Feature vorschlagen") }}</h2></div>
+  <p class="muted"><small>{{ _("Dir fehlt etwas? Schick uns deine Idee.") }}</small></p>
+  <a href="/feature-request" class="btn secondary">{{ _("Feature vorschlagen") }}</a>
+</section>
+{% endif %}
+{% endif %}
 {% endblock %}

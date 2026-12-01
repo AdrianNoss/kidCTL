@@ -150,7 +150,7 @@ def check_alarm(now: datetime) -> bool:
     error = state.get("error", "")
     push.send_platform_alert(lambda: _("Datenbank-Backup fehlgeschlagen") if error else _("Datenbank-Backup veraltet"),
                               lambda: error[:250] if error else _("Seit über 2 Tagen kein neues Backup."),
-                              url="/settings#backup", tag="backup")
+                              url="/settings/konto#backup", tag="backup")
     state["alerted"] = True
     _save_state(state)
     log.warning("Backup-Alarm gesendet (%s)", error or "veraltet")

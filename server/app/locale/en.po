@@ -375,8 +375,8 @@ msgstr "A summary per child: screen time per day, days over the limit, most used
 msgid "Versand ab {hour} Uhr für die abgelaufene Woche bzw. den abgelaufenen Monat."
 msgstr "Sent from {hour}:00 for the past week or month."
 
-msgid "Dafür oben zuerst eine E-Mail-Adresse eintragen."
-msgstr "Enter an email address above first."
+msgid "Dafür zuerst im Profil eine E-Mail-Adresse eintragen."
+msgstr "Enter an email address in your profile first."
 
 msgid "Auf diesem Server ist kein E-Mail-Versand eingerichtet (SMTP in .env)."
 msgstr "Email sending is not set up on this server (SMTP in .env)."
@@ -4339,3 +4339,21 @@ msgstr "{devices} cannot block USB drives yet – please update KidCTL there."
 
 msgid "– zurücknehmen unter Einstellungen → Datenträger"
 msgstr "– revoke under Settings → Drives"
+
+msgid "Bereiche der Einstellungen"
+msgstr "Settings sections"
+
+msgid "Diese Einstellung gilt je Elternteil und ist in der Support-Ansicht nicht sichtbar."
+msgstr "This setting is per parent and is not visible in the support view."
+
+msgid "Hier ist etwas zu tun"
+msgstr "Action needed here"
+
+msgid "Konto & Daten"
+msgstr "Account & data"
+
+msgid "Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich."
+msgstr "Push notifications apply per device, the usage report only to you."
+
+msgid "Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich. Neuigkeiten per E-Mail gelten für die ganze Familie."
+msgstr "Push notifications apply per device, the usage report only to you. News by email applies to the whole family."

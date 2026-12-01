@@ -131,7 +131,7 @@ def test_full_flow(client, parent, saas, outbox, pushed):
     # Eltern sehen ihre Rechnungen und PDFs
     client.cookies.clear()
     login(client, parent)
-    settings_page = client.get("/settings").text
+    settings_page = client.get("/settings/konto").text
     assert number in settings_page and f"/settings/invoices/{iid}.pdf" in settings_page
     assert client.get(f"/settings/invoices/{iid}.pdf").content.startswith(b"%PDF")
 

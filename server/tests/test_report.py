@@ -151,30 +151,33 @@ def test_send_failure_retries_later(client, parent, monkeypatch):
         assert len(calls) == 2
 
 
-def test_profile_settings(client, parent, outbox):
+def test_report_settings(client, parent, outbox):
     login(client, parent)
-    page = client.get("/profile")
-    assert "Nutzungsbericht" in page.text
+    assert "Nutzungsbericht" not in client.get("/profile").text               # jetzt unter Benachrichtigungen
+    page = client.get("/settings/benachrichtigungen")
+    assert "Nutzungsbericht" in page.text and 'action="/settings/report"' in page.text
     token = csrf_from(page.text)
-    r = client.post("/profile/report", data={"csrf_token": token, "interval": "weekly"}, follow_redirects=False)
+    r = client.post("/settings/report", data={"csrf_token": token, "interval": "weekly"}, follow_redirects=False)
     assert r.status_code == 400 and "E-Mail-Adresse" in r.text                   # erst Adresse eintragen
     _set(parent, email_verified_at=utcnow(), email="mama@example.org")
-    assert client.post("/profile/report", data={"csrf_token": token, "interval": "quarterly"}).status_code == 400
-    r = client.post("/profile/report", data={"csrf_token": token, "interval": "monthly"}, follow_redirects=False)
-    assert r.status_code == 303
+    assert client.post("/settings/report", data={"csrf_token": token, "interval": "quarterly"}).status_code == 400
+    r = client.post("/settings/report", data={"csrf_token": token, "interval": "monthly"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/settings/benachrichtigungen?saved=report#bericht"
+    assert "Nutzungsbericht gespeichert." in client.get(r.headers["location"]).text
     with SessionLocal() as db:
         p = db.get(Parent, parent.id)
         assert p.report_interval == "monthly" and p.report_sent      # letzter Monat gilt als gesendet
-    assert client.post("/profile/report", data={"interval": "weekly"}).status_code == 403   # CSRF
+    assert client.post("/settings/report", data={"interval": "weekly"}).status_code == 403   # CSRF
 
     _seed()
-    prev = client.get("/profile/report/preview?interval=weekly")
+    prev = client.get("/settings/report/preview?interval=weekly")
     assert prev.status_code == 200 and "Wochenbericht" in prev.text and "Lea &amp; Tom" in prev.text
     assert "'nonce-" in prev.headers["content-security-policy"] and ' style="' not in prev.text   # CSP ohne unsafe-inline
-    assert "Monatsbericht" in client.get("/profile/report/preview").text
+    assert "Monatsbericht" in client.get("/settings/report/preview").text
 
-    r = client.post("/profile/report/send", data={"csrf_token": token, "interval": "weekly"}, follow_redirects=False)
+    r = client.post("/settings/report/send", data={"csrf_token": token, "interval": "weekly"}, follow_redirects=False)
+    assert r.headers["location"] == "/settings/benachrichtigungen?saved=report_sent#bericht"
     assert r.status_code == 303 and len(outbox) == 1 and "Wochenbericht" in outbox[0][1]
-    client.post("/profile/report", data={"csrf_token": token, "interval": ""})
+    client.post("/settings/report", data={"csrf_token": token, "interval": ""})
     with SessionLocal() as db:
         assert db.get(Parent, parent.id).report_interval == ""
