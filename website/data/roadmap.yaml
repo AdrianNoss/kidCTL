@@ -237,6 +237,7 @@
     en: "USB sticks and external hard drives are blocked for children; only devices allowed by parents work."
 - id: settings-layout
   status: planned
+  version: "0.51"
   title: { de: "Übersichtlichere Einstellungen", en: "Clearer settings" }
   text:
     de: "Die Einstellungen der Weboberfläche werden neu geordnet, damit Eltern schneller finden, was sie suchen."

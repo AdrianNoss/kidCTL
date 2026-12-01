@@ -722,6 +722,32 @@ Name „Vertrauensmodus“ (EN „Trust mode“).
     Nutzungsbericht enthalten das Guthaben.
   - Kind: nur die höhere Restzeit in der Tray-App, ohne eigenen Hinweis (Kandidat für später).
 
+## Einstellungen neu ordnen (entschieden 2026-12-01 per /grill-me, Ziel 0.51)
+
+Die Seite *Einstellungen* war eine lange Liste von bis zu 13 Karten ohne Gliederung (Tagesgeschäft wie Aufgaben und
+Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
+
+- **Form:** Reiter mit eigener Adresse, dieselbe Komponente wie auf den Kinder-Seiten, ohne JavaScript:
+  `/settings/familie`, `/settings/benachrichtigungen`, `/settings/konto`, `/settings/info`; `/settings` zeigt
+  *Familie*.
+- **Reiter und Inhalt (in dieser Reihenfolge):**
+  - *Familie:* Aufgaben · Ferien & Feiertage · Datenträger · Nintendo Switch (nur wenn aktiv).
+  - *Benachrichtigungen:* Push auf diesem Gerät mit Test · Nutzungsbericht per E-Mail (aus dem Profil hierher) ·
+    Neuigkeiten per E-Mail (gehostet) · später Alarmkanäle. Kurzer Satz, was nur für den Elternteil und was für die
+    Familie gilt.
+  - *Konto & Daten:* Familienname · Abo und Rechnungen (gehostet) · Support-Zugriff (gehostet) · Daten der Familie
+    (Export, Import, Löschen) · Datenbank-Backup (eigener Server).
+  - *Info:* Version und Neuigkeiten · Feature vorschlagen.
+- **Profil** behält nur Angaben und Anmeldung (Passwort, Authenticator, Passkeys).
+- **Alte Links** (`/settings#abo` usw., auch in schon verschickten Mails) landen auf *Familie* – keine Weiterleitung.
+  Alle Links in Code, Mail-Vorlagen, Hinweisen und Doku zeigen auf die neuen Adressen.
+- **Warnpunkt** am Reiter *Konto & Daten*, wenn dort etwas zu tun ist: Rechnungsangaben fehlen, Abo pausiert oder
+  läuft aus, Backup veraltet oder fehlerhaft (serverseitig). Banner oben bleiben.
+- **Rechte:** Inhaber-Einschränkungen und nur lesende Support-Ansicht unverändert; Reiter serverseitig geprüft.
+- **Umfang:** keine neue Logik, keine Datenbankänderung. Speichern leitet auf den richtigen Reiter zurück
+  (`?saved=…`). Tests je Reiter und Umleitung; Design-Review, Screenshots (`dev/screenshots.py`), Doku DE/EN.
+- **Reihenfolge:** erster Schritt von 0.51, vor Nintendo Phase 2.
+
 ## Programm-Whitelist
 
 - Agent abonniert Prozess-Events über Netlink (`PROC_EVENTS`), löst `/proc/<pid>/exe` auf und
@@ -1871,10 +1897,8 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Cinnamon und COSMIC** (Roadmap `desktops`).
 
 **Geplant (ohne Version):**
-- **Einstellungen neu ordnen** (Roadmap `settings-layout`, aufgenommen 2026-12-01): Die Seite *Einstellungen* ist mit
-  den Funktionen der letzten Versionen (Aufgaben, Datenträger, Feiertage, Benachrichtigungen …) unübersichtlich
-  geworden. Ziel: klar gegliederte Bereiche, schneller zu finden, was man sucht. Anforderungen noch nicht
-  abgestimmt (/grill-me vor der Umsetzung).
+- **Einstellungen neu ordnen** (Roadmap `settings-layout`): entschieden 2026-12-01, siehe „Einstellungen neu
+  ordnen“ (Ziel 0.51).
 
 **Ideen ohne Termin (nicht auf der Roadmap):** Lernmodus auf Knopfdruck, lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
@@ -4290,3 +4314,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   (polkit-Regel ist oberflächenunabhängig, unter KDE geprüft).
 - 2026-12-01: Roadmap: „Einstellungen neu ordnen“ (`settings-layout`) als geplant aufgenommen – die Seite
   *Einstellungen* ist unübersichtlich geworden; Anforderungen folgen per /grill-me.
+- 2026-12-01: „Einstellungen neu ordnen“ per /grill-me entschieden (Reiter Familie, Benachrichtigungen, Konto & Daten,
+  Info; Nutzungsbericht aus dem Profil; Warnpunkt; alte Anker ohne Weiterleitung), Ziel 0.51 vor Nintendo Phase 2.
