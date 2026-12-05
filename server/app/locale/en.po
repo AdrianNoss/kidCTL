@@ -3930,8 +3930,8 @@ msgstr "Copied link"
 msgid "Letzter Abruf fehlgeschlagen ({code}). KidCTL versucht es automatisch wieder; angezeigt werden die letzten bekannten Werte."
 msgstr "Last update failed ({code}). KidCTL retries automatically; the last known values are shown."
 
-msgid "Limit und Restzeit gelten für die ganze Konsole und werden in der Nintendo-App eingestellt. Die Switch-Zeit zählt nicht ins Kontingent am Computer. Die Switch meldet ihre Spielzeit nur ab und zu an Nintendo; „Neue Spielzeit zuletzt“ zeigt, wann zuletzt neue Minuten kamen. Die Restzeit kann trotzdem sinken, wenn die Schlafenszeit näher rückt."
-msgstr "Limit and remaining time apply to the whole console and are set in the Nintendo app. Switch time does not count towards the computer allowance. The Switch only reports its play time to Nintendo now and then; “Last new play time” shows when new minutes last arrived. The remaining time can still drop as bedtime approaches."
+msgid "Limit und Restzeit gelten für die ganze Konsole. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit. Die Switch meldet ihre Spielzeit nur ab und zu an Nintendo; „Neue Spielzeit zuletzt“ zeigt, wann zuletzt neue Minuten kamen. Die Restzeit kann trotzdem sinken, wenn die Schlafenszeit näher rückt."
+msgstr "Limit and remaining time apply to the whole console. Switch time counts towards the allowance and the games limit. The Switch only reports its play time to Nintendo now and then; “Last new play time” shows when new minutes last arrived. The remaining time can still drop as bedtime approaches."
 
 msgid "Melde dich mit dem Nintendo-Account an, mit dem ihr die Switch in der App verwaltet."
 msgstr "Sign in with the Nintendo Account you use to manage the Switch in the app."
@@ -3984,8 +3984,8 @@ msgstr "Disconnect"
 msgid "Verbunden. Die ersten Daten kommen in etwa einer Minute."
 msgstr "Connected. The first data arrives in about a minute."
 
-msgid "Zeigt die Spielzeit der Switch im Tab „Heute“ und in der Statistik des Kindes. Nur Anzeige: Die Switch-Zeit zählt nicht ins Kontingent am Computer, Limits stellt ihr weiter in der Nintendo-App ein."
-msgstr "Shows the Switch play time in the child’s “Today” tab and statistics. Display only: Switch time does not count towards the computer allowance; you keep setting limits in the Nintendo app."
+msgid "Zeigt die Spielzeit der Switch im Tab „Heute“ und in der Statistik des Kindes. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit des Kindes; auf Wunsch steuert KidCTL auch das Tageslimit der Switch."
+msgstr "Shows the Switch play time in the child’s “Today” tab and statistics. Switch time counts towards the child’s allowance and games limit; if you like, KidCTL also controls the Switch’s daily limit."
 
 msgid "Zuletzt abgerufen: {when}"
 msgstr "Last updated: {when}"
@@ -4372,3 +4372,42 @@ msgstr "kidCTL is free and open source. Like it? Then support the project:"
 
 msgid "kidCTL ist kostenlos und quelloffen. Unterstützen:"
 msgstr "kidCTL is free and open source. Support it:"
+
+msgid "Die Einstellungen der Switch ließen sich nicht zurücksetzen. Die Verbindung bleibt bestehen; bitte später erneut trennen."
+msgstr "The Switch settings could not be restored. The connection stays in place; please disconnect again later."
+
+msgid "Die Einstellungen von vorher werden auf der Switch wiederhergestellt …"
+msgstr "Restoring the previous settings on the Switch …"
+
+msgid "Diese Konsole lässt sich nicht steuern: Ihre Profile müssen genau einem Kind zugeordnet sein, und die Konsole muss schon einmal abgerufen worden sein."
+msgstr "This console can't be controlled: its profiles must be assigned to exactly one child, and the console must have been fetched at least once."
+
+msgid "In der Nintendo-App läuft gerade Bonuszeit – KidCTL kann das Limit erst danach ändern."
+msgstr "Extra time from the Nintendo app is running – KidCTL can only change the limit afterwards."
+
+msgid "Nintendo hat die Änderung abgelehnt."
+msgstr "Nintendo rejected the change."
+
+msgid "Nintendo nicht erreichbar ({code}) – KidCTL versucht es beim nächsten Abruf wieder."
+msgstr "Nintendo unreachable ({code}) – KidCTL tries again at the next poll."
+
+msgid "Schreibfehler"
+msgstr "Write error"
+
+msgid "Setzt auf der Switch den Timer „täglich“ und das Tageslimit auf den Rest von {name} (Bildschirmzeit, Spiele-Limit, Sperre und Zeitfenster). Solange das an ist, überschreibt KidCTL Änderungen aus der Nintendo-App. Schlafenszeit, PIN und Inhaltsbeschränkungen bleiben unverändert; beim Ausschalten stellt KidCTL die Einstellungen von vorher wieder her."
+msgstr "Sets the Switch timer to “daily” and the daily limit to {name}’s remaining time (screen time, games limit, lock and time window). While this is on, KidCTL overwrites changes made in the Nintendo app. Bedtime, PIN and content restrictions stay unchanged; when you turn it off, KidCTL restores the previous settings."
+
+msgid "Spielzeit von KidCTL steuern"
+msgstr "Let KidCTL control play time"
+
+msgid "davon Nintendo Switch: {time}"
+msgstr "of which Nintendo Switch: {time}"
+
+msgid "dem Kind"
+msgstr "the child"
+
+msgid "gesteuert"
+msgstr "controlled"
+
+msgid "geteilt – Limit wird nicht gesteuert. Die Switch-Zeit zählt hier nur am Computer."
+msgstr "shared – limit is not controlled. Switch time only counts on the computer here."

@@ -609,7 +609,8 @@ async def child_chore_decide(child_id: int, msg_id: int, request: Request, actio
 def devices_list(request: Request, db: Session = Depends(get_db)):
     devices = sorted(_by_name(db.scalars(select(Device))), key=lambda d: d.revoked_at is not None)
     consoles = nintendo.consoles(db) if settings.nintendo else []
-    return render(request, "devices.html", devices=devices, consoles=consoles, online=manager.is_online)
+    return render(request, "devices.html", devices=devices, consoles=consoles, online=manager.is_online,
+                  nintendo_write_error=nintendo.write_error_text)
 
 
 @router.post("/devices/pair")

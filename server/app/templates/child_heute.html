@@ -17,6 +17,7 @@
     {% endif %}
     <progress max="{{ status.allowed_minutes or 1 }}" value="{{ [status.used_seconds // 60, status.allowed_minutes] | min }}" aria-label="{{ _('Genutzte Zeit') }}"></progress>
     <p class="today-used">{{ _("{used} von {total} genutzt").format(used=fmt_minutes(status.used_seconds // 60), total=fmt_minutes(status.allowed_minutes)) }}</p>
+    {% if status.switch_seconds %}<p class="today-used">{{ _("davon Nintendo Switch: {time}").format(time=fmt_minutes(status.switch_seconds // 60)) }}</p>{% endif %}
   </div>
   <dl class="today-facts">
     <div><dt>{{ _("Erlaubt") }}</dt><dd>{% if status.window_start %}{{ status.window_start.strftime("%H:%M") }}–{{ status.window_end.strftime("%H:%M") }}{% else %}–{% endif %}</dd></div>

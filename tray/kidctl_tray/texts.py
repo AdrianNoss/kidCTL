@@ -75,6 +75,8 @@ def detail_lines(state: t.TrayState) -> list[str]:
     lines = [status_line(state),
              _("Heute genutzt: {used} von {allowed}").format(used=fmt_duration(state.used_seconds),
                                                              allowed=fmt_duration(state.allowed_minutes * 60))]
+    if state.switch_seconds:   # Nintendo Switch zählt mit (ältere Agenten senden 0)
+        lines.append(_("davon Nintendo Switch: {time}").format(time=fmt_duration(state.switch_seconds)))
     if state.allowed and state.free:   # nur Programme offen, die nicht zählen (ältere Agenten senden False)
         lines.insert(1, _("Die Zeit läuft gerade nicht"))
     if state.window_start and state.window_end:

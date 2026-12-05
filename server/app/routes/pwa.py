@@ -167,7 +167,8 @@ def _nintendo_ctx(db: Session) -> dict:
     row = nintendo.link(db)
     return {"nintendo_link": row, "nintendo_login_url": nintendo.pending_url(row),
             "nintendo_consoles": db.scalars(select(NintendoConsole).order_by(NintendoConsole.id)).all(),
-            "nintendo_children": db.scalars(select(Child).order_by(Child.id)).all()}
+            "nintendo_children": db.scalars(select(Child).order_by(Child.id)).all(),
+            "nintendo_write_error": nintendo.write_error_text}
 
 
 def _is_owner(db: Session, parent_id) -> bool:

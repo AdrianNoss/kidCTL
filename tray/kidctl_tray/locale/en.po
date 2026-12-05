@@ -93,6 +93,9 @@ msgstr "Allowed today"
 msgid "Heute genutzt: {used} von {allowed}"
 msgstr "Used today: {used} of {allowed}"
 
+msgid "davon Nintendo Switch: {time}"
+msgstr "of which Nintendo Switch: {time}"
+
 msgid "In den letzten 24 Stunden wurde nichts gesperrt."
 msgstr "Nothing was blocked in the last 24 hours."
 

@@ -466,6 +466,7 @@ class AgentCore:
             self.usage.others[(msg.child_id, msg.day.isoformat())] = msg.others_seconds
             self.usage.others_games[(msg.child_id, msg.day.isoformat())] = msg.others_game_seconds
             self.usage.others_limits[(msg.child_id, msg.day.isoformat())] = dict(msg.others_limit_seconds)
+            self.usage.switch[(msg.child_id, msg.day.isoformat())] = msg.switch_seconds
         elif isinstance(msg, p.Ping):
             await self.conn.send(p.Pong())
         elif isinstance(msg, p.UpdateNow):
@@ -605,6 +606,7 @@ class AgentCore:
             online=self.online, pending_outbox=self.outbox.pending_for(same),
             game_limit_minutes=None if (gl := game_limit(child, now.date())) is None else gl // 60,
             game_used_seconds=self.usage.used_game_seconds(child_id, same, now.date()),
+            switch_seconds=self.usage.switch_seconds(child_id, now.date()),
             logout_in_seconds=self.logout_in(user), gaming=user in getattr(self, "gaming", set()),
             block=d.block, blocks=blocks_on(child, now.date()), until=d.until, free=user in self.free_now,
             limits=self.tray_limits(user, now.date()), chores=self.tray_chores(child, now.date()),

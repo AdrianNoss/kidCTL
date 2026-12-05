@@ -65,8 +65,9 @@ gilt die Sprache der Desktop-Sitzung.
   Domains sowie optional ein wöchentlicher oder monatlicher Nutzungsbericht per E-Mail. Ein Verlauf erlaubter
   Websites wird **nicht** gespeichert.
 - **Nintendo Switch** (experimentell): Spielzeit je Profil, gespielte Spiele, Limit und Restzeit der Konsole im Tab
-  „Heute“ und in der Statistik des Kindes – nur Anzeige, über die inoffizielle Cloud-Schnittstelle der Nintendo-App
-  ([Anleitung](docs/nintendo.de.md)).
+  „Heute“ und in der Statistik des Kindes. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit; auf Wunsch
+  setzt KidCTL das Tageslimit der Switch auf den Rest des Kindes, auch bei Sperre und außerhalb des Zeitfensters. Über
+  die inoffizielle Cloud-Schnittstelle der Nintendo-App ([Anleitung](docs/nintendo.de.md)).
 - **Alarme per Push**:
   - Gerät zu lange offline.
   - Schutzmaßnahme manipuliert, z. B. PAM, nftables oder noexec.

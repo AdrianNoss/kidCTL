@@ -58,7 +58,7 @@ def _app(name, minutes):
 
 
 def _device(device_id="dev1", *, limit=120, extra=None, today=45, remaining=75, players=None, summaries=True,
-            name="Wohnzimmer"):
+            name="Wohnzimmer", pcs=None):
     if players is None:
         players = [SimpleNamespace(player_id="p1", nickname="Max", playing_time=40,
                                    apps=[_app("Zelda", 30), _app("Mario Kart", 10)]),
@@ -66,7 +66,8 @@ def _device(device_id="dev1", *, limit=120, extra=None, today=45, remaining=75, 
     return SimpleNamespace(device_id=device_id, name=name, model="Switch", limit_time=limit, extra_playing_time=extra,
                            today_playing_time=today, today_time_remaining=remaining,
                            daily_summaries=[{"date": "x"}] if summaries else [],
-                           last_sync=SYNC, players=players)   # Einstellungs-Sync, wird ignoriert
+                           last_sync=SYNC, players=players,   # Einstellungs-Sync, wird ignoriert
+                           parental_control_settings=pcs or {})
 
 
 def _run(coro):
@@ -86,6 +87,7 @@ def _fake_fetch(monkeypatch, result):
         if isinstance(result, Exception):
             raise result
         devices, failed = result
+        nintendo._devices[family_id] = {d.device_id: d for d in devices}
         return [nintendo.snapshot(d) for d in devices], failed
     monkeypatch.setattr(nintendo, "_fetch", fetch)
 

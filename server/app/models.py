@@ -1024,6 +1024,16 @@ class NintendoConsole(FamilyScoped, Base):
     last_sync: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)     # zuletzt neue Spielzeit abgerufen
     stale: Mapped[bool] = mapped_column(Boolean, default=False)              # letzter Abruf fehlgeschlagen
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    # Phase 2 – von der Konsole gemeldete Spielzeit-Einstellungen (Grundlage für „nur bei Änderung schreiben“)
+    timer_mode: Mapped[str] = mapped_column(String(32), default="", server_default="")        # DAILY | EACH_DAY_…
+    restriction_mode: Mapped[str] = mapped_column(String(32), default="", server_default="")  # FORCED_TERMINATION | ALARM
+    daily_limit: Mapped[int | None] = mapped_column(Integer, nullable=True)   # Limit „täglich“, NULL = keins
+    extra_active: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))  # Bonuszeit
+    # „Spielzeit von kidCTL steuern“: Sicherung der Einstellungen von vorher (JSON), bleibt nach dem Ausschalten
+    # stehen, bis die Wiederherstellung geklappt hat
+    control: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    backup: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    write_error: Mapped[str] = mapped_column(String(64), default="", server_default="")   # letzter Schreibfehler
 
     players: Mapped[list[NintendoPlayer]] = relationship(
         back_populates="console", cascade="all, delete-orphan", order_by="NintendoPlayer.id")

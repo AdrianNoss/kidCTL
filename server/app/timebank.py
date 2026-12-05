@@ -27,6 +27,7 @@ from . import schedule as sch
 from . import vacations as vac
 from .i18n import _
 from .models import Child, DayException, UsageRecord
+from .nintendo import switch_by_day
 
 LOOKBACK_DAYS = 28          # so weit reicht die Rechnung zurück (deutlich mehr als der längste Verfall)
 PERCENTS = (25, 50, 100)
@@ -53,6 +54,8 @@ def simulate(db: Session, child: Child, first: date, last: date, cal: vac.Calend
     used = dict(db.execute(select(UsageRecord.day, func.sum(UsageRecord.seconds)).where(
         UsageRecord.child_id == child.id, UsageRecord.day >= start, UsageRecord.day <= end)
         .group_by(UsageRecord.day)).all())
+    for d, sec in switch_by_day(db, child.id, start, end).items():   # Nintendo Switch zählt mit (Phase 2)
+        used[d] = int(used.get(d, 0) or 0) + sec
     credits = dict(db.execute(select(DayException.day, func.sum(DayException.extra_minutes)).where(
         DayException.child_id == child.id, DayException.day >= start, DayException.day <= end)
         .group_by(DayException.day)).all())

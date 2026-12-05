@@ -76,7 +76,7 @@ def daily(db: Session, child: Child, days: int = DAYS) -> list[DayBar]:
     bank = timebank.simulate(db, child, start, today, cal)
     for i in range(days):
         d = start + timedelta(days=i)
-        st = policy.day_status(db, child, d, cal, bank.get(d, timebank.BankDay(0, 0)))
+        st = policy.day_status(db, child, d, cal, bank.get(d, timebank.BankDay(0, 0)), switch=False)
         out.append(DayBar(d, int(used.get(d, 0)) // 60, st.allowed_minutes))
     return out
 

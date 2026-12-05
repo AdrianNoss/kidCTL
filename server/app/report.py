@@ -159,7 +159,7 @@ def child_report(db: Session, child: Child, p: Period) -> ChildReport:
     bank = timebank.simulate(db, child, p.start, p.end, cal)
     for i in range(p.days):
         d = p.start + timedelta(days=i)
-        st = policy.day_status(db, child, d, cal, bank.get(d, timebank.BankDay(0, 0)))
+        st = policy.day_status(db, child, d, cal, bank.get(d, timebank.BankDay(0, 0)), switch=False)
         days.append(Day(d, st.used_seconds // 60, st.allowed_minutes))
     prev = p.previous()
     prev_total = sum(policy.day_status(db, child, prev.start + timedelta(days=i), cal,

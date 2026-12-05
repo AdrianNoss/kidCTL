@@ -27,6 +27,8 @@ def test_status_and_details():
     lines = texts.detail_lines(st(online=False))
     assert "Heute genutzt: 15 min von 1:00 h" in lines and any("Offline" in x for x in lines)
     assert "2 Nachrichten werden gesendet …" in texts.detail_lines(st(pending_outbox=2))
+    assert not any("Nintendo" in x for x in texts.detail_lines(st()))
+    assert "davon Nintendo Switch: 20 min" in texts.detail_lines(st(switch_seconds=20 * 60))
 
 
 def test_request_texts():

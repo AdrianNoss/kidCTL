@@ -45,6 +45,8 @@ class Usage:
         # Limits je Programm/Kategorie: lokal je (User, Tag) {Limit: Sekunden}, andere Geräte je (Kind, Tag)
         self.limits: dict[tuple[str, str], dict[str, float]] = {}
         self.others_limits: dict[tuple[int, str], dict[str, int]] = {}
+        # Nintendo Switch je (Kind, Tag): Anteil an ``others``/``others_games``, nur für die Anzeige
+        self.switch: dict[tuple[int, str], int] = {}
         self._last_tick: float | None = None
 
     # ---------- Persistenz ----------
@@ -74,6 +76,9 @@ class Usage:
         for key, per in data.get("others_limits", {}).items():
             child, day = key.split("|", 1)
             u.others_limits[(int(child), day)] = {str(k): int(v) for k, v in per.items()}
+        for key, sec in data.get("switch", {}).items():
+            child, day = key.split("|", 1)
+            u.switch[(int(child), day)] = int(sec)
         return u
 
     def save(self) -> None:
@@ -84,6 +89,7 @@ class Usage:
             "others_games": {f"{c}|{d}": s for (c, d), s in self.others_games.items()},
             "limits": {f"{u}|{d}": {k: round(v, 1) for k, v in per.items()} for (u, d), per in self.limits.items()},
             "others_limits": {f"{c}|{d}": per for (c, d), per in self.others_limits.items()},
+            "switch": {f"{c}|{d}": s for (c, d), s in self.switch.items()},
         })
 
     def prune(self, today: date) -> None:
@@ -94,6 +100,7 @@ class Usage:
         self.others_games = {k: v for k, v in self.others_games.items() if k[1] >= cutoff}
         self.limits = {k: v for k, v in self.limits.items() if k[1] >= cutoff}
         self.others_limits = {k: v for k, v in self.others_limits.items() if k[1] >= cutoff}
+        self.switch = {k: v for k, v in self.switch.items() if k[1] >= cutoff}
 
     # ---------- Zählen ----------
 
@@ -143,6 +150,10 @@ class Usage:
         d = day.isoformat()
         local = sum(self.limits.get((u, d), {}).get(key, 0.0) for u in usernames)
         return int(local) + self.others_limits.get((child_id, d), {}).get(key, 0)
+
+    def switch_seconds(self, child_id: int, day: date) -> int:
+        """Davon Nintendo Switch (schon in der Nutzung anderer Geräte enthalten)."""
+        return self.switch.get((child_id, day.isoformat()), 0)
 
     def limit_entries(self, user: str, day: date) -> dict[str, int]:
         return {k: int(v) for k, v in sorted(self.limits.get((user, day.isoformat()), {}).items())[:20]}

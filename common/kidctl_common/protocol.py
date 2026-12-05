@@ -24,8 +24,10 @@ ChildId = Annotated[int, Field(ge=1, le=60000)]
 
 # Version 2 (2026-11-23): Sperrzeiten (``DayRule.blocks``) und Zeitfenster über Mitternacht (Ende < Beginn).
 # Geräte mit Version 1 erhalten eine abgespeckte Policy (``downgrade_policy``).
-PROTOCOL_VERSION = 2
-SUPPORTED_VERSIONS = frozenset({1, 2})
+# Version 3 (2026-12-05): ``UsageUpdate.switch_seconds`` (Nintendo-Switch-Anteil an ``others_seconds``, nur Anzeige);
+# ältere Agenten ignorieren das Feld und rechnen die Switch-Zeit über ``others_seconds`` trotzdem an.
+PROTOCOL_VERSION = 3
+SUPPORTED_VERSIONS = frozenset({1, 2, 3})
 
 WS_PATH = "/api/v1/ws"
 ENROLL_PATH = "/api/v1/enroll"
@@ -483,6 +485,8 @@ class UsageUpdate(BaseModel):
     others_seconds: int
     others_game_seconds: int = 0
     others_limit_seconds: dict[str, int] = {}   # je Limit (ergänzt 2026-11-25)
+    # davon Nintendo Switch (Protokoll 3): ist in ``others_seconds`` und ``others_game_seconds`` schon enthalten
+    switch_seconds: int = Field(default=0, ge=0, le=2 * 86400)
 
 
 # ---------- Programme ----------

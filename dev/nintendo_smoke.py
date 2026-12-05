@@ -48,6 +48,8 @@ async def main(show_token: bool) -> int:
             c = nintendo.snapshot(dev)
             print(f"\nKonsole {c.name!r} ({c.model}), id={c.key}")
             print(f"  heute {c.used_minutes} min, Limit {c.limit_minutes}, Restzeit {c.remaining_minutes}")
+            print(f"  Timer {c.timer_mode!r}, am Limit {c.restriction_mode!r}, Limit täglich {c.daily_limit}, "
+                  f"Bonuszeit aktiv {c.extra_active}")
             for p in c.players:
                 print(f"  Profil {p.nickname!r} ({p.key}): {p.minutes} min – {p.apps}")
     return 0

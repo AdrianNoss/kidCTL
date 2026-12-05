@@ -2030,7 +2030,7 @@ Abgestimmt mit Adrian am 2026-11-26, Empfehlungen übernommen außer der Zuordnu
 - **Doku:** `docs/nintendo*.md` (Wiki, Gruppe Betrieb). Smoke-Test mit echtem Konto: `dev/nintendo_smoke.py`
   (Token aus `NINTENDO_SESSION_TOKEN`).
 
-## Nintendo Phase 2: Kontingent und Sperren (entschieden 2026-12-05 per /grill-me, Ziel 0.51)
+## Nintendo Phase 2: Kontingent und Sperren (entschieden 2026-12-05 per /grill-me, umgesetzt 2026-12-06, Ziel 0.51)
 
 Abgestimmt mit Adrian am 2026-12-05, alle Empfehlungen übernommen. Bleibt experimentell und hängt an `KIDCTL_NINTENDO`.
 Grundlage: Nintendo zählt Spielzeit je Profil, Limits gelten aber je Konsole (Summe aller Profile).
@@ -2060,6 +2060,16 @@ Grundlage: Nintendo zählt Spielzeit je Profil, Limits gelten aber je Konsole (S
   Online-Gang; auf geteilten Konsolen wird die Zeit nur am PC angerechnet.
 - **Test:** Unit-Tests für Sollwert-Berechnung, Sichern/Wiederherstellen und Protokollfeld; echtes Konto per
   `dev/nintendo_smoke.py`.
+- **Umsetzung (Details):** Protokoll 3, Feld `UsageUpdate.switch_seconds` (nur Anzeige; die Switch-Minuten stecken
+  schon in `others_seconds`/`others_game_seconds`, daher rechnen auch ältere Agenten sie an). Server: `policy.day_status`
+  enthält die Switch-Zeit (Statistik und Bericht mit `switch=False`), ebenso Zeitkonto (Einzahlung) und
+  Vertrauensmodus-Hinweise. Steuern in `app.nintendo` nach jedem Abruf (`plan_writes`), je Familie mit Sperre gegen
+  parallele Abrufe; Zeitfenster-Prüfung serverseitig wie im Agenten (Rahmen über Mitternacht, Sperrzeiten). Rest über
+  360 min (Nintendo-Maximum) → „kein Limit“. Familie im Ruhemodus → „kein Limit“. Bonuszeit aus der Nintendo-App
+  blockiert das Schreiben (Schreibfehler „extra_time“). Wird eine gesteuerte Konsole durch eine Zuordnung geteilt,
+  geht der Schalter aus und die Sicherung wird zurückgeschrieben. Trennen schreibt erst zurück; scheitert das, bleibt
+  die Verbindung (außer bei ungültiger Anmeldung). Daten: `nintendo_console.timer_mode`, `restriction_mode`,
+  `daily_limit`, `extra_active`, `control`, `backup`, `write_error` (Alembic `0037`).
 
 ## Feature vorschlagen (entschieden 2026-11-26, umgesetzt 2026-11-26)
 
@@ -4406,3 +4416,18 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   keinem Motiv im Bild, Abweichungen nur Datumswerte – keine Bilder übernommen.
 - 2026-12-05: Nintendo Phase 2 (Kontingent und Sperren) per /grill-me entschieden, Ziel 0.51; siehe „Nintendo
   Phase 2: Kontingent und Sperren“. Roadmap `nintendo-limits` auf „in Arbeit“.
+- 2026-12-06: Nintendo Phase 2 umgesetzt (Abschnitt „Nintendo Phase 2“): Switch-Zeit zählt ins Kontingent, Spiele-Limit,
+  Zeitkonto und Vertrauensmodus; Protokoll 3 mit `UsageUpdate.switch_seconds`, Agent (Linux/Windows, gemeinsamer Kern)
+  speichert den Anteil, Tray-Zeile „davon Nintendo Switch“, Heute-Tab „davon Nintendo Switch“; Schalter „Spielzeit von
+  KidCTL steuern“ je Konsole mit Sichern/Wiederherstellen, Hinweis „geteilt“, Schreibfehler in Einstellungen und
+  Geräteübersicht; Migration 0037. Getestet: `server/tests/test_nintendo_steuern.py` (Abbildung der Einstellungen,
+  Sollwert und Schreibschritte nur bei Abweichung, über 360 min, pausiert, Vertrauensmodus → ALARM, Reihenfolge beim
+  Wiederherstellen, Zählen in Kontingent/Spiele-Limit/Vertrauensmodus/`UsageUpdate`, Statistik nur PC, Rest bei
+  Sperre, Sperrzeit, Fenster zu, Fenster über Mitternacht und Gutschrift, Schreiben nur bei Änderung, Sperre → Limit =
+  gespielt, Schreibfehler Bonuszeit/Netz/Erholung, Auth-Fehler beim Schreiben → „reauth“ ohne Retry, Ausschalten →
+  Wiederherstellen, Trennen mit fehlgeschlagener und erfolgreicher Wiederherstellung, geteilte Konsole, fremde Konsole
+  404, Ruhemodus, Weitergabe neuer Switch-Minuten an die Geräte), `agent/tests/test_nintendo_switch.py`,
+  `tray/tests/test_texts.py`; ganze Server-, Agent- und Tray-Suite, ruff, i18n, Doku-Parität, Migration 0036 → 0037 auf
+  Alt-Schema-Datenbank mit Konsole, `alembic check`, Downgrade/Upgrade. Nicht getestet: Schreiben gegen eine echte
+  Switch (braucht Adrians ausdrückliches OK; `dev/nintendo_smoke.py` zeigt die Einstellungen nur lesend an),
+  Windows-Tray in der VM.

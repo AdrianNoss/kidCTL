@@ -194,10 +194,15 @@ def others_seconds(db: Session, device_id: int, child_id: int, day: date, games:
 
 
 def usage_update(db: Session, device_id: int, child_id: int, day: date) -> p.UsageUpdate:
-    """Nutzung (und Spielzeit) des Kindes an ``day`` auf allen *anderen* Geräten."""
-    return p.UsageUpdate(child_id=child_id, day=day, others_seconds=others_seconds(db, device_id, child_id, day),
-                         others_game_seconds=others_seconds(db, device_id, child_id, day, games=True),
-                         others_limit_seconds=applimits.others(db, device_id, child_id, day))
+    """Nutzung (und Spielzeit) des Kindes an ``day`` auf allen *anderen* Geräten – die Nintendo Switch eingerechnet
+    (zählt ins Kontingent und ins Spiele-Limit, ``switch_seconds`` nur für die Anzeige)."""
+    from .nintendo import switch_seconds
+    switch = switch_seconds(db, child_id, day)
+    return p.UsageUpdate(child_id=child_id, day=day,
+                         others_seconds=others_seconds(db, device_id, child_id, day) + switch,
+                         others_game_seconds=others_seconds(db, device_id, child_id, day, games=True) + switch,
+                         others_limit_seconds=applimits.others(db, device_id, child_id, day),
+                         switch_seconds=min(switch, 2 * 86400))
 
 
 def usage_update_payloads(db: Session, changed: set[tuple[int, date]], source_device: int) -> list[tuple[int, dict]]:
@@ -250,12 +255,13 @@ async def push_usage_updates(db: Session, changed: set[tuple[int, date]], source
 
 @dataclass
 class DayStatus:
-    used_seconds: int
+    used_seconds: int               # inkl. Nintendo Switch (außer ``switch=False``)
     allowed_minutes: int            # inkl. Gutschrift und Zeitkonto
     window_start: object
     window_end: object
     bank_minutes: int = 0           # davon aus dem Zeitkonto
     bank_balance: int = 0           # Kontostand zu Tagesbeginn
+    switch_seconds: int = 0         # davon Nintendo Switch
 
     @property
     def remaining_minutes(self) -> int:
@@ -268,8 +274,9 @@ class DayStatus:
 
 
 def day_status(db: Session, child: Child, day: date | None = None, cal: vac.Calendar | None = None,
-               bank: timebank.BankDay | None = None) -> DayStatus:
-    """Stand eines Tages; ``bank`` vorab berechnet (``timebank.simulate``) spart bei Tageslisten die Einzelrechnung."""
+               bank: timebank.BankDay | None = None, switch: bool = True) -> DayStatus:
+    """Stand eines Tages; ``bank`` vorab berechnet (``timebank.simulate``) spart bei Tageslisten die Einzelrechnung.
+    ``switch=False``: nur PC-Nutzung (Bildschirmzeit-Statistik, Bericht)."""
     day = day or sch.today_local()
     cal = cal or vac.Calendar.load(db)
     rule = cal.rule_for(child, day)
@@ -280,9 +287,11 @@ def day_status(db: Session, child: Child, day: date | None = None, cal: vac.Cale
         UsageRecord.child_id == child.id, UsageRecord.day == day)) or 0
     quota = (rule.quota_minutes if rule else 0) + (exc.extra_minutes if exc else 0) + bank.available
     end = exc.window_end_override if exc and exc.window_end_override else (rule.window_end if rule else None)
-    return DayStatus(used_seconds=used, allowed_minutes=quota,
+    from .nintendo import switch_seconds
+    sw = switch_seconds(db, child.id, day) if switch else 0
+    return DayStatus(used_seconds=used + sw, allowed_minutes=quota,
                      window_start=rule.window_start if rule else None, window_end=end,
-                     bank_minutes=bank.available, bank_balance=bank.balance)
+                     bank_minutes=bank.available, bank_balance=bank.balance, switch_seconds=sw)
 
 
 async def push_for_lists(list_ids: set[str]) -> None:

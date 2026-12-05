@@ -59,6 +59,11 @@ steht im README.
   Adresse, sofern die Verbindung aus `TRUSTED_PROXIES` kommt (Standard: private Netze). Andere Container im selben
   Netz können sich dann als beliebige Adresse ausgeben; dagegen hilft nur, `TRUSTED_PROXIES` auf die Adresse des
   Traefik-Containers zu setzen (siehe [Server](server.de.md)).
+- **Nintendo Switch:** KidCTL sieht die Spielzeit nur so oft, wie die Switch sie an Nintendo meldet, und fragt
+  einmal pro Minute ab. Limit- und Sperränderungen übernimmt eine Switch ohne Internet erst, wenn sie wieder online
+  ist; bis dahin gilt ihr letztes Limit. Gleichzeitige Nutzung von Computer und Switch zählt doppelt. Auf einer
+  Konsole mit Profilen mehrerer Kinder steuert KidCTL das Limit nicht; dort zählt die Switch-Zeit nur am Computer
+  (siehe [Nintendo Switch](nintendo.de.md)).
 
 ## Linux
 

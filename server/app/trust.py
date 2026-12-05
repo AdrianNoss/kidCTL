@@ -20,6 +20,7 @@ from . import schedule as sch
 from . import vacations as vac
 from .i18n import _
 from .models import Child, DayException, TrustNotice, UsageRecord
+from .nintendo import switch_seconds
 
 log = logging.getLogger("kidctl.trust")
 
@@ -40,6 +41,7 @@ def overruns(db: Session, child: Child, day: date) -> list[tuple[str, int]]:
         limit = (rule.game_minutes + ((exc.extra_game_minutes or 0) if exc else 0)) * 60
         used = db.scalar(select(func.coalesce(func.sum(UsageRecord.game_seconds), 0)).where(
             UsageRecord.child_id == child.id, UsageRecord.day == day)) or 0
+        used += switch_seconds(db, child.id, day)   # Nintendo Switch zählt ins Spiele-Limit
         out.append((GAMES, used - limit))
     out += [(r.key, r.used_seconds - r.minutes * 60) for r in applimits.limit_rows(db, child.id, day)]
     return out

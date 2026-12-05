@@ -132,6 +132,8 @@ class TrayState(BaseModel):
     trust: bool = False
     over_seconds: int = 0
     game_over_seconds: int = 0
+    # Nintendo Switch (Phase 2, ergänzt 2026-12-05): Anteil an ``used_seconds``/``game_used_seconds``
+    switch_seconds: int = 0
 
 
 class TrayChat(BaseModel):

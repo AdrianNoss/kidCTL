@@ -57,6 +57,11 @@ version is in the README.
   provided the connection comes from `TRUSTED_PROXIES` (default: private networks). Other containers in the same
   network can then pose as any address; the only remedy is to set `TRUSTED_PROXIES` to the address of the Traefik
   container (see [Server](server.md)).
+- **Nintendo Switch:** KidCTL only sees play time as often as the Switch reports it to Nintendo, and polls once a
+  minute. A Switch without internet only picks up limit and lock changes once it is back online; until then its last
+  limit applies. Using the computer and the Switch at the same time counts twice. On a console with profiles of
+  several children, KidCTL doesn't control the limit; there Switch time only counts on the computer (see
+  [Nintendo Switch](nintendo.md)).
 
 ## Linux
 

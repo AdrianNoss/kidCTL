@@ -11,7 +11,7 @@
   {% if saved == "nintendo_linked" %}<p class="success">{{ _("Verbunden. Die ersten Daten kommen in etwa einer Minute.") }}</p>
   {% elif saved == "nintendo" %}<p class="success">{{ _("Gespeichert.") }}</p>{% endif %}
   {% if nintendo_error %}<p class="error">{{ nintendo_error }}</p>{% endif %}
-  <p>{{ _("Zeigt die Spielzeit der Switch im Tab „Heute“ und in der Statistik des Kindes. Nur Anzeige: Die Switch-Zeit zählt nicht ins Kontingent am Computer, Limits stellt ihr weiter in der Nintendo-App ein.") }}</p>
+  <p>{{ _("Zeigt die Spielzeit der Switch im Tab „Heute“ und in der Statistik des Kindes. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit des Kindes; auf Wunsch steuert KidCTL auch das Tageslimit der Switch.") }}</p>
   <p class="muted"><small>{{ _("Experimentell: Nintendo bietet dafür keine offizielle Schnittstelle. KidCTL nutzt dieselbe Cloud-Schnittstelle wie die App „Nintendo Switch Parental Controls“; das kann jederzeit ausfallen. Die Werte sind nur so aktuell wie die letzte Verbindung der Switch mit dem Internet.") }}</small></p>
 
   {% if nl and nl.session_token and nl.status != "reauth" %}
@@ -19,7 +19,22 @@
     {% if nl.last_ok_at %}<p class="muted"><small>{{ _("Zuletzt abgerufen: {when}").format(when=nl.last_ok_at | localtime) }}</small></p>{% endif %}
     {% if nintendo_consoles %}
     {% for c in nintendo_consoles %}
-    <h3>{{ c.name or _("Konsole") }} {% if c.model %}<small class="muted">{{ c.model }}</small>{% endif %}{% if c.stale %} <span class="pill warn">{{ _("veraltet") }}</span>{% endif %}</h3>
+    <h3>{{ c.name or _("Konsole") }} {% if c.model %}<small class="muted">{{ c.model }}</small>{% endif %}{% if c.stale %} <span class="pill warn">{{ _("veraltet") }}</span>{% endif %}{% if c.control %} <span class="pill ok">{{ _("gesteuert") }}</span>{% endif %}</h3>
+    {% set kids = c.players | selectattr("child_id") | map(attribute="child_id") | unique | list %}
+    {% if kids | length > 1 %}
+    <p class="muted"><small>{{ _("geteilt – Limit wird nicht gesteuert. Die Switch-Zeit zählt hier nur am Computer.") }}</small></p>
+    {% elif kids | length == 1 %}
+    {% set owner = nintendo_children | selectattr("id", "equalto", kids[0]) | first %}
+    <form method="post" action="/settings/nintendo/control">
+      <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+      <input type="hidden" name="console_id" value="{{ c.id }}">
+      <label class="option"><input type="checkbox" name="on" value="1"{% if c.control %} checked{% endif %}> {{ _("Spielzeit von KidCTL steuern") }}</label>
+      <button type="submit" class="secondary small">{{ _("Speichern") }}</button>
+    </form>
+    <p class="muted"><small>{{ _("Setzt auf der Switch den Timer „täglich“ und das Tageslimit auf den Rest von {name} (Bildschirmzeit, Spiele-Limit, Sperre und Zeitfenster). Solange das an ist, überschreibt KidCTL Änderungen aus der Nintendo-App. Schlafenszeit, PIN und Inhaltsbeschränkungen bleiben unverändert; beim Ausschalten stellt KidCTL die Einstellungen von vorher wieder her.").format(name=owner.name if owner else _("dem Kind")) }}</small></p>
+    {% endif %}
+    {% if c.backup and not c.control %}<p class="warn"><small>{{ _("Die Einstellungen von vorher werden auf der Switch wiederhergestellt …") }}</small></p>{% endif %}
+    {% if c.write_error %}<p class="warn"><small>{{ nintendo_write_error(c.write_error) }}</small></p>{% endif %}
     {% if c.players %}
     <table class="responsive">
       {% for p in c.players %}
