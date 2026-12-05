@@ -15,6 +15,9 @@
 --
 {% if reason %}{{ reason }}{% if unsubscribe %}
 {{ unsubscribe[0] }}: {{ unsubscribe[1] }}{% endif %}
+{% endif %}{% if support %}{{ _("kidCTL ist kostenlos und quelloffen. Unterstützen:") }}
+☕ Ko-fi: {{ support.kofi }}
+💚 GitHub Sponsors: {{ support.sponsors }}
 {% endif %}{% for label, url in footer.links %}{{ label }}: {{ url }}
 {% endfor %}{% if footer.provider %}{{ footer.provider | join(" · ") }}
 {% endif %}{% if brand().custom %}{{ brand().name }} · powered by KidCTL

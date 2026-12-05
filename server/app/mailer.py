@@ -31,6 +31,9 @@ LOGO_MAX = (400, 96)                 # Pixel (doppelte Dichte; angezeigt in halb
 DEFAULT_LOGO = Path(__file__).parent / "static" / "mail-logo.png"   # aus packaging/arch/kidctl.svg (rsvg-convert)
 PROJECT_SITE = branding.PROJECT_SITE
 MAX_HTML = 100 * 1024                # Gmail kürzt größere HTML-Teile
+# Nur diese Mails tragen den Hinweis „kidCTL unterstützen“ (KIDCTL_SUPPORT_LINKS) – nie Sicherheits-/Bestätigungsmails,
+# Rechnungen, Abo-Hinweise, Tickets, Betreiber-Hinweise oder Feature-Vorschläge
+SUPPORT_MAIL_TYPES = frozenset({"report", "newsletter", "invite", "signup_invite"})
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,14 @@ def footer() -> dict:
     return {"links": links, "provider": provider}
 
 
+def _support(template: str) -> dict | None:
+    """Links „kidCTL unterstützen“ für den Fuß – nur für ``SUPPORT_MAIL_TYPES`` und mit ``KIDCTL_SUPPORT_LINKS``."""
+    from .config import SUPPORT_KOFI_URL, SUPPORT_SPONSORS_URL
+    if template not in SUPPORT_MAIL_TYPES or not settings.support_links:
+        return None
+    return {"kofi": SUPPORT_KOFI_URL, "sponsors": SUPPORT_SPONSORS_URL}
+
+
 # ---------- Rendern und Senden ----------
 
 def _env():
@@ -113,7 +124,7 @@ def render(template: str, lang: str = "de", /, **ctx) -> Rendered:
         b = branding.current()
         _png, logo_w, logo_h = logo()
         base = dict(base_url=settings.base_url, logo_cid=LOGO_CID, logo_w=logo_w, logo_h=logo_h,
-                    footer=footer(), saas=settings.saas, **ctx)
+                    footer=footer(), saas=settings.saas, support=_support(template), **ctx)
         tmpl = env.get_template(f"mail/{template}.html")
         module = tmpl.make_module(base)
         exported = {k: getattr(module, k) for k in dir(module) if not k.startswith("_")}

@@ -66,6 +66,9 @@
   {# ---------- Fuß ---------- #}
   <tr><td class="k-muted" style="padding:18px 4px 0;font:12px/1.6 {{ sans }};color:{{ C.muted }};">
     {% block footnote %}{% endblock %}
+    {% if support %}<p style="margin:0 0 8px;">{{ _("kidCTL ist kostenlos und quelloffen. Gefällt es dir? Dann unterstütze das Projekt:") }}
+      <a href="{{ support.kofi }}" class="k-muted" style="color:{{ C.muted }};">☕ Ko-fi</a> ·
+      <a href="{{ support.sponsors }}" class="k-muted" style="color:{{ C.muted }};">💚 GitHub Sponsors</a></p>{% endif %}
     {% if reason %}<p style="margin:0 0 8px;">{{ reason }}{% if unsubscribe %} <a href="{{ unsubscribe[1] }}" class="k-muted" style="color:{{ C.muted }};">{{ unsubscribe[0] }}</a>{% endif %}</p>{% endif %}
     <p style="margin:0 0 8px;">{% for label, url in footer.links %}<a href="{{ url }}" class="k-muted" style="color:{{ C.muted }};">{{ label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
     {% if footer.provider %}<p style="margin:0 0 8px;">{{ footer.provider | join(" · ") }}</p>{% endif %}

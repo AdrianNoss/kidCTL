@@ -7,6 +7,11 @@ import os
 from dataclasses import dataclass
 
 
+# Unterstützung (Sponsoring-Links): nur hier, nicht in Templates (KIDCTL_SUPPORT_LINKS)
+SUPPORT_SPONSORS_URL = "https://github.com/sponsors/AdrianNoss"
+SUPPORT_KOFI_URL = "https://ko-fi.com/kidctl"
+
+
 def _bool(name: str, default: bool) -> bool:
     val = os.environ.get(name)
     if val is None:
@@ -58,6 +63,7 @@ class Settings:
     relocate_to: str = ""  # KIDCTL_RELOCATE_TO: Server-Umzug – Agenten wechseln, wenn der neue Server sie anerkennt
     nintendo: bool = False            # KIDCTL_NINTENDO: Switch-Spielzeit (experimentell); Standard an bei single, aus bei saas
     nintendo_interval: int = 60       # KIDCTL_NINTENDO_INTERVAL: Abruf je Familie in Sekunden (mindestens 60)
+    support_links: bool = False       # KIDCTL_SUPPORT_LINKS: Links „kidCTL unterstützen“; Standard an bei single, aus bei saas
 
     @property
     def saas(self) -> bool:
@@ -193,6 +199,7 @@ def load_settings() -> Settings:
         relocate_to=_relocate_to(),
         nintendo=_bool("KIDCTL_NINTENDO", _mode() != "saas"),
         nintendo_interval=max(60, int(os.environ.get("KIDCTL_NINTENDO_INTERVAL", "60") or 60)),
+        support_links=_bool("KIDCTL_SUPPORT_LINKS", _mode() != "saas"),
         trusted_proxies=_trusted_proxies(),
         admin_allow_nets=_admin_nets(),
         invoice_tax_mode=_tax_mode(),

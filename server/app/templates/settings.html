@@ -315,6 +315,19 @@
 {% else %}
 {% include "_info.html" %}
 
+{% set sl = support_links() %}
+{% if sl and not support_view %}
+<section class="card" id="unterstuetzen">
+  <div class="card-head"><h2>☕ {{ _("kidCTL unterstützen") }}</h2></div>
+  <p>{{ _("kidCTL ist ein Freizeitprojekt und für zu Hause kostenlos. Deine Unterstützung hilft bei den Serverkosten und bei neuen Funktionen – danke!") }}</p>
+  <div class="actions">
+    <a class="btn secondary small" href="{{ sl.kofi }}" target="_blank" rel="noopener">☕ Ko-fi</a>
+    <a class="btn secondary small" href="{{ sl.sponsors }}" target="_blank" rel="noopener">💚 GitHub Sponsors</a>
+  </div>
+  <p class="muted"><small>{{ _("Ein ⭐ auf GitHub oder ein Fehlerbericht hilft auch.") }}</small></p>
+</section>
+{% endif %}
+
 {% if feature_requests_on() %}
 <section class="card" id="feature">
   <div class="card-head"><h2>{{ _("Feature vorschlagen") }}</h2></div>

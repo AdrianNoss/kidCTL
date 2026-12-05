@@ -79,6 +79,7 @@
 {% if notice %}<p class="success">{{ notice }}</p>{% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer class="site-foot"><a href="{{ SOURCE_URL }}" rel="noopener">{{ _("Quellcode") }}</a> · AGPL-3.0</footer>
+<footer class="site-foot"><a href="{{ SOURCE_URL }}" rel="noopener">{{ _("Quellcode") }}</a> · AGPL-3.0
+  {%- if current_parent and not admin_area and not support_view and support_links() %} · <a href="/settings/info#unterstuetzen">☕ {{ _("kidCTL unterstützen") }}</a>{% endif %}</footer>
 </body>
 </html>

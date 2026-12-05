@@ -4357,3 +4357,18 @@ msgstr "Push notifications apply per device, the usage report only to you."
 
 msgid "Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich. Neuigkeiten per E-Mail gelten für die ganze Familie."
 msgstr "Push notifications apply per device, the usage report only to you. News by email applies to the whole family."
+
+msgid "kidCTL unterstützen"
+msgstr "Support kidCTL"
+
+msgid "kidCTL ist ein Freizeitprojekt und für zu Hause kostenlos. Deine Unterstützung hilft bei den Serverkosten und bei neuen Funktionen – danke!"
+msgstr "kidCTL is a spare-time project and free for home use. Your support helps with server costs and new features – thank you!"
+
+msgid "Ein ⭐ auf GitHub oder ein Fehlerbericht hilft auch."
+msgstr "A ⭐ on GitHub or a bug report helps too."
+
+msgid "kidCTL ist kostenlos und quelloffen. Gefällt es dir? Dann unterstütze das Projekt:"
+msgstr "kidCTL is free and open source. Like it? Then support the project:"
+
+msgid "kidCTL ist kostenlos und quelloffen. Unterstützen:"
+msgstr "kidCTL is free and open source. Support it:"

@@ -110,6 +110,13 @@ def pct(value: float, total: float) -> int:
     return max(0, min(100, round(100 * value / total))) if total else 0
 
 
+
+def support_links() -> dict | None:
+    """Links „kidCTL unterstützen“ für Fußzeile und Info-Reiter – None, wenn ``KIDCTL_SUPPORT_LINKS`` aus ist."""
+    from .config import SUPPORT_KOFI_URL, SUPPORT_SPONSORS_URL
+    return {"sponsors": SUPPORT_SPONSORS_URL, "kofi": SUPPORT_KOFI_URL} if settings.support_links else None
+
+
 templates.env.globals["pct"] = pct
 templates.env.globals["admin_nav"] = admin_nav
 templates.env.globals["brand"] = branding.current          # Whitelabel: Name, Logo, Icon (kurz zwischengespeichert)
@@ -120,6 +127,7 @@ templates.env.globals["about_info"] = about.info              # Info-Abschnitt: 
 templates.env.globals["unseen_notes"] = about.unseen_notes    # Hinweis „Neu in Version …“ auf der Übersicht
 templates.env.globals["REGISTRATION"] = settings.registration   # open | invite | closed
 templates.env.globals["feature_requests_on"] = lambda: settings.feature_requests   # „Feature vorschlagen“
+templates.env.globals["support_links"] = support_links   # Sponsoring-Links (KIDCTL_SUPPORT_LINKS) oder None
 templates.env.globals["SAAS"] = settings.saas            # Betriebsart: viele Familien, Anmeldung nur per E-Mail
 
 

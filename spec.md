@@ -4363,3 +4363,13 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   (`/de/support/`, `/support/`) mit zwei schlichten Link-Buttons (Shortcode `support-links`, vorhandene `.btn`-Stile,
   keine fremden Ressourcen), Link im Footer; Hauptnavigation unverändert (schon voll). Geprüft:
   `check_docs_parity.py`, `hugo --minify`, Seite lokal in hell/dunkel und mobil angesehen.
+- 2026-12-05: Unterstützung (Sponsoring-Links), Server-Teil umgesetzt: `KIDCTL_SUPPORT_LINKS` (Standard an bei
+  `single`, aus bei `saas`, URLs als Konstanten in `config.py`); Eltern-WebUI mit Footer-Link „☕ kidCTL unterstützen“
+  (nur angemeldete Eltern, nicht im Verwaltungsbereich und nicht in der Support-Ansicht) und Karte im Reiter
+  *Einstellungen → Info* (Ko-fi, GitHub Sponsors, neues Fenster, `rel="noopener"`); Mail-Fuß zentral in
+  `mail/base.html`/`base.txt`, nur für `report`, `newsletter`, `invite`, `signup_invite` (`mailer.SUPPORT_MAIL_TYPES`);
+  `.env.example`, Konfigurationstabelle in `docs/server*.md`, `en.po`. Getestet: `tests/test_support_links.py`
+  (Standard je Modus und explizit, Footer/Info an/aus, Login-Seite, `/admin/info`, Support-Ansicht, Mail-Fuß in genau
+  den vier Typen HTML+Text DE/EN, `/admin/mail-preview`), komplette Suite grün, ruff, `check_docs_parity.py`;
+  Design-Review (Info, Übersicht, Verwaltung) ohne Auffälligkeiten; `dev/screenshots.py` gelaufen, Footer liegt in
+  keinem Motiv im Bild, Abweichungen nur Datumswerte – keine Bilder übernommen.
