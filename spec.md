@@ -2023,12 +2023,43 @@ Abgestimmt mit Adrian am 2026-11-26, Empfehlungen übernommen außer der Zuordnu
   Restzeit, Stand, Spiele heute); eigene Karte in der *Statistik* (Minuten je Tag, 14 Tage), getrennt von der
   Bildschirmzeit. Geräteübersicht (`/devices`): je Konsole eine Zeile (Name → Einstellungen, Modell, „veraltet“,
   Zahl der Profile, heute gespielt/Limit, zuletzt bei Nintendo), solange die Verbindung besteht.
-- **Phase 2 (geplant für 0.51, Adrian 2026-11-27):** Switch-Zeit zählt ins Kontingent des Kindes, und Sperren wirkt
-  auch auf der Switch (Umsetzung über Limit/Sperre der Nintendo-API, Details per /grill-me vor Beginn).
+- **Phase 2 (Ziel 0.51):** siehe „Nintendo Phase 2: Kontingent und Sperren“ unten. Die Aussage „Nur Anzeige“ oben
+  gilt nur für Phase 1.
 - **Daten:** `nintendo_link`, `nintendo_console`, `nintendo_player`, `nintendo_usage` (Tag je Profil, Kind,
   Minuten, Spiele als verschlüsseltes JSON), Alembic `0032`. Aufbewahrung `NINTENDO` 395 Tage wie `USAGE`.
 - **Doku:** `docs/nintendo*.md` (Wiki, Gruppe Betrieb). Smoke-Test mit echtem Konto: `dev/nintendo_smoke.py`
   (Token aus `NINTENDO_SESSION_TOKEN`).
+
+## Nintendo Phase 2: Kontingent und Sperren (entschieden 2026-12-05 per /grill-me, Ziel 0.51)
+
+Abgestimmt mit Adrian am 2026-12-05, alle Empfehlungen übernommen. Bleibt experimentell und hängt an `KIDCTL_NINTENDO`.
+Grundlage: Nintendo zählt Spielzeit je Profil, Limits gelten aber je Konsole (Summe aller Profile).
+
+- **Zählen (Switch → PC), automatisch ohne Schalter:** Die heutigen Switch-Minuten aller zugeordneten Profile eines
+  Kindes zählen gegen sein Bildschirmzeit-Kontingent (inkl. Gutschriften/Zeitkonto) und, falls gesetzt, gegen sein
+  Spiele-Limit. Der Server schickt dem Agenten „Minuten auf anderen Geräten heute“ als neues Feld (Policy bzw.
+  WebSocket-Nachricht in `common/`, Protokollversion erhöhen, ältere Agenten ignorieren es). Offline nutzt der Agent
+  den letzten bekannten Wert. Gleichzeitige Nutzung von PC und Switch zählt doppelt (Nintendo liefert nur Summen).
+- **Steuern (PC → Switch):** nur Konsolen, deren zugeordnete Profile alle zu genau einem Kind gehören, und nur mit
+  eingeschaltetem Schalter. Der Abgleich setzt Timer-Modus „täglich“ und Tageslimit = heute auf der Konsole
+  gespielt + Rest des Kindes; Rest = kleinerer Rest aus Kontingent und Spiele-Limit (Gutschriften, Zeitkonto und
+  Aufgaben-Zeit eingerechnet).
+- **Sperre und Zeitfenster:** gesperrt oder außerhalb des Zeitfensters → Rest 0 (Limit = bisher gespielt); beim
+  Entsperren bzw. Fensterbeginn wieder freigegeben. Genauigkeit = Abrufintervall.
+- **Verhalten am Limit** folgt dem Modus des Kindes: normal → `FORCED_TERMINATION`, weicher Modus → `ALARM`.
+- **Schalter je Konsole** „Spielzeit von kidCTL steuern“ (Standard aus, nur bei Konsolen mit genau einem Kind
+  wählbar): Beim Einschalten werden Limit, Timer-Modus und Verhalten am Limit gesichert, beim Ausschalten oder
+  „Verbindung trennen“ wiederhergestellt. Solange an, überschreibt der Abgleich Änderungen aus der Nintendo-App
+  (Hinweis daneben). Schlafenszeit, PIN und Inhaltsbeschränkungen werden nie angefasst. Geteilte Konsolen zeigen
+  „geteilt – Limit wird nicht gesteuert“; dort zählt die Zeit nur am PC.
+- **Schreiben nur bei Änderung** (Sollwert ≠ von der Konsole gemeldeter Wert), um Nintendos Rate-Limits zu schonen.
+  Schreibfehler erscheinen an der Konsole in der Geräteübersicht.
+- **Anzeige:** Restzeit in Tray und WebUI enthält die Switch-Zeit; die Tray zeigt zusätzlich „davon Nintendo Switch:
+  N min“. Statistik bleibt getrennt wie in Phase 1 (Bildschirmzeit-Statistik nur PC).
+- **Restlücken** (`docs/limitations*.md`): Eine Switch offline übernimmt Limit-/Sperränderungen erst beim nächsten
+  Online-Gang; auf geteilten Konsolen wird die Zeit nur am PC angerechnet.
+- **Test:** Unit-Tests für Sollwert-Berechnung, Sichern/Wiederherstellen und Protokollfeld; echtes Konto per
+  `dev/nintendo_smoke.py`.
 
 ## Feature vorschlagen (entschieden 2026-11-26, umgesetzt 2026-11-26)
 
@@ -4373,3 +4404,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   den vier Typen HTML+Text DE/EN, `/admin/mail-preview`), komplette Suite grün, ruff, `check_docs_parity.py`;
   Design-Review (Info, Übersicht, Verwaltung) ohne Auffälligkeiten; `dev/screenshots.py` gelaufen, Footer liegt in
   keinem Motiv im Bild, Abweichungen nur Datumswerte – keine Bilder übernommen.
+- 2026-12-05: Nintendo Phase 2 (Kontingent und Sperren) per /grill-me entschieden, Ziel 0.51; siehe „Nintendo
+  Phase 2: Kontingent und Sperren“. Roadmap `nintendo-limits` auf „in Arbeit“.

@@ -224,7 +224,8 @@
     de: "Spielzeit, Spiele und Restzeit der Switch je Kind in der Weboberfläche, über die Cloud der Nintendo-App."
     en: "Switch play time, games and remaining time per child in the web interface, via the Nintendo app's cloud."
 - id: nintendo-limits
-  status: planned
+  status: in_progress
+  version: "0.51"
   title: { de: "Nintendo Switch: Kontingent und Sperren", en: "Nintendo Switch: quota and locking" }
   text:
     de: "Die Switch-Spielzeit zählt ins Tageskontingent des Kindes, und Sperren wirkt auch auf der Switch."
