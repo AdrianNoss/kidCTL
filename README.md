@@ -235,6 +235,18 @@ KidCTL only talks to the KidCTL server you run yourself – no telemetry, no con
 developers or third parties. The only exception is the server's daily version check at kidctl.de, without
 identifiers and optional (`UPDATE_CHECK=0`). See the [privacy statement](docs/code-signing.md#privacy).
 
+## ☕ Support kidCTL
+
+kidCTL is a spare-time project, built at the kitchen table with one goal: helping kids develop a healthy relationship
+with screen time without handing family data to big tech.
+
+kidCTL is and will stay free for home use. If it makes your family life a little easier, consider buying me a coffee.
+Every bit of support helps cover server costs, build new features and keep the project alive.
+
+[💚 GitHub Sponsors](https://github.com/sponsors/AdrianNoss) · [☕ Ko-fi](https://ko-fi.com/kidctl)
+
+Thanks for using kidCTL. A ⭐ on GitHub or a bug report helps a lot, too!
+
 ## License
 
 [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). If you run a modified

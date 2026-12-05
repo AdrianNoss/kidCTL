@@ -235,6 +235,19 @@ KidCTL spricht nur mit dem selbst betriebenen KidCTL-Server – keine Telemetrie
 Entwicklern oder Dritten. Einzige Ausnahme ist die tägliche Versionsabfrage des Servers bei kidctl.de, ohne
 Kennungen und abschaltbar (`UPDATE_CHECK=0`). Siehe [Datenschutzhinweis](docs/code-signing.de.md#datenschutz).
 
+## ☕ kidCTL unterstützen
+
+kidCTL ist ein Freizeitprojekt. Es entsteht abends am Küchentisch, aus dem Wunsch heraus, Kindern einen gesunden
+Umgang mit Bildschirmzeit zu ermöglichen, ohne dafür Daten an große Konzerne abzugeben.
+
+kidCTL ist und bleibt für den Einsatz zu Hause kostenlos. Wenn es dir den Familienalltag ein bisschen leichter macht,
+freue ich mich über einen Kaffee. Jede Unterstützung hilft, Serverkosten zu decken, neue Funktionen umzusetzen und das
+Projekt langfristig am Leben zu halten.
+
+[💚 GitHub Sponsors](https://github.com/sponsors/AdrianNoss) · [☕ Ko-fi](https://ko-fi.com/kidctl)
+
+Danke, dass du kidCTL nutzt. Auch ein ⭐ auf GitHub oder ein Bugreport hilft sehr!
+
 ## Lizenz
 
 [GNU Affero General Public License v3.0 oder neuer](LICENSE) (AGPL-3.0-or-later). Wer einen veränderten

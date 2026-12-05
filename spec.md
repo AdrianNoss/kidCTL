@@ -4358,3 +4358,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Reiter jetzt sichtbar), übrige Abweichungen waren nur Datumswerte. Geprüft: `check_docs_parity.py`, `hugo --minify`.
 - 2026-12-05: „Unterstützung (Sponsoring-Links)“ entschieden (GitHub Sponsors + Ko-fi; an bei Self-Hosting, aus
   bei SaaS; Mail-Footer nur Bericht/Newsletter/Einladungen; kein 30-Tage-Hinweis), Ziel 0.51.
+- 2026-12-05: Unterstützung, Repo/Website umgesetzt: `.github/FUNDING.yml` (GitHub Sponsors, Ko-fi); README DE/EN
+  Abschnitt „☕ kidCTL unterstützen“/„☕ Support kidCTL“ vor „Lizenz“; Website-Seite „Unterstützen“/„Support“
+  (`/de/support/`, `/support/`) mit zwei schlichten Link-Buttons (Shortcode `support-links`, vorhandene `.btn`-Stile,
+  keine fremden Ressourcen), Link im Footer; Hauptnavigation unverändert (schon voll). Geprüft:
+  `check_docs_parity.py`, `hugo --minify`, Seite lokal in hell/dunkel und mobil angesehen.
