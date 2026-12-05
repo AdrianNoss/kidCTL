@@ -755,6 +755,25 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
   eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
   Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
+## Unterstützung (Sponsoring-Links) (entschieden 2026-12-05, Ziel 0.51)
+
+Dritte können kidCTL über GitHub Sponsors (`https://github.com/sponsors/AdrianNoss`) und Ko-fi
+(`https://ko-fi.com/kidctl`) unterstützen. Dezent, ohne Nag-Screens; Self-Hosting bleibt uneingeschränkt kostenlos.
+Wortwahl immer „Unterstützung“/„unterstützen“, nie „Spende“ (keine steuerlich absetzbaren Spenden).
+
+- **Repo/Website:** `.github/FUNDING.yml` (`github: AdrianNoss`, `ko_fi: kidctl`); README DE/EN Abschnitt
+  „☕ kidCTL unterstützen“ / „☕ Support kidCTL“ vor „Lizenz“; Website-Seite „Unterstützen“/„Support“ (DE/EN) mit
+  Link im Footer, nur einfache Links, keine Widgets oder fremden Skripte.
+- **Konfiguration:** `KIDCTL_SUPPORT_LINKS` – Standard **an bei `single`, aus bei `saas`** (zahlende Kunden,
+  ggf. Whitelabel); URLs als Konstanten an einer Stelle in `config.py`, nicht in Templates.
+- **Eltern-WebUI:** Link „☕ kidCTL unterstützen“ im bestehenden Footer; Kurztext mit beiden Links im Reiter
+  *Einstellungen → Info*. Kein einmaliger Hinweis nach 30 Tagen (zurückgestellt).
+- **Mails:** Footer-Block zentral in `mail/base.html` (HTML + Text, DE/EN), nur für Nutzungsbericht, Newsletter,
+  Einladung und Einladung zur Registrierung. Nicht in Sicherheits-/Bestätigungsmails, Rechnungen, Abo-Hinweisen,
+  Tickets, Betreiber-Hinweisen und Feature-Vorschlägen.
+- **Nicht Teil:** Lizenzkey/Sponsortoken für SaaS-Betreiber, Lizenzwechsel/CLA, steuerliche Klärung. Keine
+  Roadmap-Zeile (keine Nutzerfunktion).
+
 ## Programm-Whitelist
 
 - Agent abonniert Prozess-Events über Netlink (`PROC_EVENTS`), löst `/proc/<pid>/exe` auf und
@@ -4337,3 +4356,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   *Einstellungen → Benachrichtigungen* statt *Profil*; README und Website-Funktionsliste nennen keine Einstellungspfade
   (unverändert). `dev/screenshots.py` gelaufen: übernommen nur die mobilen Motive *Statistik* und *Protokoll* (aktiver
   Reiter jetzt sichtbar), übrige Abweichungen waren nur Datumswerte. Geprüft: `check_docs_parity.py`, `hugo --minify`.
+- 2026-12-05: „Unterstützung (Sponsoring-Links)“ entschieden (GitHub Sponsors + Ko-fi; an bei Self-Hosting, aus
+  bei SaaS; Mail-Footer nur Bericht/Newsletter/Einladungen; kein 30-Tage-Hinweis), Ziel 0.51.
