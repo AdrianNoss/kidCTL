@@ -253,13 +253,15 @@ def test_retry_then_broken_after_24h(client, parent, captured, monkeypatch):
     assert len(captured) == 1 and _channel(ch.id).last_ok_at is not None
 
 
-def test_throttle(client, parent, captured, caplog):
+def test_throttle(client, parent, captured, monkeypatch):
+    warnings = []
+    monkeypatch.setattr(channels.log, "warning", lambda msg, *a: warnings.append(msg % a))
     login(client, parent)
     _add(client, "webhook", url="https://hook.example.org/x")
     for _ in range(channels.RATE_LIMIT + 5):
         channels.notify(1, "offline", "/devices/1")
     assert len(captured) == channels.RATE_LIMIT
-    assert sum("gedrosselt" in r.message for r in caplog.records) == 1
+    assert sum("gedrosselt" in w for w in warnings) == 1
 
 
 def _fake_dns(monkeypatch, *addrs):
