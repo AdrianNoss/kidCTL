@@ -125,6 +125,7 @@ templates.env.globals["SOURCE_URL"] = settings.source_url
 from . import about  # noqa: E402
 templates.env.globals["about_info"] = about.info              # Info-Abschnitt: Version, Links, neuere Version
 templates.env.globals["unseen_notes"] = about.unseen_notes    # Hinweis „Neu in Version …“ auf der Übersicht
+templates.env.globals["changelog_url"] = about.changelog_url  # „Alle Änderungen“ (öffentlicher Changelog)
 templates.env.globals["REGISTRATION"] = settings.registration   # open | invite | closed
 templates.env.globals["feature_requests_on"] = lambda: settings.feature_requests   # „Feature vorschlagen“
 templates.env.globals["support_links"] = support_links   # Sponsoring-Links (KIDCTL_SUPPORT_LINKS) oder None

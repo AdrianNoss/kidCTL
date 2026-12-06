@@ -3592,6 +3592,9 @@ msgstr "Project website"
 msgid "Release Notes"
 msgstr "Release notes"
 
+msgid "Alle Änderungen"
+msgstr "All changes"
+
 msgid "Verstanden"
 msgstr "Got it"
 

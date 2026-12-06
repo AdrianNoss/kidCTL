@@ -82,6 +82,14 @@ CLAUDE.md
 - **News:** Bei jeder Versionsänderung prüfen: neue Minor-Version (x.Y.0) oder sicherheitsrelevanter Patch →
   im selben Commit eine News unter `website/content/news/` anlegen (DE+EN, für Nutzer formuliert, nicht der
   technische Changelog). Normale Patches: keine News. Meilenstein-News nur auf ausdrücklichen Wunsch.
+- **Changelog (`CHANGELOG.de.md` Quelle, `CHANGELOG.md` EN, gleicher Inhalt):** Jeder Commit mit für Eltern oder
+  Self-Hoster relevanter Änderung trägt im selben Commit eine Zeile unter `## Unreleased` ein (DE+EN, Abschnitt
+  `### Features` oder `### Fixes`, Präfix **Server**/**Linux**/**Windows**/**Tray**, eine Zeile je Änderung). Nicht
+  aufnehmen: reine Umbauten, Tests, CI, Doku-Korrekturen; Dependabot gesammelt in einer Zeile. Beim Übergang nach `main`
+  wird `Unreleased` zu `## X.Y.Z – JJJJ-MM-TT` (darüber ein neues, leeres `Unreleased`); `kidctl-release.sh` nimmt
+  diesen englischen Abschnitt als Release-Text. Sicherheitsfixes erst nach Veröffentlichung des Advisories eintragen
+  (auch nicht unter `Unreleased`), dann unter Fixes mit „**Sicherheit:**“ und Advisory-Link. Der Spec-Changelog bleibt
+  internes Protokoll. `dev/check_docs_parity.py` prüft DE/EN je Version und Abschnitt.
 - **Release Notes im Server:** Bei jeder Versionsänderung oben in `server/app/release_notes.py` einen Eintrag ergänzen
   (Version, Datum, 2–4 Stichpunkte DE/EN für Eltern); Eltern sehen ihn nach dem Update auf der Übersicht.
 - **Roadmap:** Wird in `spec.md` ein Feature entschieden, begonnen oder abgeschlossen, `website/data/roadmap.yaml`

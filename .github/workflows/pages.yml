@@ -13,7 +13,7 @@ name: Projektseite
 on:
   push:
     branches: [main]
-    paths: ["website/**", "docs/**", "SECURITY.md", "SECURITY.de.md", "dev/check_docs_parity.py",
+    paths: ["website/**", "docs/**", "SECURITY.md", "SECURITY.de.md", "CHANGELOG.md", "CHANGELOG.de.md", "dev/check_docs_parity.py",
             ".github/workflows/pages.yml"]
   release:
     types: [published]

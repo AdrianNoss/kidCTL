@@ -1,7 +1,7 @@
 {{ define "main" }}
 <div class="page"><div class="wrap">
   <article class="prose">
-    <h1>{{ .Title }}</h1>
+    <h1>{{ partial "pagetitle.html" . }}</h1>
     {{ .Content }}
   </article>
 </div></div>

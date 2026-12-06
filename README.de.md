@@ -150,6 +150,9 @@ Server-Adresse und Kopplungscode eintragen. Der Installer ist noch nicht signier
 
 Danach die Rechner gegen physischen Zugriff härten: **[Härtung](https://kidctl.de/de/docs/hardening/)**.
 
+Was sich in welcher Version geändert hat, steht im [Changelog](CHANGELOG.de.md) (auch auf der
+[Projektseite](https://kidctl.de/de/changelog/)).
+
 ## Grenzen
 
 - Linux: nur KDE Plasma und GNOME auf Wayland. Andere Desktops und X11 werden nicht unterstützt.
@@ -184,7 +187,8 @@ Die vollständige Liste steht in den Anleitungen: [Grenzen und bekannte Lücken]
 | `website/` | Projektseite (Hugo) |
 | `dev/` | Entwicklungsserver, WebUI-Testskript, Screenshots, Doku-Check, Test-VM (QEMU/KVM) |
 | `docs/` | Anleitungen (Quelle des Wikis, Deutsch `.de.md` und Englisch `.md`) |
-| `spec.md` | Lebende Spezifikation mit Changelog |
+| `spec.md` | Lebende Spezifikation mit internem Entwicklungsprotokoll |
+| `CHANGELOG.de.md` | Öffentlicher Changelog je Version (Englisch: `CHANGELOG.md`) |
 
 ## Entwicklung
 

@@ -15,7 +15,7 @@ import check_docs_parity as cdp  # noqa: E402
 def repo(tmp_path):
     for name in ("docs", "website/data"):
         shutil.copytree(ROOT / name, tmp_path / name, ignore=shutil.ignore_patterns("img", "releases.json"))
-    for f in ("README.md", "README.de.md", "SECURITY.md", "SECURITY.de.md"):
+    for f in ("README.md", "README.de.md", "SECURITY.md", "SECURITY.de.md", "CHANGELOG.md", "CHANGELOG.de.md"):
         if (ROOT / f).exists():
             shutil.copy(ROOT / f, tmp_path / f)
     return tmp_path
@@ -78,3 +78,24 @@ def test_missing_translation_and_nav(repo):
 def test_nav_entry_without_file(repo):
     line = edit(repo / "website/data/docs.yaml", "    - backup\n", "    - backup\n    - gibts-nicht\n")
     assert f"website/data/docs.yaml:{line + 1}: Seite 'gibts-nicht' gibt es nicht in docs/" in cdp.check(repo)
+
+
+def test_changelog_entry_only_in_german(repo):
+    line = edit(repo / "CHANGELOG.de.md", "## 0.46.1 – 2026-11-23\n\n### Fixes\n\n",
+                "## 0.46.1 – 2026-11-23\n\n### Fixes\n\n- **Server:** nur deutsch\n")
+    errs = cdp.check(repo)
+    assert any(e.startswith(f"CHANGELOG.de.md:{line + 2}:") and "0.46.1 Fixes: 3 Einträge (de) ≠ 2" in e
+               for e in errs), errs
+
+
+def test_changelog_version_differs(repo):
+    edit(repo / "CHANGELOG.md", "## 0.45.2 – 2026-11-22", "## 0.45.3 – 2026-11-22")
+    errs = cdp.check(repo)
+    assert any(e.startswith("CHANGELOG.de.md:") and "0.45.2 Features ≠ 0.45.3 Features" in e for e in errs), errs
+
+
+def test_changelog_unknown_section(repo):
+    edit(repo / "CHANGELOG.de.md", "## Unreleased\n\n### Features", "## Unreleased\n\n### Neu")
+    edit(repo / "CHANGELOG.md", "## Unreleased\n\n### Features", "## Unreleased\n\n### Neu")
+    errs = cdp.check(repo)
+    assert any("Abschnitt 'Neu'" in e for e in errs), errs

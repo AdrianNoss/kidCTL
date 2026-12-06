@@ -2,14 +2,16 @@
 """Paritäts-Check der zweisprachigen Doku: Deutsch (Quelle) und Englisch müssen den gleichen Inhalt haben.
 
 Paare: docs/<name>.de.md ↔ docs/<name>.md, README.de.md ↔ README.md, SECURITY.de.md ↔ SECURITY.md,
-CONTRIBUTING.de.md ↔ CONTRIBUTING.md.
+CONTRIBUTING.de.md ↔ CONTRIBUTING.md, CHANGELOG.de.md ↔ CHANGELOG.md.
 Geprüft wird je Paar:
   - beide Dateien vorhanden
   - gleiche Überschriftenfolge (Anzahl und Ebenen)
   - Codeblöcke identisch (Sprache und Inhalt; Kommentare `#`, `//`, `REM` dürfen abweichen)
   - gleiche Anzahl Tabellenzeilen, Listenpunkte und Hinweisboxen je Typ (`> [!NOTE]` …)
   - gleiche Linkziele (Anker und `.de.md` ↔ `.md` dürfen abweichen) und gleiche Bilder (`img/de/` ↔ `img/en/`)
-Außerdem: jede docs/-Seite steht in website/data/docs.yaml und jeder Eintrag dort existiert.
+Außerdem: jede docs/-Seite steht in website/data/docs.yaml und jeder Eintrag dort existiert; im Changelog haben DE
+und EN dieselben Versionen (`## <Version> …`) und Abschnitte (`### Features`/`### Fixes`) in derselben Reihenfolge,
+mit gleich vielen Einträgen je Version und Abschnitt.
 
     python dev/check_docs_parity.py [REPO]     Ausgabe: <datei>:<zeile>: <Fehler>; Exit 1 bei Abweichung
 """
@@ -132,7 +134,7 @@ def pairs(root: Path) -> tuple[list[tuple[Path, Path]], list[str]]:
                 errs.append(f"{have.relative_to(root)}:1: Gegenstück {miss.relative_to(root)} fehlt")
         if de.exists() and en.exists():
             out.append((de, en))
-    for base in ("README", "SECURITY", "CONTRIBUTING"):
+    for base in ("README", "SECURITY", "CONTRIBUTING", "CHANGELOG"):
         de, en = root / f"{base}.de.md", root / f"{base}.md"
         if de.exists() or en.exists():
             if de.exists() and en.exists():
@@ -167,10 +169,57 @@ def check_nav(root: Path) -> list[str]:
     return errs
 
 
+CL_VERSION = re.compile(r"^##\s+(\S+?):?(?:\s|$)")
+CL_SECTION = re.compile(r"^###\s+(.+?)\s*$")
+CL_ENTRY = re.compile(r"^[-*]\s+\S")
+CL_SECTIONS = ("Features", "Fixes")
+
+
+def changelog_blocks(path: Path) -> tuple[list[tuple[int, str, str, int]], list[str]]:
+    """Einträge je Version und Abschnitt: (Zeile der Überschrift, Version, Abschnitt, Anzahl Einträge)."""
+    blocks: list[list] = []
+    errs: list[str] = []
+    version = None
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if m := CL_VERSION.match(line):
+            version = m.group(1)
+            blocks.append([n, version, "", 0])   # Einträge direkt unter der Version (Sammelblock)
+        elif (m := CL_SECTION.match(line)) and version:
+            if m.group(1) not in CL_SECTIONS:
+                errs.append(f"{path.name}:{n}: Abschnitt {m.group(1)!r} – erlaubt sind {', '.join(CL_SECTIONS)}")
+            blocks.append([n, version, m.group(1), 0])
+        elif CL_ENTRY.match(line) and blocks:
+            blocks[-1][3] += 1
+    return [tuple(b) for b in blocks if b[2] or b[3]], errs
+
+
+def check_changelog(root: Path) -> list[str]:
+    """CHANGELOG.de.md (Quelle) ↔ CHANGELOG.md: gleiche Versionen und Abschnitte, gleiche Eintragszahl je Abschnitt."""
+    de, en = root / "CHANGELOG.de.md", root / "CHANGELOG.md"
+    if not (de.exists() and en.exists()):
+        return []
+    (bd, errs), (be, errs_en) = changelog_blocks(de), changelog_blocks(en)
+    errs += errs_en
+    for k, (a, b) in enumerate(zip(bd, be)):
+        if a[1:3] != b[1:3]:
+            errs.append(f"CHANGELOG.de.md:{a[0]}: Version/Abschnitt Nr. {k + 1} weicht ab: "
+                        f"{a[1]} {a[2]} ≠ {b[1]} {b[2]} (CHANGELOG.md:{b[0]})")
+            return errs
+        if a[3] != b[3]:
+            label = f"{a[1]} {a[2]}".strip()
+            errs.append(f"CHANGELOG.de.md:{a[0]}: {label}: {a[3]} Einträge (de) ≠ {b[3]} (en, CHANGELOG.md:{b[0]})")
+    if len(bd) != len(be):
+        k = min(len(bd), len(be))
+        more, line = ("CHANGELOG.de.md", bd[k][0]) if len(bd) > len(be) else ("CHANGELOG.md", be[k][0])
+        errs.append(f"{more}:{line}: Version/Abschnitt {len(bd)} (de) ≠ {len(be)} (en)")
+    return errs
+
+
 def check(root: Path = ROOT) -> list[str]:
     ps, errs = pairs(root)
     for de, en in ps:
         errs += compare(parse(de), parse(en), root)
+    errs += check_changelog(root)
     errs += check_nav(root)
     return errs
 

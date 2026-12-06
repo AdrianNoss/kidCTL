@@ -13,6 +13,7 @@
     <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
     <button type="submit">{{ _("Verstanden") }}</button>
     <a class="btn secondary" href="https://kidctl.de/releases/" rel="noopener">{{ _("Release Notes") }}</a>
+    <a class="btn secondary" href="{{ changelog_url() }}" rel="noopener">{{ _("Alle Änderungen") }}</a>
   </form>
 </section>
 {% endif %}

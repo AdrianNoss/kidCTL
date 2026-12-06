@@ -14,6 +14,7 @@
   </dl>
   <h3>{{ _("Neu in Version {version}").format(version=info.version) }}</h3>
   <ul>{% for item in info.notes.items %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p><a href="{{ info.changelog_url }}" rel="noopener">{{ _("Alle Änderungen") }}</a></p>
   <div class="actions">
     <a class="btn secondary small" href="{{ info.homepage }}" rel="noopener">{{ _("Projektseite") }}</a>
     <a class="btn secondary small" href="{{ info.releases_url }}" rel="noopener">{{ _("Release Notes") }}</a>

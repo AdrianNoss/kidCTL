@@ -150,6 +150,9 @@ the server address and pairing code. The installer is not code-signed yet, so Sm
 
 Then harden the computers against physical access: **[Hardening](https://kidctl.de/docs/hardening/)**.
 
+What changed in which version is listed in the [changelog](CHANGELOG.md) (also on the
+[project site](https://kidctl.de/changelog/)).
+
 ## Limitations
 
 - Linux: KDE Plasma and GNOME on Wayland only. Other desktops and X11 are not supported.
@@ -184,7 +187,8 @@ The complete list is in the guides: [Limitations and known gaps](https://kidctl.
 | `website/` | Project website (Hugo) |
 | `dev/` | Development server, web interface test script, screenshots, docs check, test VM (QEMU/KVM) |
 | `docs/` | Guides (source of the wiki, German `.de.md` and English `.md`) |
-| `spec.md` | Living specification with changelog |
+| `spec.md` | Living specification with internal development log |
+| `CHANGELOG.md` | Public changelog per version (German: `CHANGELOG.de.md`) |
 
 ## Development
 

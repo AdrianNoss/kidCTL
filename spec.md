@@ -755,7 +755,7 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
   eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
   Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
-## Öffentlicher Changelog (entschieden 2026-12-06 per /grill-me, Ziel 0.52)
+## Öffentlicher Changelog (entschieden 2026-12-06 per /grill-me, umgesetzt 2026-12-06, Ziel 0.52)
 
 Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Anlass: Der GitHub-Release-Text von 0.51.0 enthielt
 nur eine interne Spec-Zeile.
@@ -4550,3 +4550,20 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Formularzustände). Nicht getestet: echter Matrix-Homeserver (nur Anfrageformat im Test).
 - 2026-12-06: Öffentlicher Changelog (DE/EN, Features/Fixes) und Fedora/openSUSE per /grill-me entschieden; siehe
   die gleichnamigen Abschnitte. Roadmap: `changelog` und `rpm-distros` neu.
+- 2026-12-06: Öffentlicher Changelog umgesetzt (Abschnitt „Öffentlicher Changelog“; Roadmap `changelog` bleibt „in
+  Arbeit“ bis zum Release 0.52): `CHANGELOG.de.md`/`CHANGELOG.md` mit `Unreleased` (Benachrichtigungskanäle, Changelog)
+  und allen 22 getaggten Versionen 0.32.7–0.51.0, rekonstruiert aus `git log` je Tag-Paar, Spec-Changelog, News und
+  den veröffentlichten Advisories; nicht getaggte Versionen stehen bei der nächsten getaggten (0.32.1–0.32.6 bei
+  0.32.7, 0.39–0.41 bei 0.42.0, 0.50 bei 0.51.0), davor Sammelblock „0.1–0.32“. 0.34.1: Advisory GHSA-2r59-xvvj-rpp5
+  ist nicht veröffentlicht (geschlossen) – Zeile verlinkt die öffentliche News. Website: Hugo-Mounts der beiden Dateien
+  als `/changelog/` bzw. `/de/changelog/` (Titel aus der ersten Überschrift, wie im Wiki), Link im Footer und auf
+  „Releases“, Pages-Workflow startet bei Änderung der Dateien; Footer-Raster ab 840 px lässt die Links umbrechen
+  (sonst wurde der Lizenztext gequetscht). WebUI: „Alle Änderungen“ im Reiter *Info* und im Hinweis „Neu in Version …“
+  (`about.changelog_url()`, Sprache der Oberfläche), `en.po`. `kidctl-release.sh`: Highlights = englischer Abschnitt
+  der Version aus `CHANGELOG.md` (fehlt er, bricht `--apply` ab), Links auf den Changelog der Projektseite und
+  `CHANGELOG.de.md`. `dev/check_docs_parity.py`: Paar CHANGELOG plus Prüfung gleicher Versionen/Abschnitte und
+  Eintragszahl, nur Abschnitte Features/Fixes. Pflegeregel in `CLAUDE.md`, README DE/EN verlinken den Changelog.
+  Getestet: Server-Suite 569 grün (PostgreSQL `kidctl-pg`), `dev/tests` 15 grün (3 neue Changelog-Fälle), ruff ohne
+  Befund, Paritäts-Check ok (21 Paare), `hugo --minify --gc --panicOnWarning` fehlerfrei, Seite DE/EN und
+  Releases-Link im Browser angesehen, Design-Review `settings-info` (mobil/Desktop, hell/dunkel) ohne Befund,
+  `kidctl-release.sh` Dry-Run für 0.51.0 (Publish-Ziel lokal, da ohne SSH) mit Release-Text aus `CHANGELOG.md`.

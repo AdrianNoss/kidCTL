@@ -26,6 +26,7 @@ RELEASE_DATE: date = date.fromisoformat(RELEASES[0]["date"])
 HOMEPAGE = "https://kidctl.de/"
 RELEASES_URL = "https://kidctl.de/releases/"
 DOCS_URL = "https://kidctl.de/docs/"
+CHANGELOG_URL = "https://kidctl.de/changelog/"   # aus CHANGELOG.md erzeugt; Deutsch unter /de/changelog/
 LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
 SECURITY_EMAIL = "security@kidctl.de"
 VERSION_URL = "https://kidctl.de/version.json"
@@ -52,6 +53,11 @@ def _note(entry: dict) -> Note:
     return Note(entry["version"], date.fromisoformat(entry["date"]), list(entry.get(lang) or entry["de"]))
 
 
+def changelog_url() -> str:
+    """Öffentlicher Changelog („Alle Änderungen“) auf der Projektseite, in der Sprache der Oberfläche."""
+    return CHANGELOG_URL if i18n.current() == "en" else CHANGELOG_URL.replace("kidctl.de/", "kidctl.de/de/", 1)
+
+
 def unseen_notes(parent) -> list[Note]:
     """Versionen seit der zuletzt bestätigten (neueste zuerst); leer ohne Elternteil oder ohne Stand."""
     seen = getattr(parent, "seen_version", "") if parent is not None else ""
@@ -65,7 +71,7 @@ def info() -> dict:
     newer = _latest if _latest and version_key(_latest) > version_key(VERSION) else None
     return {"version": VERSION, "release_date": RELEASE_DATE, "protocol": PROTOCOL_VERSION, "newer": newer,
             "update_check": settings.update_check, "notes": _note(RELEASES[0]),
-            "homepage": HOMEPAGE, "releases_url": RELEASES_URL, "docs_url": DOCS_URL,
+            "homepage": HOMEPAGE, "releases_url": RELEASES_URL, "docs_url": DOCS_URL, "changelog_url": changelog_url(),
             "license_url": LICENSE_URL, "security_email": SECURITY_EMAIL, "source_url": settings.source_url}
 
 

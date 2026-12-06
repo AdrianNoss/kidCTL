@@ -59,6 +59,13 @@ disableKinds = ["taxonomy", "term"]
 [[module.mounts]]
   source = "../SECURITY.de.md"
   target = "content/docs/security.de.md"
+# Öffentlicher Changelog aus dem Repo-Root als Seite /changelog/ bzw. /de/changelog/ (Titel = erste #-Überschrift)
+[[module.mounts]]
+  source = "../CHANGELOG.md"
+  target = "content/changelog.md"
+[[module.mounts]]
+  source = "../CHANGELOG.de.md"
+  target = "content/changelog.de.md"
 [[module.mounts]]
   source = "static"
   target = "static"

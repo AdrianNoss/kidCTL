@@ -5,6 +5,7 @@
   <div class="section-head">
     <h1>{{ .Title }}</h1>
     {{- with .Content }}<div class="lead">{{ . }}</div>{{ end }}
+    {{- with site.GetPage "/changelog" }}<p><a class="btn secondary" href="{{ .RelPermalink }}">{{ partial "icon.html" "update" }}{{ T "changelog_all" }}</a></p>{{ end }}
   </div>
   {{- $first := true }}
   {{- range $releases }}

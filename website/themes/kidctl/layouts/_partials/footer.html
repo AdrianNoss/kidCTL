@@ -6,6 +6,7 @@
     </div>
     <nav aria-label="{{ T "foot_label" }}">
       {{- with site.GetPage "/how-built" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
+      {{- with site.GetPage "/changelog" }}<a href="{{ .RelPermalink }}">{{ partial "pagetitle.html" . }}</a>{{ end }}
       {{- with site.GetPage "/support" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
       {{- with site.GetPage "/legal/imprint" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
       {{- with site.GetPage "/legal/privacy" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}

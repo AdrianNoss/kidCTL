@@ -10,8 +10,9 @@
 #   3. build.py fetch + sign       Windows-Installer holen, latest.json mit dem Update-Schlüssel signieren,
 #   4. kidctl-repo-publish.sh      auf den Server (Ziel: KIDCTL_REPO_TARGET oder $REPO_HOME/publish-target),
 #   5. gh release create v<Version> GitHub-Release mit Installer, SHA-256, Link zum Lauf und Kurztext.
-# Kurztext: --notes DATEI (Markdown, Englisch), sonst packaging/repo/notes/v<Version>.md, sonst die ersten Sätze der
-# Changelog-Einträge in spec.md, die die Version nennen. Gibt es das Release schon, wird Schritt 5 übersprungen.
+# Kurztext: --notes DATEI (Markdown, Englisch), sonst packaging/repo/notes/v<Version>.md, sonst der Abschnitt
+# „## <Version> – <Datum>“ aus CHANGELOG.md (Englisch; fehlt er, bricht --apply ab). Der Text verlinkt den ganzen
+# Changelog auf der Projektseite und CHANGELOG.de.md. Gibt es das Release schon, wird Schritt 5 übersprungen.
 # Ohne --apply: nur anzeigen (die Schritte 2–5 laufen als Dry-Run). Braucht die gh CLI (angemeldet).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -80,15 +81,14 @@ fi
 if [[ -n "$NOTES" ]]; then
   highlights="$(cat "$NOTES")"
 else
-  # Erster Satz jedes Changelog-Eintrags, der die Version nennt (spec.md ist deutsch)
-  highlights="$(awk -v v="$ver" '
-    /^## Changelog/ { on = 1; next }
-    on && /^- [0-9]{4}-/ { if (e != "") print e; e = $0; next }
-    on && /^  / { sub(/^ +/, " "); e = e $0; next }
-    END { if (e != "") print e }' "$ROOT/spec.md" \
-    | command grep -F -- "$ver" \
-    | sed -E 's/^- [0-9-]+: //; s/^(([^.]|\.[^ ])*\.).*/\1/; s/^/- /' || true)"
-  [[ -n "$highlights" ]] && highlights="Changelog (German):"$'\n\n'"$highlights"
+  # Abschnitt der Version aus dem englischen Changelog; ### Features/Fixes werden zu Unterüberschriften der Highlights
+  highlights="$(awk -v v="$ver" '/^## / { on = ($2 == v); next } on' "$ROOT/CHANGELOG.md" \
+    | sed -E 's/^### /#### /' | sed -e '/./,$!d' | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}')"
+  if [[ -z "$highlights" ]]; then
+    msg="CHANGELOG.md hat keinen Abschnitt „## $ver – <Datum>“ – „Unreleased“ beim Übergang nach main in die Version umbenannt?"
+    (( APPLY )) && die "$msg"
+    echo "[dry-run] Warnung: $msg"
+  fi
 fi
 blob="https://github.com/$GITHUB_REPO/blob/main"
 wiki="https://kidctl.de/docs"
@@ -108,7 +108,7 @@ Built by GitHub Actions from this tag ([run](https://github.com/$GITHUB_REPO/act
 
 ${highlights:-–}
 
-[Code signing policy]($wiki/code-signing/) · [Privacy]($wiki/code-signing/#privacy) · [Changelog (German)]($blob/spec.md#changelog)
+[Full changelog](https://kidctl.de/changelog/) · [Changelog (German)]($blob/CHANGELOG.de.md) · [Code signing policy]($wiki/code-signing/) · [Privacy]($wiki/code-signing/#privacy)
 EOT
 )"
 exists=0

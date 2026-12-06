@@ -35,7 +35,8 @@ def test_settings_show_info(client, parent):
     login(client, parent)
     page = client.get("/settings/info").text
     assert 'id="info"' in page and f"KidCTL {about.VERSION}" in page
-    for url in (about.HOMEPAGE, about.RELEASES_URL, about.DOCS_URL, about.SECURITY_EMAIL, "AGPL-3.0"):
+    for url in (about.HOMEPAGE, about.RELEASES_URL, about.DOCS_URL, about.SECURITY_EMAIL, "AGPL-3.0",
+                "https://kidctl.de/de/changelog/", "Alle Änderungen"):
         assert url in page
     assert RELEASES[0]["de"][0] in page
     assert "basiert auf KidCTL" not in page
@@ -62,6 +63,7 @@ def test_banner_after_update_until_confirmed(client, parent):
     login(client, parent)
     home = client.get("/").text
     assert f"Neu in Version {about.VERSION}" in home and RELEASES[0]["de"][0] in home
+    assert 'href="https://kidctl.de/de/changelog/"' in home and "Alle Änderungen" in home
     r = client.post("/info/seen", data={"csrf_token": csrf_from(home)}, follow_redirects=False)
     assert r.status_code == 303
     assert "Neu in Version" not in client.get("/").text
@@ -83,6 +85,8 @@ def test_banner_english(client, parent):
     login(client, parent)
     home = client.get("/").text
     assert f"New in version {about.VERSION}" in home and RELEASES[0]["en"][0] in home
+    assert 'href="https://kidctl.de/changelog/"' in home and "All changes" in home
+    assert 'href="https://kidctl.de/changelog/"' in client.get("/settings/info").text
 
 
 def test_banner_csrf(client, parent):
