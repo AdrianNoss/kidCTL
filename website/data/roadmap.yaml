@@ -193,7 +193,8 @@
     de: "Für ältere Kinder: Ist die Zeit aufgebraucht, gibt es nur Hinweise an Kind und Eltern statt einer Abmeldung. Zeitfenster und Sperrzeiten gelten weiter."
     en: "For older children: when time is used up, child and parents get a notice instead of a logout. Time windows and blocked times still apply."
 - id: alert-channels
-  status: planned
+  status: in_progress
+  version: "0.52"
   title: { de: "Benachrichtigung per ntfy, Matrix oder Webhook", en: "Alerts via ntfy, Matrix or webhook" }
   text:
     de: "Alarme und Anfragen zusätzlich über eigene Kanäle – nur Hinweis und Link, kein Inhalt."

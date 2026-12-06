@@ -755,6 +755,41 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
   eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
   Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
+## Benachrichtigungskanäle (ntfy, Matrix, Webhook) (entschieden 2026-12-06 per /grill-me, Ziel 0.52)
+
+Roadmap `alert-channels`. Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Web Push bleibt unverändert
+(Ende-zu-Ende verschlüsselt, Volltext, ohne Auswahl); die neuen Kanäle laufen über fremde Server und tragen deshalb nur
+Hinweis + Link.
+
+- **Kanäle je Elternteil** unter *Einstellungen → Benachrichtigungen*, Abschnitt „Weitere Kanäle“ unter Web Push.
+  Anlegen/Bearbeiten/Löschen ohne JavaScript, höchstens 5 je Elternteil *(Entscheidung Claude)*. Gelöscht mit dem
+  Elternteil.
+- **Inhalt:** nur die Art des Ereignisses ohne Namen (kein Kind, Gerät, Programm, Website, Chat-Text) plus absoluter
+  Link (`BASE_URL`) auf die passende Seite, z. B. „kidCTL: neue Verlängerungsanfrage“. Sprache des Elternteils, Name
+  laut Erscheinungsbild (Whitelabel).
+- **Ereignisgruppen je Kanal** (Häkchen, Standard alle an):
+  - *Anfragen und Nachrichten:* Chat, Verlängerung, Freigabe, Aufgabe erledigt
+  - *Alarme:* Integritätsfehler, Gerät offline, Vertrauensmodus
+  - *Konto und Betrieb:* Abo, Support-Tickets, Betriebshinweise (Backup; wie heute nur im Einzelbetrieb)
+- **Typen:**
+  - *ntfy:* Server (Standard `https://ntfy.sh`), Topic, optional Token; Titel, Klick-Link und Tags per Header.
+  - *Matrix:* Homeserver, Raum-ID, Access-Token eines Bot-Kontos, das die Eltern anlegen und einladen; `m.notice` mit
+    Text und Link (in verschlüsselten Räumen unverschlüsselt).
+  - *Webhook:* `POST` JSON `{event, group, title, url, time}`; optional Geheimnis → HMAC-SHA256 über Zeitstempel und
+    Body im Header *(Format: Entscheidung Claude, in der Doku mit Prüfbeispiel)*.
+- **Sicherheit:** Einzelbetrieb erlaubt alles (auch `http`, private Adressen). SaaS: nur `https` und öffentliche Ziele,
+  Prüfung nach DNS-Auflösung bei jedem Versand (Loopback, privat, Link-Local, ULA, Multicast abgewiesen), keine
+  Weiterleitungen, kurze Timeouts. Schalter `KIDCTL_CHANNELS` in `.env` (Standard an). Zugangsdaten und Topic/URL
+  `Sealed` mit dem Familienschlüssel, nie im Log, nicht im Familien-Export.
+- **Zustellung und Fehler:** Versand im Hintergrund, ein Wiederholungsversuch nach 30 s. Je Kanal „zuletzt erfolgreich“
+  bzw. letzter Fehler (nur HTTP-Status/Fehlerart, keine Antworttexte). 24 h ohne Erfolg trotz Versuchen → „gestört“,
+  pausiert, **eine** Hinweis-Mail (neuer Mailtyp, Vorschau und Tests DE/EN) und Web Push, falls aktiv. „Erneut
+  aktivieren“ bzw. Speichern geänderter Daten setzt zurück. „Testnachricht senden“ je Kanal. Drosselung: höchstens 30
+  Nachrichten je Kanal und Stunde, Rest verworfen und einmal geloggt.
+- **Keine Aktionsknöpfe:** nur der Link; Entscheidungen fallen angemeldet in der WebUI.
+- **Doku:** neue Seite `docs/notifications*.md` (ntfy, Matrix-Bot, Webhook mit Signaturprüfung) in `docs.yaml`;
+  `docs/webui*.md`, README, Funktionsliste der Website, Screenshots, Design-Review.
+
 ## Unterstützung (Sponsoring-Links) (entschieden 2026-12-05, Ziel 0.51)
 
 Dritte können kidCTL über GitHub Sponsors (`https://github.com/sponsors/AdrianNoss`) und Ko-fi
@@ -1918,8 +1953,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 **Etappe 3 – Belohnung, Benachrichtigung, Desktops (Ziel 0.49):**
 - **Aufgaben → Zeit verdienen:** entschieden, siehe „Aufgaben → Zeit verdienen (K6)“ (Ziel jetzt 0.50).
 - **Vertrauensmodus** (früher „Weich-Modus“): entschieden, siehe „Vertrauensmodus (K13)“ (Ziel jetzt 0.50).
-- **Weitere Alarmkanäle:** ntfy, generischer Webhook, Matrix für Push-Alarme und Anfragen; nur Hinweis + Link,
-  kein Inhalt; Kanäle tragen Eltern selbst ein.
+- **Weitere Alarmkanäle:** entschieden, siehe „Benachrichtigungskanäle (ntfy, Matrix, Webhook)“ (Ziel 0.52).
 - **Cinnamon und COSMIC** (Roadmap `desktops`).
 
 **Geplant (ohne Version):**
@@ -4437,3 +4471,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-06: OpenSSF Best Practices erreicht „passing“ (Projekt 16981, Badge in README/Website seit 1e367a1).
   Damit sind Scorecard, Best Practices und monatlicher Web-Scan umgesetzt; Roadmap `security-checks` → `done`.
   internet.nl/SSL Labs bleiben „später“.
+- 2026-12-06: Benachrichtigungskanäle (ntfy, Matrix, Webhook) per /grill-me entschieden, Ziel 0.52; Roadmap
+  `alert-channels` auf „in Arbeit“.
