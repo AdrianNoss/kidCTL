@@ -16,7 +16,8 @@
 <sub>Scorecard: automatically checked (configuration and repository practices, not a seal); Best Practices: self-assessment against the OpenSSF criteria; report vulnerabilities as described in [SECURITY.md](SECURITY.md).</sub>
 
 Self-hosted parental control for **Windows 10 (22H2) and Windows 11 (23H2 or later)** (x64, Home and Pro) and
-**Arch Linux, Debian and Ubuntu** (also Mint, Pop!_OS) **with KDE Plasma or GNOME (Wayland)**. A central server
+**Arch Linux, Debian and Ubuntu** (also Mint, Pop!_OS) as well as **Fedora and openSUSE** (new – feedback
+welcome) **with KDE Plasma or GNOME (Wayland)**. A central server
 with a parents' web interface (installable as an app on your phone) controls a root agent on each child's
 computer. All data stays on your own server – no cloud, no account with third parties.
 
@@ -97,7 +98,7 @@ child's computer the language of the desktop session is used.
 ## Architecture
 
 ```
- Parents (browser / PWA)       Child's computer (Arch/Debian, Plasma/GNOME)
+ Parents (browser / PWA)       Child's computer (Arch/Debian/Fedora/openSUSE, Plasma/GNOME)
           │ HTTPS                          ┌──────────────────────────────┐
           ▼                                │ kidctl-agent (root, systemd) │
  ┌──────────────────────┐   WebSocket      │  time · PAM · processes ·    │
@@ -139,6 +140,8 @@ docker compose exec kidctl python -m app.cli create-parent
 # Child's computer (after setting up the repository)
 sudo pacman -S kidctl kidctl-plasma   # or kidctl-gnome (both if both desktops are installed)
 sudo apt install kidctl kidctl-gnome  # Debian/Ubuntu (or kidctl-plasma)
+sudo dnf install kidctl               # Fedora
+sudo zypper install kidctl kidctl-plasma  # openSUSE
 sudo kidctl enroll https://kids.example.org <PAIRING-CODE>
 sudo systemctl enable --now kidctl-agent.service
 ```
@@ -156,7 +159,7 @@ What changed in which version is listed in the [changelog](CHANGELOG.md) (also o
 ## Limitations
 
 - Linux: KDE Plasma and GNOME on Wayland only. Other desktops and X11 are not supported.
-  Debian/Ubuntu amd64 only.
+  Debian/Ubuntu, Fedora and openSUSE amd64 only.
 - No GDM automatic login for children on GNOME – with the sign-in lock the screen would stay black.
 - No protection against physical access without hardening, i.e. against live USB or the boot menu.
 - No idle detection. No `flatpak --user`. Steam can only be controlled as a whole.
@@ -183,7 +186,7 @@ The complete list is in the guides: [Limitations and known gaps](https://kidctl.
 | `common/` | Shared, versioned protocol (`kidctl_common`) |
 | `packaging/arch/` | PKGBUILD, systemd units, install script |
 | `packaging/pam`, `dns`, `mounts`, `sddm`, `gnome` | Sign-in lock, DNS filter and browser policies, noexec, sign-in screen, GNOME adjustments |
-| `packaging/repo/`, `debian`, `windows` | Scripts for the signed package repository, `.deb` build for Debian/Ubuntu, Windows installer |
+| `packaging/repo/`, `debian`, `rpm`, `windows` | Scripts for the signed package repository, `.deb` build for Debian/Ubuntu, RPM build for Fedora/openSUSE (with SELinux module), Windows installer |
 | `website/` | Project website (Hugo) |
 | `dev/` | Development server, web interface test script, screenshots, docs check, test VM (QEMU/KVM) |
 | `docs/` | Guides (source of the wiki, German `.de.md` and English `.md`) |

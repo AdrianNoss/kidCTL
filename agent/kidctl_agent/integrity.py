@@ -11,6 +11,7 @@ import configparser
 import os
 import json
 import pwd
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -20,10 +21,13 @@ from .dnsfilter import BASE_PORT, NFT_TABLE, UNIT
 from .kidmounts import noexec_mounts, safe_home
 
 PAM_FILE = Path("/etc/pam.d/system-login")          # Arch: Block per kidctl-pam.sh
-PAM_FILE_DEBIAN = Path("/etc/pam.d/common-account")  # Debian/Ubuntu: per pam-auth-update (Profil „kidctl“)
+PAM_FILE_DEBIAN = Path("/etc/pam.d/common-account")  # Debian/Ubuntu: per pam-auth-update (Profil „kidctl“);
+#                                                      openSUSE: Hülle um common-account-pc (mit Markierung)
+PAM_FILES_FEDORA = (Path("/etc/pam.d/system-auth"), Path("/etc/pam.d/password-auth"))  # authselect-Profil
 PAM_MARK = "# kidctl begin"
 PAM_LINE = "pam_listfile.so onerr=succeed item=user sense=deny file=/run/kidctl/locked-users"
 NSSWITCH = Path("/etc/nsswitch.conf")
+NSSWITCH_VENDOR = Path("/usr/etc/nsswitch.conf")   # openSUSE: Vorgabe, solange /etc/nsswitch.conf fehlt
 FIREFOX_POLICY = Path("/etc/firefox/policies/policies.json")
 CHROMIUM_POLICY = Path("/etc/chromium/policies/managed/kidctl.json")
 SHARED_NOEXEC = ("/tmp", "/var/tmp", "/dev/shm")
@@ -42,8 +46,10 @@ def _run(*cmd: str) -> subprocess.CompletedProcess:
                           env={"PATH": "/usr/bin:/usr/sbin", "LC_ALL": "C"})
 
 
-def check_pam(debian: Path = PAM_FILE_DEBIAN) -> IntegrityCheck:
+def check_pam(debian: Path = PAM_FILE_DEBIAN, fedora: tuple[Path, ...] = PAM_FILES_FEDORA) -> IntegrityCheck:
     label = "Login-Sperre (PAM)"
+    if not debian.exists() and not PAM_FILE.exists() and fedora[0].exists():
+        return _check_pam_files(label, fedora)
     path = debian if debian.exists() else PAM_FILE
     try:
         text = path.read_text()
@@ -57,15 +63,29 @@ def check_pam(debian: Path = PAM_FILE_DEBIAN) -> IntegrityCheck:
                           detail="" if ok else f"kidctl-Block in {path} fehlt oder wurde verändert")
 
 
+def _check_pam_files(label: str, paths: tuple[Path, ...]) -> IntegrityCheck:
+    """Fedora: Block in jeder Datei (system-auth für TTY, password-auth für SDDM/GDM/SSH)."""
+    for path in paths:
+        try:
+            text = path.read_text()
+        except OSError as e:
+            return IntegrityCheck(id="pam", label=label, ok=False, detail=f"{path} nicht lesbar: {e}")
+        if not (any(line.startswith(PAM_MARK) for line in text.splitlines()) and PAM_LINE in text):
+            return IntegrityCheck(id="pam", label=label, ok=False,
+                                  detail=f"kidctl-Block in {path} fehlt oder wurde verändert")
+    return IntegrityCheck(id="pam", label=label, ok=True, detail="")
+
+
 def check_nsswitch() -> IntegrityCheck:
     label = "Namensauflösung über DNS-Filter (nsswitch)"
+    path = NSSWITCH if NSSWITCH.exists() or not NSSWITCH_VENDOR.exists() else NSSWITCH_VENDOR
     try:
-        hosts = next((ln for ln in NSSWITCH.read_text().splitlines() if ln.startswith("hosts:")), "")
+        hosts = next((ln for ln in path.read_text().splitlines() if ln.startswith("hosts:")), "")
     except OSError as e:
         return IntegrityCheck(id="nsswitch", label=label, ok=False, detail=str(e))
     ok = bool(hosts) and "resolve" not in hosts.split()
     return IntegrityCheck(id="nsswitch", label=label, ok=ok,
-                          detail="" if ok else f"„resolve“ wieder in {NSSWITCH} ({hosts.strip()})")
+                          detail="" if ok else f"„resolve“ wieder in {path} ({hosts.strip()})")
 
 
 def check_browser_policies() -> IntegrityCheck:
@@ -108,9 +128,16 @@ DPKG_STATUS = Path("/var/lib/dpkg/status")
 PACMAN_DB = Path("/var/lib/pacman/local")
 
 
-def install_hint(package: str) -> str:
-    return (f"sudo apt install {package}" if DPKG_STATUS.exists() and not PACMAN_DB.exists()
-            else f"sudo pacman -S {package}")
+def install_hint(package: str, which=shutil.which) -> str:
+    if PACMAN_DB.exists():
+        return f"sudo pacman -S {package}"
+    if DPKG_STATUS.exists():
+        return f"sudo apt install {package}"
+    if which("dnf"):
+        return f"sudo dnf install {package}"
+    if which("zypper"):
+        return f"sudo zypper install {package}"
+    return f"sudo pacman -S {package}"
 
 
 def check_desktop_packages(packages: dict[str, tuple[str, str]] = DESKTOP_PACKAGES) -> list[IntegrityCheck]:

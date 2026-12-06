@@ -12,6 +12,13 @@ only appear here once the corresponding security advisory has been published.
   *Settings → Notifications*.
 - **Server:** Public changelog on the project site; the *About* tab and the “New in version …” notice link to
   “All changes”.
+- **Linux:** Children's computers with Fedora 44/45 (KDE, Workstation) and openSUSE Tumbleweed/Leap 16 (new –
+  feedback welcome): RPM packages from your own signed repository, SELinux stays in enforcing mode.
+
+### Fixes
+
+- **Linux:** Removing kidctl no longer leaves `/var/tmp` without execute permission when the package manager is
+  using it.
 
 ## 0.51.0 – 2026-12-06
 

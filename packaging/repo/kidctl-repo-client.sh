@@ -11,6 +11,9 @@
 # Debian/Ubuntu/Mint/Pop!_OS: legt den Schlüssel als /etc/apt/keyrings/kidctl.asc ab und trägt das Repo
 #   <URL>/deb in /etc/apt/sources.list.d/kidctl.sources ein (nur mit diesem Schlüssel gültig). Danach:
 #   apt install kidctl kidctl-gnome (bzw. kidctl-plasma).
+# Fedora (dnf) / openSUSE (zypper): importiert den Schlüssel ins rpm (/etc/pki/rpm-gpg/RPM-GPG-KEY-kidctl) und
+#   trägt das Repo <URL>/rpm als kidctl.repo ein (Signaturprüfung für Pakete und Metadaten). Danach:
+#   dnf install kidctl kidctl-plasma (bzw. zypper install …; kidctl-gnome für GNOME).
 set -euo pipefail
 
 URL="${1:-}"; FPR="${2:-}"
@@ -18,7 +21,7 @@ APPLY=0; [[ "${3:-}" == "--apply" ]] && APPLY=1
 CONF="${KIDCTL_PACMAN_CONF:-/etc/pacman.conf}"
 die() { echo "Fehler: $*" >&2; exit 1; }
 run() { if (( APPLY )); then "$@"; else printf '[dry-run]'; printf ' %q' "$@"; echo; fi; }
-[[ -n "$URL" && -n "$FPR" ]] || { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[[ -n "$URL" && -n "$FPR" ]] || { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 URL="${URL%/}"; FPR="${FPR// /}"; FPR="${FPR^^}"
 (( APPLY )) && [[ $EUID -ne 0 ]] && die "als root ausführen"
 
@@ -46,6 +49,38 @@ Signed-By: /etc/apt/keyrings/kidctl.asc"
     echo "[dry-run] schreibe $sources:"; printf '%s\n' "$entry" | sed 's/^/    /'
   fi
   run apt-get update
+  exit 0
+fi
+
+if command -v dnf >/dev/null || command -v zypper >/dev/null; then
+  keyfile=/etc/pki/rpm-gpg/RPM-GPG-KEY-kidctl
+  if command -v dnf >/dev/null; then repofile=/etc/yum.repos.d/kidctl.repo; else repofile=/etc/zypp/repos.d/kidctl.repo; fi
+  entry="# kidctl – Parental Control (verwaltet von kidctl-repo-client.sh)
+[kidctl]
+name=kidCTL Parental Control
+type=rpm-md
+baseurl=$URL/rpm
+enabled=1
+autorefresh=1
+gpgcheck=1
+repo_gpgcheck=1
+pkg_gpgcheck=1
+gpgkey=file://$keyfile"
+  run install -d -m 755 /etc/pki/rpm-gpg
+  run install -m 644 "$tmp/key.asc" "$keyfile"
+  run rpm --import "$keyfile"
+  if (( APPLY )); then
+    printf '%s\n' "$entry" > "$repofile"
+    command -v restorecon >/dev/null && restorecon "$repofile" "$keyfile" 2>/dev/null || true
+    echo "Repo in $repofile eingetragen"
+  else
+    echo "[dry-run] schreibe $repofile:"; printf '%s\n' "$entry" | sed 's/^/    /'
+  fi
+  if command -v dnf >/dev/null; then
+    run dnf -y makecache --repo=kidctl
+  else
+    run zypper --non-interactive refresh kidctl
+  fi
   exit 0
 fi
 

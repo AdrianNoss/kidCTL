@@ -1,4 +1,5 @@
-"""Paketdatenbank des Systems für die Basisliste: pacman (Arch) oder dpkg (Debian, Ubuntu, Mint, Pop!_OS).
+"""Paketdatenbank des Systems für die Basisliste: pacman (Arch), dpkg (Debian, Ubuntu, Mint, Pop!_OS) oder rpm
+(Fedora, openSUSE).
 
 Einheitliche Sicht:
 - ``packages()``: installierte Pakete -> Abhängigkeiten, bereitgestellte Namen, Paketgruppen.
@@ -6,6 +7,9 @@ Einheitliche Sicht:
   Desktops über Empfehlungen nach); bei Alternativen (``a | b``) zählen alle installierten. Paketgruppen
   gibt es dort nicht – stattdessen die Pseudogruppe ``essential`` (Pakete mit ``Essential: yes`` wie grep, sed,
   coreutils: von nichts abhängig gemacht, aber immer vorhanden).
+  rpm: Requires und Recommends; Fähigkeiten (``libc.so.6()(64bit)``) über Provides, Datei-Abhängigkeiten
+  (``/usr/bin/sh``) über den Besitzer der Datei aufgelöst, verschachtelte Bedingungen (``(a if b)``) zählen mit allen
+  genannten Namen. Gruppen gibt es nicht.
 - ``files(pakete)``: Dateien dieser Pakete (dpkg: aus ``/var/lib/dpkg/info/<paket>.list``; Pfade unter
   ``/bin``, ``/sbin``, ``/lib`` werden auf ``/usr/…`` abgebildet, wenn das System zusammengeführt ist).
 - ``listing()``: „<paket> <pfad>“ je Datei, Verzeichnisse mit „/“ am Ende (wie ``pacman -Ql``).
@@ -174,10 +178,100 @@ class Dpkg:
         return "\n".join(lines)
 
 
+# ---------- rpm ----------
+
+RPM_FORMAT = r"%{NAME}\t[%{REQUIRENAME}|]\t[%{RECOMMENDNAME}|]\t[%{PROVIDENAME}|]\n"
+# Datenbank: Fedora sqlite, openSUSE ndb; ältere Systeme /var/lib/rpm
+RPM_DBS = ("/usr/lib/sysimage/rpm/rpmdb.sqlite", "/usr/lib/sysimage/rpm/Packages.db", "/var/lib/rpm/rpmdb.sqlite",
+           "/var/lib/rpm/Packages.db", "/var/lib/rpm/Packages")
+RICH_WORDS = {"and", "or", "if", "else", "with", "without", "unless"}
+
+
+def _rpm_dep_names(field: str) -> list[str]:
+    """``a|b >= 1|(c if d)|`` -> [a, b, c, d]; ``rpmlib(…)`` und ``config(…)`` entfallen."""
+    out = []
+    for dep in field.split("|"):
+        dep = dep.strip()
+        if not dep or dep.startswith(("rpmlib(", "config(")):
+            continue
+        if dep.startswith("("):   # verschachtelte Bedingung: alle Namen, Operatoren und Versionen weg
+            words = dep.replace("(", " ").replace(")", " ").split()
+            out += [w for w in words if (w not in RICH_WORDS and w[0].isalpha()) or w.startswith("/")]
+        else:
+            out.append(dep.split(" ")[0])
+    return out
+
+
+def parse_rpm_query(text: str) -> tuple[dict[str, list[str]], dict[str, str], dict[str, set[str]]]:
+    """Ausgabe von ``rpm -qa --qf RPM_FORMAT`` -> wie ``parse_pacman_qi`` (ohne Gruppen)."""
+    deps: dict[str, list[str]] = {}
+    provides: dict[str, str] = {}
+    for line in text.split("\n"):
+        cols = line.split("\t")
+        if len(cols) < 4 or not cols[0]:
+            continue
+        name = cols[0]
+        deps.setdefault(name, [])
+        deps[name] += [d for d in _rpm_dep_names(cols[1]) + _rpm_dep_names(cols[2]) if d not in deps[name]]
+        for prov in _rpm_dep_names(cols[3]):
+            provides.setdefault(prov, name)
+    return deps, provides, {}
+
+
+def _rpm_listing_lines(text: str) -> list[tuple[str, str]]:
+    """``rpm -qa --qf '[%{NAME}\t%{FILEMODES:perms}\t%{FILENAMES}\n]'`` -> [(paket, pfad[/])]."""
+    out = []
+    for line in text.splitlines():
+        cols = line.split("\t")
+        if len(cols) == 3 and cols[2].startswith("/"):
+            out.append((cols[0], cols[2] + "/" if cols[1].startswith("d") else cols[2]))
+    return out
+
+
+class Rpm:
+    name = "rpm"
+
+    def __init__(self, dbs: tuple[str, ...] = RPM_DBS) -> None:
+        self.db_path = next((p for p in dbs if os.path.isfile(p)), dbs[0])
+
+    def packages(self):
+        deps, provides, groups = parse_rpm_query(_run("rpm", "-qa", "--qf", RPM_FORMAT, timeout=120))
+        # Datei-Abhängigkeiten (/usr/bin/sh) über den Besitzer der Datei auflösen – ein Aufruf für alle
+        files = sorted({d for ds in deps.values() for d in ds if d.startswith("/") and d not in provides})
+        if files:
+            r = subprocess.run(["rpm", "-qf", "--qf", "%{NAME}\n", *files], capture_output=True, text=True,
+                               env=ENV, timeout=120)
+            owners = r.stdout.splitlines()
+            if len(owners) == len(files):   # sonst (nicht zugeordnete Datei) Zeilen nicht eindeutig zuordenbar
+                for f, owner in zip(files, owners):
+                    if owner in deps:
+                        provides[f] = owner
+            else:
+                for f in files:
+                    if os.path.exists(f):
+                        r = subprocess.run(["rpm", "-qf", "--qf", "%{NAME}\n", f], capture_output=True, text=True,
+                                           env=ENV, timeout=30)
+                        if r.returncode == 0 and r.stdout.split() and r.stdout.split()[0] in deps:
+                            provides[f] = r.stdout.split()[0]
+        return deps, provides, groups
+
+    def files(self, pkgs: list[str]) -> list[str]:
+        if not pkgs:
+            return []
+        out = _run("rpm", "-q", "--qf", "[%{FILENAMES}\n]", *pkgs, timeout=120)
+        return [p for p in out.splitlines() if p.startswith("/")]
+
+    def listing(self) -> str:
+        text = _run("rpm", "-qa", "--qf", "[%{NAME}\t%{FILEMODES:perms}\t%{FILENAMES}\n]", timeout=180)
+        return "\n".join(f"{pkg} {path}" for pkg, path in _rpm_listing_lines(text))
+
+
 def detect():
     """Paketverwaltung dieses Systems (``None``, wenn keine bekannte gefunden)."""
     if os.path.isdir(Pacman.db_path):
         return Pacman()
     if os.path.isfile(Dpkg.db_path):
         return Dpkg()
+    if any(os.path.isfile(p) for p in RPM_DBS):
+        return Rpm()
     return None

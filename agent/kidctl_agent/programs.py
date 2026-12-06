@@ -120,7 +120,8 @@ INTERP_PATH_ENV = {"PYTHONPATH", "PYTHONHOME", "PYTHONUSERBASE", "PYTHONPLATLIBD
 BUILTIN_BASE = ["/usr/lib/kidctl/*"]
 BUILTIN_EXCLUDE = ["/usr/lib/ld-linux*", "/usr/lib64/ld-linux*", "/usr/lib/ld-*.so*"]
 # Programmverzeichnisse (Debian/Ubuntu zusätzlich /usr/libexec, /usr/sbin, /usr/games)
-EXEC_DIRS = ("/usr/bin/", "/usr/lib/", "/usr/libexec/", "/usr/sbin/", "/usr/games/")
+# /usr/lib64/: Fedora und openSUSE (z. B. kconf_update_bin, Firefox)
+EXEC_DIRS = ("/usr/bin/", "/usr/lib/", "/usr/lib64/", "/usr/libexec/", "/usr/sbin/", "/usr/games/")
 
 
 @dataclass
@@ -295,7 +296,7 @@ def base_paths(files: list[str], app_exes: set[str], excludes: list[str],
     return frozenset(out)
 
 
-PKG_DIR_PREFIXES = ("/usr/lib/", "/usr/libexec/", "/usr/share/", "/opt/")
+PKG_DIR_PREFIXES = ("/usr/lib/", "/usr/lib64/", "/usr/libexec/", "/usr/share/", "/opt/")
 
 
 def package_dirs(listing: str, exes: set[str]) -> dict[str, tuple[str, ...]]:

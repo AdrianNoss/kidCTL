@@ -1,0 +1,30 @@
+policy_module(kidctl, 1.0.0)
+
+# kidCTL – minimales Modul für Fedora und openSUSE (SELinux bleibt Enforcing). Agent und Tray laufen als
+# unconfined_service_t bzw. als Domäne des angemeldeten Users; eingeschränkt sind nur die Fremdprogramme, die
+# Dateien des Agenten lesen. Ermittelt mit audit2allow in den Test-VMs, von Hand gekürzt (packaging/rpm/README.md).
+
+require {
+	attribute domain;
+	type init_t, named_t;
+	class process2 { nnp_transition nosuid_transition };
+}
+
+########################################
+# Laufzeitdaten des Agenten (/run/kidctl): Sperrliste und Hinweistext der Login-Sperre, USB-Sperrliste,
+# Resolver-Konfiguration, Tray-Socket. Schreibt nur der Agent; die Dateien sind ohnehin für alle lesbar (0644).
+# Lesen müssen sie alle Dienste mit PAM-Kontostapel (SDDM/GDM xdm_t, login, sshd, cron, polkit …) – darum die
+# ganze Domänen-Menge statt einer Liste, die je Policy-Version anders aussieht. Fehlt das Recht, wirkt die
+# Sperre nicht (pam_listfile onerr=succeed).
+type kidctl_run_t;
+files_pid_file(kidctl_run_t)
+allow domain kidctl_run_t:dir search_dir_perms;
+allow domain kidctl_run_t:file read_file_perms;
+
+########################################
+# DNS-Filter: unbound (named_t) je Kind, Konfiguration aus /run/kidctl/dns, Protokoll in /run/kidctl-dns/<id>
+# (RuntimeDirectory der Unit, Dateikontext named_var_run_t), lauscht auf 127.0.0.1:5300+<Kind>.
+# Die Unit setzt NoNewPrivileges – ohne nnp_transition bliebe unbound in init_t (Fedora).
+allow init_t named_t:process2 { nnp_transition nosuid_transition };
+corenet_tcp_bind_generic_port(named_t)
+corenet_udp_bind_generic_port(named_t)

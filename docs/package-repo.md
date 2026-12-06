@@ -1,8 +1,8 @@
-# Package repository (pacman and APT)
+# Package repository (pacman, APT, dnf/zypper)
 
 The packages are built and signed **on your own computer** (Arch) – the Arch packages and, without
 `dpkg`, also the `.deb` packages including the APT repository under `repo/deb`; the private key never goes
-to the server. Without `--apply`, all scripts only do a dry run. Script internals:
+to the server. The same applies to the RPM packages (Fedora, openSUSE) including the repository under `repo/rpm`. Without `--apply`, all scripts only do a dry run. Script internals:
 [`packaging/repo/README.md`](../packaging/repo/README.md).
 
 ## Signing key (one-time)
@@ -34,7 +34,7 @@ tag `v<version>`); signing and publishing happen locally with one command (needs
 
 1. Increase the version in `agent/kidctl_agent/__init__.py` and `packaging/arch/PKGBUILD` (`pkgver`) (a test checks
    that they match), commit, push to main. The workflow `.github/workflows/release.yml` creates the tag
-   `v<version>` and builds Arch, Debian and Windows packages (without a version change it builds nothing).
+   `v<version>` and builds Arch, Debian, RPM and Windows packages (without a version change it builds nothing).
 2. Publish locally – the keys are never stored in GitHub. Set the target once (or set
    `KIDCTL_REPO_TARGET`):
 
@@ -54,8 +54,15 @@ Without GitHub: `kidctl-repo-build.sh --apply` builds the Linux packages locally
 The SSH user needs write access to `data/repo`, and the files must be readable for the
 container (e.g. `chown <user> data/repo`, modes `755`/`644`). The server serves `./data/repo` at
 `https://kids.example.org/repo/`. Test:
-`https://kids.example.org/repo/kidctl.db` and
-`https://kids.example.org/repo/deb/dists/stable/InRelease` can be downloaded.
+`https://kids.example.org/repo/kidctl.db`,
+`https://kids.example.org/repo/deb/dists/stable/InRelease` and
+`https://kids.example.org/repo/rpm/repodata/repomd.xml.asc` can be downloaded.
+
+For the RPM packages your own computer needs `rpmsign` and `createrepo_c` once
+(Arch: `sudo pacman -S rpm-tools createrepo_c`). They are built in GitHub Actions in a Fedora container,
+locally without GitHub with `packaging/rpm/build-rpm.py <folder> --container` (Podman). Each package and the
+metadata (`repomd.xml.asc`) are signed with the same key as the pacman and APT repository; nothing changes on the
+server, `repo/rpm` is served statically like the rest.
 
 For the `.deb` packages, the first build downloads the bundled Python libraries for Ubuntu
 24.04 (`pydantic`, `websockets`, list with checksums in `packaging/debian/vendor.txt`) to

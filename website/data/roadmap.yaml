@@ -124,7 +124,7 @@
     de: "Alle Features und Fixes jeder Version auf Deutsch und Englisch nachlesen."
     en: "Read every feature and fix of each version in English and German."
 - id: rpm-distros
-  status: planned
+  status: in_progress
   title: { de: "Fedora und openSUSE", en: "Fedora and openSUSE" }
   text:
     de: "Kinderrechner mit Fedora (KDE, GNOME) und openSUSE Tumbleweed/Leap, mit SELinux."

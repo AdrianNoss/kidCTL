@@ -1,4 +1,4 @@
-"""Paketdatenbank: dpkg (Debian/Ubuntu) neben pacman."""
+"""Paketdatenbank: dpkg (Debian/Ubuntu) und rpm (Fedora/openSUSE) neben pacman."""
 
 import os
 
@@ -52,8 +52,65 @@ def test_dpkg_files_and_listing(tmp_path):
 def test_detect(monkeypatch, tmp_path):
     monkeypatch.setattr(pkgdb.Pacman, "db_path", str(tmp_path / "pacman"))
     monkeypatch.setattr(pkgdb.Dpkg, "db_path", str(tmp_path / "status"))
+    monkeypatch.setattr(pkgdb, "RPM_DBS", (str(tmp_path / "rpmdb.sqlite"),))
     assert pkgdb.detect() is None
+    (tmp_path / "rpmdb.sqlite").write_text("")
+    assert isinstance(pkgdb.detect(), pkgdb.Rpm)
     (tmp_path / "status").write_text("")
     assert isinstance(pkgdb.detect(), pkgdb.Dpkg)
     (tmp_path / "pacman").mkdir()
     assert isinstance(pkgdb.detect(), pkgdb.Pacman)
+
+
+# Ausgabe von rpm -qa --qf RPM_FORMAT (Felder durch Tab, Listen durch „|“)
+RPM = "\n".join([
+    "plasma-workspace\tsddm|libc.so.6()(64bit)|/usr/bin/sh|rpmlib(PayloadIsZstd) <= 5.4.18-1|\t"
+    "(kwin-wayland if wayland-session)|ksplash >= 6|\tplasma-workspace = 6.8|plasma-session|",
+    "sddm\tconfig(sddm) = 0.21|systemd|\t\tsddm = 0.21|display-manager|",
+    "glibc\t\t\tlibc.so.6()(64bit)|glibc = 2.44|",
+    "bash\t\t\tbash = 5.3|",
+    "kwin-wayland\t\t\tkwin-wayland = 6.8|",
+    "systemd\t\t\tsystemd = 258|",
+    "",
+])
+
+
+def test_parse_rpm_query_and_closure():
+    deps, provides, groups = pkgdb.parse_rpm_query(RPM)
+    assert groups == {}
+    # rpmlib()/config() entfallen, Versionen weg, Bedingungen mit allen Namen
+    assert deps["plasma-workspace"] == ["sddm", "libc.so.6()(64bit)", "/usr/bin/sh", "kwin-wayland",
+                                        "wayland-session", "ksplash"]
+    assert deps["sddm"] == ["systemd"]
+    assert provides["libc.so.6()(64bit)"] == "glibc" and provides["display-manager"] == "sddm"
+    provides["/usr/bin/sh"] = "bash"   # löst Rpm.packages() über „rpm -qf“ auf
+    assert closure(deps, provides, ["plasma-workspace"]) == {
+        "plasma-workspace", "sddm", "systemd", "glibc", "bash", "kwin-wayland"}
+
+
+def test_rpm_packages_files_listing(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_run(*cmd, timeout=60):
+        calls.append(cmd)
+        if cmd[:2] == ("rpm", "-qa") and cmd[3] == pkgdb.RPM_FORMAT:
+            return RPM
+        if cmd[:2] == ("rpm", "-q"):
+            return "/usr/bin/sddm\n/usr/lib/sddm\n(contains no files)\n"
+        return ("sddm\t-rwxr-xr-x\t/usr/bin/sddm\nsddm\tdrwxr-xr-x\t/usr/lib/sddm\n"
+                "sddm\t-rw-r--r--\t/usr/lib/sddm/x.conf\nleer\t\t(contains no files)\n")
+
+    class Done:
+        def __init__(self, out):
+            self.stdout, self.returncode = out, 0
+
+    monkeypatch.setattr(pkgdb, "_run", fake_run)
+    monkeypatch.setattr(pkgdb.subprocess, "run", lambda cmd, **kw: Done("bash\n"))
+    (tmp_path / "Packages.db").write_text("")
+    db = pkgdb.Rpm((str(tmp_path / "rpmdb.sqlite"), str(tmp_path / "Packages.db")))
+    assert db.db_path == str(tmp_path / "Packages.db")      # openSUSE (ndb)
+    deps, provides, _ = db.packages()
+    assert provides["/usr/bin/sh"] == "bash"
+    assert db.files(["sddm"]) == ["/usr/bin/sddm", "/usr/lib/sddm"] and db.files([]) == []
+    assert db.listing().splitlines() == ["sddm /usr/bin/sddm", "sddm /usr/lib/sddm/", "sddm /usr/lib/sddm/x.conf"]
+    assert package_dirs(db.listing(), {"/usr/bin/sddm"}) == {"/usr/bin/sddm": ("/usr/lib/sddm",)}

@@ -1,0 +1,2 @@
+/run/kidctl(/.*)?		gen_context(system_u:object_r:kidctl_run_t,s0)
+/run/kidctl-dns(/.*)?		gen_context(system_u:object_r:named_var_run_t,s0)

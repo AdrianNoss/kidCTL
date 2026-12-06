@@ -85,7 +85,7 @@ def _check_family(db: Session) -> int:
                     "den Installer auf dem Rechner erneut ausführen.").format(old=old, new=new))
                 if dev.platform == "windows" else
                 (lambda old=dev.agent_version, new=version: _(
-                    "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu bzw. apt upgrade).").format(
+                    "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update).").format(
                     old=old, new=new)),
                 url=f"/devices/{dev.id}", tag=f"update-{dev.id}", family_id=dev.family_id)
             channels.notify(dev.family_id, "update", f"/devices/{dev.id}")

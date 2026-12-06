@@ -34,6 +34,8 @@ class FakeRun:
         self.calls.append(cmd)
         if cmd[:2] == ["pacman", "-Q"]:
             return subprocess.CompletedProcess(cmd, 0 if cmd[2] in self.installed else 1, "", "")
+        if cmd[:2] == ["rpm", "-q"]:
+            return subprocess.CompletedProcess(cmd, 0 if cmd[2] in self.installed else 1, "", "")
         if cmd[0] == "dpkg-query":
             ok = cmd[-1] in self.installed
             return subprocess.CompletedProcess(cmd, 0 if ok else 1, "install ok installed" if ok else "", "")
@@ -96,6 +98,49 @@ def test_debian_update_only_kidctl_source(tmp_path):
     assert f"Dir::Etc::sourcelist={src}" in script and "Dir::Etc::sourceparts=-" in script
     assert script.endswith("--only-upgrade -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "
                            "kidctl kidctl-gnome")
+
+
+RPM_REPO = """[kidctl]
+name=kidCTL
+baseurl=https://app.kidctl.de/repo/rpm
+enabled=1
+gpgcheck=1
+gpgkey=https://app.kidctl.de/repo/kidctl-repo.asc
+"""
+
+
+def test_rpm_repo_must_check_signatures():
+    assert not su.repo_signed(RPM_REPO)                                   # Metadaten ungeprüft
+    assert su.repo_signed(RPM_REPO + "repo_gpgcheck = 1\n")
+    assert not su.repo_signed("[anders]\ngpgcheck=1\nrepo_gpgcheck=1\n")
+    assert not su.repo_signed(RPM_REPO.replace("gpgcheck=1", "gpgcheck=0") + "repo_gpgcheck=1\n")
+
+
+def test_dnf_update_only_installed_kidctl_packages(tmp_path):
+    repo = tmp_path / "kidctl.repo"
+    run = FakeRun(installed=("kidctl", "kidctl-plasma"))
+    upd = su.SelfUpdater(run=run, which=lambda n: "/usr/bin/dnf" if n == "dnf" else None, dnf_repo=repo)
+    assert upd()[0] == "failed"                                           # Quelle fehlt
+    repo.write_text(RPM_REPO)
+    state, detail = upd()
+    assert state == "failed" and "Signaturen" in detail                   # ohne repo_gpgcheck nicht
+    repo.write_text(RPM_REPO + "repo_gpgcheck=1\n")
+    assert upd() == ("current", "")
+    cmd = run.calls[-1]
+    assert cmd[cmd.index("--") + 1:] == ["dnf", "-y", "--refresh", "upgrade", "kidctl", "kidctl-plasma"]
+
+
+def test_zypper_update_only_installed_kidctl_packages(tmp_path):
+    repo = tmp_path / "kidctl.repo"
+    repo.write_text(RPM_REPO + "repo_gpgcheck=1\npkg_gpgcheck=1\n")
+    run = FakeRun(installed=("kidctl", "kidctl-gnome"))
+    upd = su.SelfUpdater(run=run, which=lambda n: "/usr/bin/zypper" if n == "zypper" else None, zypp_repo=repo)
+    assert upd() == ("current", "")
+    assert run.calls[-1][-1] == ("zypper --non-interactive refresh && "
+                                 "zypper --non-interactive update kidctl kidctl-gnome")
+    run = FakeRun(installed=())
+    upd = su.SelfUpdater(run=run, which=lambda n: "/usr/bin/zypper" if n == "zypper" else None, zypp_repo=repo)
+    assert upd() == ("failed", "Paket kidctl nicht über zypper installiert")
 
 
 def test_core_update_now_debounced_and_reported(monkeypatch):

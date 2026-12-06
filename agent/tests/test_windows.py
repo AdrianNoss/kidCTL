@@ -474,7 +474,7 @@ def test_windows_modules_import_without_posix_modules():
         "import sys\n"
         "class Block:\n"
         "    def find_spec(self, name, path=None, target=None):\n"
-        "        if name.split('.')[0] in ('pwd', 'grp', 'fcntl', 'dbus_next', 'termios'):\n"
+        "        if name.split('.')[0] in ('pwd', 'grp', 'fcntl', 'dbus_next', 'dbus_fast', 'termios'):\n"
         "            raise ImportError(name)\n"
         "sys.meta_path.insert(0, Block())\n"
         "for m in list(sys.modules):\n"

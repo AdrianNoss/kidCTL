@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-from dbus_next import BusType, Message, MessageType
-from dbus_next.aio import MessageBus
+try:
+    from dbus_next import BusType, Message, MessageType
+    from dbus_next.aio import MessageBus
+except ImportError:  # openSUSE Leap 16 hat nur den API-gleichen Fork dbus-fast
+    from dbus_fast import BusType, Message, MessageType
+    from dbus_fast.aio import MessageBus
 
 from .sessions import SessionInfo
 

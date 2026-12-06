@@ -1,5 +1,5 @@
 # Vorab-Versionen für die Testinstanz dev.kidctl.de: Pakete aus dem Branch dev bauen – Windows-Installer (unsigniert,
-# kein SignPath) und Linux-Pakete (Arch, Debian/Ubuntu). Kein Tag, kein GitHub-Release. Die Version entsteht nur hier
+# kein SignPath) und Linux-Pakete (Arch, Debian/Ubuntu, Fedora/openSUSE). Kein Tag, kein GitHub-Release. Die Version entsteht nur hier
 # (packaging/devversion.py: nächste Minor-Version + dev + Commit-Anzahl, z. B. 0.48.0dev312) und wird nicht committet.
 # Signiert und auf die Testinstanz veröffentlicht wird danach lokal: packaging/repo/kidctl-dev-release.sh --apply
 #
@@ -111,5 +111,39 @@ jobs:
           path: |
             dist/arch/*.pkg.tar.zst
             dist/deb/*.deb
+          if-no-files-found: error
+          retention-days: 14
+
+  rpm:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: registry.fedoraproject.org/fedora:45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Bauwerkzeuge
+        run: dnf -y install rpm-build selinux-policy-devel python3 git-core
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Vorab-Version eintragen
+        env:
+          VER: ${{ needs.version.outputs.version }}
+        run: python3 packaging/devversion.py set "$VER" --apply
+
+      - name: RPM-Pakete bauen (Fedora/openSUSE, noarch)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 packaging/rpm/build-rpm.py dist/rpm
+
+      - name: Pakete hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: kidctl-rpm
+          path: dist/rpm/*.rpm
           if-no-files-found: error
           retention-days: 14

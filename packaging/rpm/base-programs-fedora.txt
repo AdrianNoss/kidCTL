@@ -1,0 +1,115 @@
+# kidctl – feste Basisliste der Programm-Whitelist für Fedora (KDE-Edition, Workstation) – für Eltern unsichtbar.
+# Format wie packaging/arch/base-programs.txt. Paketgruppen gibt es im rpm nicht: Wurzelpakete der Desktops ziehen
+# den Rest über Requires und Recommends nach (nur installierte Pakete zählen). Das RPM legt diese Datei als
+# /usr/lib/kidctl/base-programs.txt an, wenn /etc/os-release kein openSUSE meldet.
+#
+#   pkg:<paket>   Wurzelpaket: alle ausführbaren Dateien seiner gesamten Abhängigkeitskette – außer
+#                 Programmen mit sichtbarem .desktop-Eintrag (Apps = Eltern-Entscheidung),
+#                 Shells/Interpreter und Ausschlüssen.
+#   <muster>      zusätzlich erlaubter Pfad (fnmatch-Glob)
+#   !<muster>     nie Basis (Eltern können es trotzdem einzeln freigeben)
+
+# --- Grundsystem ---
+pkg:coreutils
+pkg:util-linux
+pkg:grep
+pkg:sed
+pkg:gawk
+pkg:findutils
+pkg:procps-ng
+pkg:systemd
+pkg:glib2
+pkg:xdg-utils
+pkg:xdg-user-dirs
+
+# --- GNOME (Workstation) ---
+pkg:gdm
+pkg:gnome-shell
+pkg:mutter
+pkg:gnome-session
+pkg:gnome-session-wayland-session
+pkg:gnome-settings-daemon
+pkg:xdg-desktop-portal-gnome
+pkg:gnome-keyring
+pkg:gnome-shell-extension-appindicator
+# Hilfsskripte (gjs) von GNOME Shell und systemweiten Erweiterungen
+/usr/share/gnome-shell/*
+
+# --- KDE Plasma (KDE-Edition) ---
+pkg:plasma-desktop
+pkg:plasma-workspace
+pkg:plasma-workspace-wayland
+pkg:kwin
+pkg:kwin-wayland
+pkg:sddm
+pkg:sddm-breeze
+pkg:plasma-login-manager
+pkg:plasma-nm
+pkg:plasma-pa
+pkg:kscreen
+pkg:kde-gtk-config
+pkg:xdg-desktop-portal-kde
+
+# --- Audio, Portale, Netzwerk ---
+pkg:pipewire
+pkg:pipewire-pulseaudio
+pkg:wireplumber
+pkg:xdg-desktop-portal-gtk
+pkg:xorg-x11-server-Xwayland
+pkg:NetworkManager
+
+# --- Flatpak-Laufzeit (Apps selbst über App-ID geregelt) ---
+pkg:flatpak
+
+# --- Eingabemethoden (ibus-Engines als Python-Skripte, nicht ausführbar) ---
+/usr/share/ibus-*/engine/*
+
+# --- harmlose Hilfsprogramme, die Skripte aufrufen ---
+/usr/bin/which
+
+# --- KDE-PIM-Hintergrunddienste (Akonadi mit eigener MariaDB, startet beim Login, wenn KMail/KOrganizer
+#     installiert sind; Fedora KDE bringt beides mit) und der Plasma-Begrüßungsassistent ---
+/usr/bin/akonadi*
+/usr/libexec/mariadbd
+/usr/bin/plasma-welcome
+
+# --- KDE: Migrationsskripte der Einstellungen (Perl/Python, nicht ausführbar) ---
+/usr/share/kconf_update/*
+
+# --- utmp-Helfer (von kded/KPty gestartet), hängt an keinem Desktop-Metapaket ---
+/usr/libexec/utempter/utempter
+
+# --- vom Agenten im Namen des Kindes gestartet (Benachrichtigung, Abmeldung, GNOME-Suche) ---
+/usr/bin/notify-send
+/usr/bin/busctl
+/usr/bin/gsettings
+
+# --- Terminals nie als Basis ---
+!/usr/bin/gnome-terminal*
+!/usr/libexec/gnome-terminal-server
+!/usr/bin/kgx
+!/usr/bin/ptyxis
+!/usr/bin/konsole
+!/usr/bin/yakuake
+!/usr/bin/xterm
+!/usr/bin/uxterm
+!/usr/bin/koi8rxterm
+!/usr/bin/lxterm
+!/usr/bin/x-terminal-emulator
+!/usr/bin/alacritty
+!/usr/bin/kitty
+!/usr/bin/foot
+
+# --- universelle Netzwerk-Werkzeuge nie als Basis ---
+!/usr/bin/socat*
+!/usr/bin/filan
+!/usr/bin/procan
+!/usr/bin/nc
+!/usr/bin/nc.openbsd
+!/usr/bin/netcat
+!/usr/bin/ncat
+
+# --- Container/VMs nie als Basis ---
+!/usr/bin/systemd-nspawn
+!/usr/bin/systemd-vmspawn
+!/usr/bin/systemd-run

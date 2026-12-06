@@ -83,8 +83,8 @@ Verlängerungsanfragen.
   Fehlermeldungen; das SDDM-Theme sieht umgekehrt nur Infotexte. Der Block gibt den Hinweis daher je Dienst
   aus: GDM-Dienste per `pam_nologin file=/run/kidctl/locked-message` (Fehlermeldung, lehnt ab), alle
   anderen wie bisher per `pam_echo` (Unterscheidung `pam_succeed_if service notin …`). GNOME entsperrt den
-  Sperrbildschirm über `gdm-password` – die Login-Sperre gilt dort auch (unkritisch, die Sitzung wird bei
-  Zeitende ohnehin beendet).
+  Sperrbildschirm über `gdm-password`; GNOME 50 (Fedora 44, 2026-12-06 in der VM) entsperrt trotz abgelehnter
+  account-Prüfung (unkritisch, die Sitzung wird bei Zeitende ohnehin beendet; in `docs/limitations*.md`).
 - GDM-Autologin für Kinder nicht unterstützt: Lehnt PAM die automatische Anmeldung beim Start von GDM ab,
   startet GDM keinen Anmeldebildschirm (schwarz; in der VM auch ohne kidctl mit abgelaufenem Konto
   nachgestellt). Integritätsprüfung `gdm-autologin:<user>` meldet `AutomaticLogin` eines Kindes in
@@ -799,6 +799,17 @@ Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Roadmap `rpm
   Stichprobe (Installation, Kopplung, Kontingent, DNS-Filter). Danach echte Hardware durch Adrian.
 - **Ankündigung:** gleichrangig in README, Website und `docs/child-linux*.md`; im ersten Release mit Hinweis „neu –
   Rückmeldungen willkommen“, der mit dem nächsten Release entfällt.
+- **Umsetzung (2026-12-06):** `packaging/rpm/` (`kidctl.spec`, `build-rpm.py`, `rpm-repo.py`, `kidctl-pam-rpm.sh`,
+  Basislisten je Familie, `selinux/`), CI-Job `rpm` (Release/Prerelease), `kidctl-repo-build.sh` legt `repo/rpm` an,
+  `kidctl-repo-client.sh` für dnf/zypper (`gpgcheck`, `repo_gpgcheck`), Agent: `pkgdb.Rpm`, PAM-/nsswitch-Prüfung
+  für Fedora, Selbst-Update-Hinweise dnf/zypper, `/usr/lib64/` als Programmverzeichnis, unbound `access-control`
+  offen (nur Loopback-Listener; openSUSE ohne resolved-Stub), VMs `fedora-kde`, `fedora-ws`, `tumbleweed`,
+  `leap16` (`dev/vm/provision-rpm.sh`). *Abweichungen (Entscheidung Claude):* openSUSE-PAM nicht über `pam-config`
+  (kennt `pam_listfile`/`pam_echo` nicht), sondern `/etc/pam.d/common-account` als Hülle um `common-account-pc`;
+  Fedora-nsswitch über das authselect-Profil `custom/kidctl` (ohne `resolve`); keine mitgelieferten Bibliotheken
+  nötig – Leap 16 hat pydantic 2/PySide6, statt `dbus-next` den API-gleichen Fork `dbus_fast` (Import-Rückfall in
+  `logind.py`); SELinux-Modul im Format 19 gebaut (libsepol von Leap 16 liest nur bis 22). Fedora KDE nutzt den
+  Plasma Login Manager (kein SDDM-Theme, Sperre ohne Hinweistext → `docs/limitations*.md`).
 
 ## Benachrichtigungskanäle (ntfy, Matrix, Webhook) (entschieden 2026-12-06 per /grill-me, umgesetzt 2026-12-06, Ziel 0.52)
 
@@ -4567,3 +4578,19 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Befund, Paritäts-Check ok (21 Paare), `hugo --minify --gc --panicOnWarning` fehlerfrei, Seite DE/EN und
   Releases-Link im Browser angesehen, Design-Review `settings-info` (mobil/Desktop, hell/dunkel) ohne Befund,
   `kidctl-release.sh` Dry-Run für 0.51.0 (Publish-Ziel lokal, da ohne SSH) mit Release-Text aus `CHANGELOG.md`.
+- 2026-12-06: Fedora und openSUSE umgesetzt (siehe Abschnitt „Fedora und openSUSE“). Getestet in VMs mit SELinux
+  Enforcing, unsigniertes Test-Repo (`gpgcheck=0`, Signatur ungetestet: Schlüssel nur bei Adrian):
+  *Fedora 45 KDE* – Installation (lokal und aus dem Repo), authselect-Profil gültig, Kopplung, DNS-Filter, SSH-/
+  Login-Sperre (Plasma Login Manager ohne Hinweistext), Programmsperre, Tray, noexec-Home, Wechselmedien-Sperre,
+  Zeitfenster und Kontingent mit Vorwarnung und Abmeldung, Update rel1→rel2 per dnf, Deinstallation (altes
+  authselect-Profil, `resolve` zurück, Modul/nft/Mounts weg); ohne AVC. *Tumbleweed KDE* – Installation und Update
+  per zypper aus dem Repo, PAM-Hülle (pam-config arbeitet weiter), Kopplung, DNS-Filter, SSH-Sperre, Kontingent und
+  Zeitfenster mit Abmeldung, Plasma-Sitzung mit Tray (per Autologin: der Xorg-Greeter nahm in der VM keine Eingaben
+  an, SDDM-Hinweistext daher nicht gesehen), Programmsperre, noexec-Home, Wechselmedien-Sperre, Deinstallation; AVC
+  nur `xdm_t` → `xinitrc.common` aus dem openSUSE-Display-Manager-Skript. *Fedora 44 Workstation* – Installation aus
+  dem Repo (kidctl-gnome per Recommends), Kopplung, DNS-Filter, Tray-Erweiterung mit Menü, GDM-Anmeldung bei Sperre
+  mit Hinweis, Sperrbildschirm (GNOME 50 entsperrt trotz Ablehnung, Sitzung endet nach Vorwarnung); ohne AVC.
+  *Leap 16* – Installation aus dem Repo, Kopplung, DNS-Filter, Kontingent mit Abmeldung, TTY-Login gesperrt.
+  Befunde behoben: SELinux (Kontext `kidctl_run_t`, unbound `nnp_transition`), DNS REFUSED unter openSUSE, KDE-PIM/
+  `plasma-welcome`/`/usr/lib64`/`alts`/`cc1` fälschlich gesperrt, Modulformat für Leap, `dbus_fast`, `/var/tmp`
+  und noexec-Home beim Entfernen belegt (lazy umount), `__pycache__`-Reste. Agent-Tests grün.

@@ -1,11 +1,12 @@
-"""Neueste Agent-Version im Pacman-Repository (``<data>/repo/kidctl-<ver>-<rel>-any.pkg.tar.zst``) bzw. im
-APT-Repository (``<data>/repo/deb/pool/main/kidctl_<ver>-<rel>_amd64.deb``) und Vergleich mit der Version, die
-ein Gerät beim Verbinden meldet. Beide werden aus demselben Stand gebaut (gleiche Versionsnummer).
+"""Neueste Agent-Version im Pacman-Repository (``<data>/repo/kidctl-<ver>-<rel>-any.pkg.tar.zst``), im
+APT-Repository (``<data>/repo/deb/pool/main/kidctl_<ver>-<rel>_amd64.deb``) bzw. im RPM-Repository
+(``<data>/repo/rpm/kidctl-<ver>-<rel>.noarch.rpm``) und Vergleich mit der Version, die ein Gerät beim Verbinden
+meldet. Alle werden aus demselben Stand gebaut (gleiche Versionsnummer).
 
 Windows getrennt (eigener Bau, eigene Veröffentlichung): Installer ``<data>/repo/windows/KidCTL-Setup-<ver>.exe``;
 die Agenten aktualisieren sich selbst (``latest.json``).
 
-Testinstanz: Vorab-Versionen aus dem Branch ``dev`` (``0.48.0dev312``, im APT-Repo ``0.48.0~dev312``) sind kleiner als
+Testinstanz: Vorab-Versionen aus dem Branch ``dev`` (``0.48.0dev312``, im APT- und RPM-Repo ``0.48.0~dev312``) sind kleiner als
 das Release derselben Nummer (``kidctl_common.version``)."""
 
 from __future__ import annotations
@@ -22,9 +23,11 @@ from .config import settings
 PKG = re.compile(rf"^kidctl-({PATTERN})-(\d+)-any\.pkg\.tar\.(?:zst|xz)$")
 DEB = re.compile(r"^kidctl_(\d+(?:\.\d+)*(?:~dev\d+)?)-(\d+)_(?:amd64|all)\.deb$")
 DEB_POOL = Path("deb") / "pool" / "main"
+RPM = re.compile(r"^kidctl-(\d+(?:\.\d+)*(?:~dev\d+)?)-(\d+)\.noarch\.rpm$")
+RPM_DIR = Path("rpm")
 WIN = re.compile(rf"^KidCTL-Setup-({PATTERN})\.exe$")
 WIN_DIR = Path("windows")
-_cache: tuple[tuple[float, float], "Release | None"] | None = None
+_cache: tuple[tuple[float, ...], "Release | None"] | None = None
 _win_cache: tuple[float, "Release | None"] | None = None
 
 
@@ -42,7 +45,8 @@ def latest(repo: Path | None = None) -> Release | None:
     global _cache
     repo = repo or Path(settings.data_dir) / "repo"
     try:
-        mtime = (repo.stat().st_mtime, (repo / DEB_POOL).stat().st_mtime if (repo / DEB_POOL).is_dir() else 0)
+        mtime = (repo.stat().st_mtime, *((repo / d).stat().st_mtime if (repo / d).is_dir() else 0
+                                         for d in (DEB_POOL, RPM_DIR)))
     except OSError:
         return None
     if _cache is not None and _cache[0] == mtime:
@@ -51,6 +55,8 @@ def latest(repo: Path | None = None) -> Release | None:
     candidates = [(f, PKG) for f in repo.iterdir()]
     if (repo / DEB_POOL).is_dir():
         candidates += [(f, DEB) for f in (repo / DEB_POOL).iterdir()]
+    if (repo / RPM_DIR).is_dir():
+        candidates += [(f, RPM) for f in (repo / RPM_DIR).iterdir()]
     for f, pattern in candidates:
         m = pattern.match(f.name)
         if m and (best is None or _key(m.group(1)) > _key(best[0])):

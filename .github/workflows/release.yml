@@ -1,6 +1,6 @@
 # Pakete in GitHub Actions bauen: Windows-Installer (optional über SignPath signiert) und Linux-Pakete
-# (Arch .pkg.tar.zst, Debian/Ubuntu .deb). Keine Schlüssel in GitHub – signiert und veröffentlicht wird danach
-# lokal mit einem Befehl: packaging/repo/kidctl-release.sh --apply
+# (Arch .pkg.tar.zst, Debian/Ubuntu .deb, Fedora/openSUSE .rpm im Fedora-Container). Keine Schlüssel in GitHub –
+# signiert und veröffentlicht wird danach lokal mit einem Befehl: packaging/repo/kidctl-release.sh --apply
 #
 # Auslöser:
 # - Push auf main, der die Version ändert (agent/kidctl_agent/__init__.py, PKGBUILD): Job „version“ legt das
@@ -153,4 +153,39 @@ jobs:
           path: |
             dist/arch/*.pkg.tar.zst
             dist/deb/*.deb
+          if-no-files-found: error
+
+  rpm:
+    needs: version
+    if: needs.version.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: registry.fedoraproject.org/fedora:45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Bauwerkzeuge
+        run: dnf -y install rpm-build selinux-policy-devel python3 git-core
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version prüfen
+        run: |
+          ver=$(sed -n 's/^pkgver=\([^ ]*\).*/\1/p' packaging/arch/PKGBUILD)
+          agent=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('agent/kidctl_agent/__init__.py').read()).group(1))")
+          test "$ver" = "$agent" || { echo "PKGBUILD $ver passt nicht zum Agenten $agent"; exit 1; }
+
+      - name: RPM-Pakete bauen (Fedora/openSUSE, noarch)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 packaging/rpm/build-rpm.py dist/rpm
+
+      - name: Pakete hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: kidctl-rpm
+          path: dist/rpm/*.rpm
           if-no-files-found: error

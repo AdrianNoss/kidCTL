@@ -8,6 +8,9 @@ lokalen Systemkonfiguration, die ``kidctl-repo-client.sh`` angelegt hat – nie 
   unberührt (kein Teil-Upgrade-Zustand für andere Pakete).
 - **Debian/Ubuntu:** ``apt-get update`` nur für ``kidctl.sources`` (``Signed-By``), dann
   ``apt-get install --only-upgrade``.
+- **Fedora (dnf) / openSUSE (zypper):** Repo-Datei ``kidctl.repo`` muss Signaturprüfung für Pakete und Metadaten
+  verlangen (``gpgcheck=1``, ``repo_gpgcheck=1``); dann ``dnf upgrade --refresh`` bzw. ``zypper refresh`` +
+  ``zypper update`` nur für die installierten kidCTL-Pakete (neue Abhängigkeiten aus den Systemquellen).
 
 Der Paketmanager läuft als eigene transiente systemd-Unit (``kidctl-update``): Das Paket-Update startet den Agenten
 neu (``try-restart``) – liefe pacman/apt im Dienst des Agenten, würde es dabei mitten in der Transaktion beendet.
@@ -29,6 +32,8 @@ log = logging.getLogger("kidctl.update")
 PACKAGES = ("kidctl", "kidctl-plasma", "kidctl-gnome")
 PACMAN_CONF = Path("/etc/pacman.conf")
 APT_SOURCES = Path("/etc/apt/sources.list.d/kidctl.sources")
+DNF_REPO = Path("/etc/yum.repos.d/kidctl.repo")
+ZYPP_REPO = Path("/etc/zypp/repos.d/kidctl.repo")
 WORK_DIR = Path("/run/kidctl/update")   # übersteht den Neustart des Agenten (RuntimeDirectoryPreserve)
 UNIT = "kidctl-update"
 MAX_RUNTIME = 1800                      # s, danach beendet systemd den Paketmanager
@@ -62,6 +67,19 @@ def pacman_config(conf_text: str) -> str:
             "[kidctl]\nSigLevel = Required DatabaseRequired\n" + "".join(f"Server = {s}\n" for s in servers))
 
 
+def repo_signed(text: str) -> bool:
+    """``[kidctl]``-Abschnitt einer dnf-/zypper-Repo-Datei prüft Paket- und Metadaten-Signatur."""
+    opts, section = {}, None
+    for raw in text.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1].strip()
+        elif section == "kidctl" and "=" in line:
+            key, value = (x.strip() for x in line.split("=", 1))
+            opts[key.lower()] = value.lower()
+    return bool(opts) and opts.get("gpgcheck") == "1" and opts.get("repo_gpgcheck") == "1"
+
+
 def _systemd_run(*cmd: str, env: dict[str, str] | None = None) -> list[str]:
     return ["systemd-run", f"--unit={UNIT}", "--collect", "--wait", "--quiet", "--service-type=exec",
             f"--property=RuntimeMaxSec={MAX_RUNTIME}",
@@ -72,9 +90,11 @@ class SelfUpdater:
     """Plattformerkennung und Ausführung; ``run`` austauschbar (Tests)."""
 
     def __init__(self, run=subprocess.run, which=shutil.which, pacman_conf: Path = PACMAN_CONF,
-                 apt_sources: Path = APT_SOURCES, work_dir: Path = WORK_DIR) -> None:
+                 apt_sources: Path = APT_SOURCES, work_dir: Path = WORK_DIR, dnf_repo: Path = DNF_REPO,
+                 zypp_repo: Path = ZYPP_REPO) -> None:
         self.run, self.which = run, which
         self.pacman_conf, self.apt_sources, self.work_dir = pacman_conf, apt_sources, work_dir
+        self.dnf_repo, self.zypp_repo = dnf_repo, zypp_repo
 
     def _ok(self, *cmd: str) -> bool:
         try:
@@ -109,7 +129,24 @@ class SelfUpdater:
                        "-o", "Dpkg::Options::=--force-confold", *pkgs]
             return _systemd_run("/bin/sh", "-c", f"{shlex.join(update)} && {shlex.join(install)}",
                                 env={"DEBIAN_FRONTEND": "noninteractive"})
-        raise UpdateError("weder pacman noch apt-get gefunden")
+        for tool, repo in (("dnf", self.dnf_repo), ("zypper", self.zypp_repo)):
+            if not self.which(tool):
+                continue
+            try:
+                signed = repo_signed(repo.read_text(errors="replace"))
+            except OSError:
+                signed = False
+            if not signed:
+                raise UpdateError(f"kidCTL-Paketquelle {repo} fehlt oder prüft keine Signaturen")
+            pkgs = [n for n in PACKAGES if self._ok("rpm", "-q", n)]
+            if "kidctl" not in pkgs:
+                raise UpdateError(f"Paket kidctl nicht über {tool} installiert")
+            if tool == "dnf":
+                return _systemd_run("dnf", "-y", "--refresh", "upgrade", *pkgs)
+            refresh = ["zypper", "--non-interactive", "refresh"]
+            update = ["zypper", "--non-interactive", "update", *pkgs]
+            return _systemd_run("/bin/sh", "-c", f"{shlex.join(refresh)} && {shlex.join(update)}")
+        raise UpdateError("weder pacman, apt-get, dnf noch zypper gefunden")
 
     def _installed_deb(self, name: str) -> bool:
         try:

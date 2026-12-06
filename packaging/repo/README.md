@@ -10,7 +10,7 @@ den Bau-Rechner nicht. Alle Skripte laufen ohne `--apply` als Dry-Run.
 |---|---|
 | `common.sh` | gemeinsame Einstellungen (`KIDCTL_REPO_HOME`, GPG-Ordner, `--apply`/`run`) |
 | `kidctl-repo-key.sh` | Signierschlüssel anlegen/exportieren (eigener GPG-Ordner, Ed25519) |
-| `kidctl-repo-build.sh` | Pakete bauen bzw. mit `--ci` aus GitHub Actions holen, signieren, pacman- und APT-Repo aktualisieren |
+| `kidctl-repo-build.sh` | Pakete bauen bzw. mit `--ci` aus GitHub Actions holen, signieren, pacman-, APT- und RPM-Repo (`repo/rpm`, `packaging/rpm/rpm-repo.py`) aktualisieren |
 | `kidctl-repo-publish.sh` | lokales Repo per rsync auf den Server (`KIDCTL_REPO_TARGET` oder `publish-target`) |
 | `kidctl-release.sh` | alles in einem: Lauf abwarten, holen, signieren, veröffentlichen, GitHub-Release anlegen |
 | `kidctl-dev-release.sh` | Vorab-Version aus `dev` für die Testinstanz: Lauf von `prerelease.yml` holen, signieren, nach `repo-dev` und `publish-target-dev` (siehe `dev/dev-instanz.md`) |

@@ -44,7 +44,7 @@ def state_dir(tmp_path, monkeypatch):
     # der Kinder – weder Sitzungsprozesse noch AccountsService oder /etc/locale.conf des Rechners zählen.
     monkeypatch.setattr(integrity, "DPKG_STATUS", tmp_path / "kein-dpkg")
     monkeypatch.setattr(integrity, "PACMAN_DB", tmp_path)
-    monkeypatch.setattr(integrity.check_pam, "__defaults__", (tmp_path / "kein-debian-pam",))
+    monkeypatch.setattr(integrity.check_pam, "__defaults__", (tmp_path / "kein-debian-pam", (tmp_path / "kein-fedora",)))
     from kidctl_agent import lang
     locale_conf = tmp_path / "locale.conf"
     locale_conf.write_text("LANG=de_DE.UTF-8\n")

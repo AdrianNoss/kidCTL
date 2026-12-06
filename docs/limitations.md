@@ -67,10 +67,17 @@ version is in the README.
 
 - **Desktops:** only KDE Plasma and GNOME on Wayland; no X11, no other desktops (Cinnamon and COSMIC
   are to follow).
-- **Debian/Ubuntu:** 64-bit PCs (amd64) only.
+- **Debian/Ubuntu, Fedora, openSUSE:** 64-bit PCs (amd64) only.
 - **Blocking USB drives and phones:** KidCTL blocks phones and cameras by revoking the child's access to the device.
   This can take a few seconds; a file manager that opened the phone in the meantime is closed. Sticks that were
   mounted before blocking was switched on are unmounted (if busy: read-only).
+- **GNOME lock screen (GNOME 50, e.g. Fedora 44):** GNOME unlocks the screen even though the sign-in lock rejects
+  the login. This only lets the child back into the running session until KidCTL ends it after the warning; a new
+  sign-in stays locked.
+- **Fedora KDE (Plasma Login Manager):** the sign-in lock works, but the login screen only shows "Login failed"
+  without KidCTL's hint.
+- **openSUSE with GNOME:** the AppIndicator extension is missing from the standard repositories, so there is no tray
+  icon; remaining time and chat via "KidCTL" in the app overview.
 - **GNOME:** no automatic login (GDM autologin) for children – with the sign-in lock active the
   screen would stay black. The web interface reports such a setting under "Integrity".
 - **Ubuntu:** "Files" (Nautilus) is always allowed because Ubuntu's desktop icons need it.
@@ -78,7 +85,7 @@ version is in the README.
   `snap run --shell` or `flatpak run --command`). Flatpak apps that the child installs just for themselves
   (`flatpak --user`) are not supported.
 - **Updates:** on Linux the agent doesn't update itself but comes with the normal system updates
-  (pacman or apt).
+  (pacman, apt, dnf or zypper).
 - **Widgets and extensions:** Plasma widgets and GNOME extensions that the child installs themselves run
   inside the desktop shell and are not program starts. They don't get around the time limit, web filter or
   sign-out.

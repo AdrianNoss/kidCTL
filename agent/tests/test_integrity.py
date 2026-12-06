@@ -178,3 +178,29 @@ def test_pam_debian_profile(tmp_path):
     common.write_text(common.read_text().replace("\taccount\t[success=4", "#account\t[success=4")
                       .replace("account\t[success=4", "#account\t[success=4"))
     assert not integrity.check_pam(common).ok
+
+
+def test_pam_fedora_authselect(tmp_path, monkeypatch):
+    """Fedora: Block aus kidctl-pam.sh (authselect-Profil) in system-auth UND password-auth."""
+    monkeypatch.setattr(integrity, "PAM_FILE", tmp_path / "system-login-fehlt")
+    sa, pa = tmp_path / "system-auth", tmp_path / "password-auth"
+    sa.write_text(PAM_OK)
+    pa.write_text("account required pam_unix.so\n")
+    check = integrity.check_pam(tmp_path / "kein-debian", (sa, pa))
+    assert not check.ok and "password-auth" in check.detail
+    pa.write_text(PAM_OK)
+    assert integrity.check_pam(tmp_path / "kein-debian", (sa, pa)).ok
+
+
+def test_nsswitch_vendor_file(tmp_path, monkeypatch):
+    """openSUSE: ohne /etc/nsswitch.conf gilt /usr/etc/nsswitch.conf."""
+    monkeypatch.setattr(integrity, "NSSWITCH", tmp_path / "fehlt")
+    monkeypatch.setattr(integrity, "NSSWITCH_VENDOR", tmp_path / "vendor")
+    (tmp_path / "vendor").write_text("hosts: files mdns_minimal [NOTFOUND=return] dns\n")
+    assert integrity.check_nsswitch().ok
+
+
+def test_install_hint_rpm(monkeypatch, tmp_path):
+    monkeypatch.setattr(integrity, "PACMAN_DB", tmp_path / "kein-pacman")
+    assert integrity.install_hint("kidctl-plasma", which=lambda n: n == "dnf") == "sudo dnf install kidctl-plasma"
+    assert integrity.install_hint("kidctl-gnome", which=lambda n: n == "zypper") == "sudo zypper install kidctl-gnome"

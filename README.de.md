@@ -16,7 +16,8 @@
 <sub>Scorecard: automatisch geprüft (Konfiguration und Repo-Praktiken, kein Siegel); Best Practices: Selbstauskunft nach den OpenSSF-Kriterien; Sicherheitslücken bitte wie in [SECURITY.de.md](SECURITY.de.md) beschrieben melden.</sub>
 
 Selbst gehostete Kindersicherung für **Windows 10 (22H2) und Windows 11 (ab 23H2)** (x64, Home und Pro) sowie
-**Arch Linux, Debian und Ubuntu** (auch Mint, Pop!_OS) **mit KDE Plasma oder GNOME (Wayland)**. Ein zentraler Server
+**Arch Linux, Debian und Ubuntu** (auch Mint, Pop!_OS) sowie **Fedora und openSUSE** (neu – Rückmeldungen
+willkommen) **mit KDE Plasma oder GNOME (Wayland)**. Ein zentraler Server
 mit Eltern-WebUI (auch als App aufs Handy) steuert einen Root-Agenten auf jedem Kinderrechner. Alle
 Daten bleiben auf dem eigenen Server, es gibt keine Cloud und kein Konto bei Dritten.
 
@@ -97,7 +98,7 @@ gilt die Sprache der Desktop-Sitzung.
 ## Architektur
 
 ```
- Parents (browser / PWA)       Child's computer (Arch/Debian, Plasma/GNOME)
+ Parents (browser / PWA)       Child's computer (Arch/Debian/Fedora/openSUSE, Plasma/GNOME)
           │ HTTPS                          ┌──────────────────────────────┐
           ▼                                │ kidctl-agent (root, systemd) │
  ┌──────────────────────┐   WebSocket      │  time · PAM · processes ·    │
@@ -139,6 +140,8 @@ docker compose exec kidctl python -m app.cli create-parent
 # Kinderrechner (nach Einrichtung des Repos)
 sudo pacman -S kidctl kidctl-plasma   # bzw. kidctl-gnome (bei beiden Desktops beide)
 sudo apt install kidctl kidctl-gnome  # Debian/Ubuntu (bzw. kidctl-plasma)
+sudo dnf install kidctl               # Fedora
+sudo zypper install kidctl kidctl-plasma  # openSUSE
 sudo kidctl enroll https://kids.example.org <PAIRING-CODE>
 sudo systemctl enable --now kidctl-agent.service
 ```
@@ -156,7 +159,7 @@ Was sich in welcher Version geändert hat, steht im [Changelog](CHANGELOG.de.md)
 ## Grenzen
 
 - Linux: nur KDE Plasma und GNOME auf Wayland. Andere Desktops und X11 werden nicht unterstützt.
-  Debian/Ubuntu nur amd64.
+  Debian/Ubuntu, Fedora und openSUSE nur amd64.
 - Unter GNOME keine automatische Anmeldung (GDM) für Kinder – bei Login-Sperre bliebe der Bildschirm schwarz.
 - Kein Schutz gegen physischen Zugriff ohne Härtung, also gegen Live-USB oder Bootmenü.
 - Keine Leerlauferkennung. Kein `flatpak --user`. Steam ist nur als Ganzes steuerbar.
@@ -183,7 +186,7 @@ Die vollständige Liste steht in den Anleitungen: [Grenzen und bekannte Lücken]
 | `common/` | Gemeinsames, versioniertes Protokoll (`kidctl_common`) |
 | `packaging/arch/` | PKGBUILD, systemd-Units, Install-Skript |
 | `packaging/pam`, `dns`, `mounts`, `sddm`, `gnome` | Login-Sperre, DNS-Filter und Browser-Policies, noexec, Anmeldebildschirm, GNOME-Anpassungen |
-| `packaging/repo/`, `debian`, `windows` | Skripte für das signierte Paket-Repository, `.deb`-Bau für Debian/Ubuntu, Windows-Installer |
+| `packaging/repo/`, `debian`, `rpm`, `windows` | Skripte für das signierte Paket-Repository, `.deb`-Bau für Debian/Ubuntu, RPM-Bau für Fedora/openSUSE (mit SELinux-Modul), Windows-Installer |
 | `website/` | Projektseite (Hugo) |
 | `dev/` | Entwicklungsserver, WebUI-Testskript, Screenshots, Doku-Check, Test-VM (QEMU/KVM) |
 | `docs/` | Anleitungen (Quelle des Wikis, Deutsch `.de.md` und Englisch `.md`) |

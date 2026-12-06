@@ -69,11 +69,18 @@ steht im README.
 
 - **Desktops:** nur KDE Plasma und GNOME unter Wayland; kein X11, keine anderen Desktops (Cinnamon und COSMIC
   sollen folgen).
-- **Debian/Ubuntu:** nur 64-Bit-PCs (amd64).
+- **Debian/Ubuntu, Fedora, openSUSE:** nur 64-Bit-PCs (amd64).
 - **USB-Sperre und Handys:** Handys und Kameras sperrt KidCTL, indem es dem Kind den Zugriff auf das Gerät entzieht.
   Bis dahin können einige Sekunden vergehen; ein Dateimanager, der das Handy in dieser Zeit geöffnet hat, wird beendet.
   Sticks, die vor dem Einschalten der Sperre eingehängt waren, hängt KidCTL aus (sind sie gerade belegt: nur noch
   lesbar).
+- **GNOME-Sperrbildschirm (GNOME 50, z. B. Fedora 44):** GNOME entsperrt den Bildschirm, obwohl die Login-Sperre die
+  Anmeldung ablehnt. Das Kind kommt so nur in die laufende Sitzung zurück, bis KidCTL sie nach der Vorwarnung
+  beendet; eine neue Anmeldung bleibt gesperrt.
+- **Fedora KDE (Plasma Login Manager):** Die Login-Sperre greift, der Anmeldebildschirm zeigt aber nur „Anmeldung
+  fehlgeschlagen“ ohne Hinweis auf KidCTL.
+- **openSUSE mit GNOME:** Die AppIndicator-Erweiterung fehlt in den Standard-Repositories, daher gibt es kein
+  Tray-Symbol; Restzeit und Chat über „KidCTL“ in der Anwendungsübersicht.
 - **GNOME:** keine automatische Anmeldung (GDM-Autologin) für Kinder – bei aktiver Login-Sperre bliebe der
   Bildschirm schwarz. Das WebUI meldet eine solche Einstellung unter „Integrität“.
 - **Ubuntu:** „Dateien“ (Nautilus) ist immer erlaubt, weil Ubuntus Desktop-Symbole es brauchen.
@@ -81,7 +88,7 @@ steht im README.
   `snap run --shell` bzw. `flatpak run --command`). Flatpak-Apps, die das Kind nur für sich installiert
   (`flatpak --user`), werden nicht unterstützt.
 - **Updates:** Der Agent aktualisiert sich unter Linux nicht selbst, sondern mit den normalen Systemupdates
-  (Pacman bzw. apt).
+  (Pacman, apt, dnf bzw. zypper).
 - **Widgets und Erweiterungen:** Plasma-Widgets und GNOME-Erweiterungen, die das Kind selbst installiert, laufen
   in der Desktop-Oberfläche und sind keine Programmstarts. Zeitlimit, Website-Filter und Abmeldung umgehen sie
   nicht.

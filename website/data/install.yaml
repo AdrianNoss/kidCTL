@@ -16,11 +16,15 @@
     de: |-
       sudo pacman -S kidctl kidctl-plasma    # Arch (bzw. kidctl-gnome)
       sudo apt install kidctl kidctl-gnome   # Debian/Ubuntu (bzw. kidctl-plasma)
+      sudo dnf install kidctl                # Fedora
+      sudo zypper install kidctl kidctl-plasma   # openSUSE
       sudo kidctl enroll https://kids.example.org <KOPPLUNGSCODE>
       sudo systemctl enable --now kidctl-agent.service
     en: |-
       sudo pacman -S kidctl kidctl-plasma    # Arch (or kidctl-gnome)
       sudo apt install kidctl kidctl-gnome   # Debian/Ubuntu (or kidctl-plasma)
+      sudo dnf install kidctl                # Fedora
+      sudo zypper install kidctl kidctl-plasma   # openSUSE
       sudo kidctl enroll https://kids.example.org <PAIRING-CODE>
       sudo systemctl enable --now kidctl-agent.service
 - title: { de: "Windows-Kinderrechner", en: "Windows child's computer" }

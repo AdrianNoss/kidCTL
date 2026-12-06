@@ -27,6 +27,10 @@ sudo pacman -S kidctl kidctl-gnome    # GNOME
 # Debian, Ubuntu, Mint, Pop!_OS
 sudo apt install kidctl kidctl-gnome  # GNOME (Ubuntu, Debian, Pop!_OS 22.04)
 sudo apt install kidctl kidctl-plasma # KDE Plasma (Kubuntu)
+# Fedora (kidctl-plasma bzw. kidctl-gnome kommen automatisch mit)
+sudo dnf install kidctl
+# openSUSE Tumbleweed, Leap 16
+sudo zypper install kidctl kidctl-plasma   # KDE Plasma
 ```
 
 Den Fingerabdruck zeigt `kidctl-repo-key.sh` beim Anlegen des Schlüssels (siehe
@@ -36,7 +40,9 @@ Das Skript erkennt die Distribution: Unter Arch prüft es den heruntergeladenen 
 vertraut ihm lokal (`pacman-key --lsign-key`) und trägt `[kidctl]` mit `SigLevel = Required DatabaseRequired` in
 `/etc/pacman.conf` ein (Sicherung `pacman.conf.kidctl.bak`), unter
 Debian/Ubuntu legt es den Schlüssel nach `/etc/apt/keyrings/kidctl.asc` und das Repository nach
-`/etc/apt/sources.list.d/kidctl.sources`. Updates kommen danach mit dem normalen Systemupdate
+`/etc/apt/sources.list.d/kidctl.sources`, unter Fedora und openSUSE importiert es den Schlüssel
+(`/etc/pki/rpm-gpg/RPM-GPG-KEY-kidctl`) und legt `kidctl.repo` in `/etc/yum.repos.d` bzw. `/etc/zypp/repos.d` an
+(Signaturprüfung für Pakete und Metadaten). Updates kommen danach mit dem normalen Systemupdate
 (auch über die automatischen Updates von Ubuntu).
 
 **Debian/Ubuntu – Besonderheiten:**
@@ -51,6 +57,21 @@ Debian/Ubuntu legt es den Schlüssel nach `/etc/apt/keyrings/kidctl.asc` und das
   laufend im Hintergrund.
 - **Steam** aus Ubuntus Paket `steam-installer` (`/usr/games/steam`) legt seine Bibliothek wie unter Arch
   unter `/srv/steam/<child>` ab (`~/.steam/debian-installation` ist ein Verweis dorthin).
+
+**Fedora und openSUSE – Besonderheiten** (neu – Rückmeldungen willkommen):
+
+- Unterstützt: Fedora 44/45 (KDE-Edition und Workstation), openSUSE Tumbleweed und Leap 16, jeweils 64-Bit-PCs.
+- **SELinux bleibt im Modus Enforcing – bitte nicht abschalten.** Das Paket `kidctl-selinux` (kommt automatisch mit)
+  bringt ein kleines Policy-Modul für KidCTL mit. Meldungen findet `sudo ausearch -m avc -ts recent`.
+- **Login-Sperre:** Unter Fedora legt KidCTL das authselect-Profil `custom/kidctl` auf Basis des bisherigen Profils an
+  (gewählte Funktionen bleiben); beim Entfernen wählt es das alte Profil wieder. Wer danach mit `authselect select`
+  ein anderes Profil wählt, schaltet die Sperre ab – das WebUI meldet das unter „Integrität“. Unter openSUSE wird
+  `/etc/pam.d/common-account` eine kleine Hülle um das von `pam-config` verwaltete `common-account-pc`;
+  `pam-config` funktioniert weiter und warnt nur, dass `common-account` kein Verweis mehr ist.
+- **Fedora KDE** nutzt den Plasma Login Manager statt SDDM: Die Sperre greift, er zeigt aber nur „Anmeldung
+  fehlgeschlagen“ ohne den Hinweis von KidCTL. Das SDDM-Theme aus `kidctl-plasma` wirkt nur mit SDDM (openSUSE).
+- **openSUSE mit GNOME:** Die AppIndicator-Erweiterung fehlt in den Standard-Repositories; ohne sie gibt es kein
+  Tray-Symbol, Restzeit und Chat bleiben über „KidCTL“ in der Anwendungsübersicht erreichbar.
 
 Sind beide Desktops installiert, beide Pakete installieren. Das Skript bricht ab, wenn der Schlüssel
 nicht zum Fingerabdruck passt. Bei der Installation trägt `kidctl` die Login-Sperre in

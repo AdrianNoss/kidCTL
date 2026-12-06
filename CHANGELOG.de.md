@@ -12,6 +12,13 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
   *Einstellungen → Benachrichtigungen*.
 - **Server:** Öffentlicher Changelog auf der Projektseite; der Reiter *Info* und der Hinweis „Neu in Version …“
   verlinken „Alle Änderungen“.
+- **Linux:** Kinderrechner mit Fedora 44/45 (KDE, Workstation) und openSUSE Tumbleweed/Leap 16 (neu – Rückmeldungen
+  willkommen): RPM-Pakete aus dem eigenen signierten Repository, SELinux bleibt im Modus Enforcing.
+
+### Fixes
+
+- **Linux:** Beim Entfernen von kidctl bleibt `/var/tmp` nicht mehr ohne Ausführrechte, wenn der Paketmanager es
+  gerade nutzt.
 
 ## 0.51.0 – 2026-12-06
 

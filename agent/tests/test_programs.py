@@ -270,10 +270,10 @@ def test_closure_and_base_paths():
         "plasma-desktop", "plasma-workspace", "kwin-git", "bash"}
     files = ["/usr/bin/plasmashell", "/usr/bin/bash", "/usr/bin/python3.14", "/usr/lib/libx.so.1",
              "/usr/lib/kf6/kioworker", "/usr/bin/systemsettings", "/usr/share/doc/x", "/usr/lib/ld-linux-x86-64.so.2",
-             "/usr/bin/konsole"]
+             "/usr/bin/konsole", "/usr/lib64/kconf_update_bin/gtk_theme", "/usr/lib64/libx.so.1"]
     base = programs.base_paths(files, app_exes={"/usr/bin/systemsettings"},
                                excludes=programs.BUILTIN_EXCLUDE + ["/usr/bin/konsole"])
-    assert base == {"/usr/bin/plasmashell", "/usr/lib/kf6/kioworker"}
+    assert base == {"/usr/bin/plasmashell", "/usr/lib/kf6/kioworker", "/usr/lib64/kconf_update_bin/gtk_theme"}
 
 
 def test_excludes_beat_base_but_not_parents():

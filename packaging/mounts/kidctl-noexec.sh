@@ -42,7 +42,8 @@ case "$CMD" in
     for d in "${DIRS[@]}"; do
       is_mountpoint "$d" || continue
       if [[ "$d" == /var/tmp ]] && [[ "$(findmnt -n -o SOURCE --mountpoint "$d")" == *"[/var/tmp]" ]]; then
-        run umount "$d"    # unser Bind-Mount
+        # unser Bind-Mount; belegt (z. B. Paketmanager beim Entfernen von kidctl) -> lazy aushängen
+        run umount "$d" || run umount -l "$d"
       elif has_noexec "$d"; then
         run mount -o remount,exec "$d"
       fi

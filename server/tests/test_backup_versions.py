@@ -136,3 +136,13 @@ def test_latest_version_from_apt_pool(tmp_path):
     for n in ("kidctl_0.28.0-1_amd64.deb", "kidctl-gnome_0.30.0-1_all.deb"):
         (pool / n).write_text("")
     assert versions.latest(repo).version == "0.28.0"   # Desktop-Pakete zählen nicht
+
+
+def test_latest_version_from_rpm_repo(tmp_path):
+    repo = _repo(tmp_path, "kidctl-0.27.0-1-any.pkg.tar.zst")
+    (repo / "rpm" / "repodata").mkdir(parents=True)
+    for n in ("kidctl-0.28.0-1.noarch.rpm", "kidctl-selinux-0.30.0-1.noarch.rpm", "kidctl-gnome-0.30.0-1.noarch.rpm"):
+        (repo / "rpm" / n).write_text("")
+    assert versions.latest(repo).version == "0.28.0"   # Unterpakete zählen nicht
+    (repo / "rpm" / "kidctl-0.29.0~dev12-1.noarch.rpm").write_text("")
+    assert versions.latest(repo).version == "0.29.0dev12"

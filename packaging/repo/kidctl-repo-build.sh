@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Pakete bauen (kidctl, kidctl-plasma, kidctl-gnome), signieren und ins lokale Repo aufnehmen (Datenbank
-# ebenfalls signiert). Zusätzlich .deb-Pakete für Debian/Ubuntu und ein signiertes APT-Repo unter repo/deb.
+# ebenfalls signiert). Zusätzlich .deb-Pakete für Debian/Ubuntu und ein signiertes APT-Repo unter repo/deb sowie
+# .rpm-Pakete für Fedora/openSUSE (einzeln signiert) und ein RPM-Repo unter repo/rpm (repomd.xml signiert).
+# Lokaler Bau der .rpm: rpmbuild oder podman (Fedora-Container); Signieren braucht rpmsign und createrepo_c
+# (Arch: sudo pacman -S rpm-tools createrepo_c).
 #
 #   kidctl-repo-build.sh [--apply] [--ci [LAUF-ID]]
 #
-# --ci: nicht lokal bauen, sondern die Pakete aus GitHub Actions (Workflow release.yml, Artefakt kidctl-linux)
+# --ci: nicht lokal bauen, sondern die Pakete aus GitHub Actions (Workflow release.yml, Artefakte kidctl-linux
+# und kidctl-rpm)
 # holen – Lauf zum Tag v<Version>, sonst der neueste erfolgreiche – und hier signieren. Braucht die gh CLI.
 #
 # --dev (nur mit --ci): Paketkanal der Testinstanz – Pakete aus prerelease.yml (neuester erfolgreicher Lauf auf dev),
@@ -49,6 +53,7 @@ if (( CI )); then
     [[ -n "$CI_RUN" ]] || die "kein erfolgreicher Lauf von $WORKFLOW"
   fi
   run gh run download "$CI_RUN" -R "$GITHUB_REPO" -n kidctl-linux -D "$build/ci"
+  run gh run download "$CI_RUN" -R "$GITHUB_REPO" -n kidctl-rpm -D "$build/ci/rpm"
   if [[ "$CHANNEL" == dev ]]; then
     # Vorab-Version steht nur im Bau – aus dem Paketnamen lesen (kidctl-0.48.0dev312-1-any.pkg.tar.zst)
     if (( APPLY )); then
@@ -82,6 +87,15 @@ run cp "$REPO_HOME/$PUBKEY_NAME" "$REPO_DIR/$PUBKEY_NAME"
 # Debian/Ubuntu: .deb (ohne dpkg gebaut) und APT-Repo, signiert mit demselben Schlüssel
 if (( CI )); then debs="$build/ci/deb"; else debs="$build/deb"; run python3 "$HERE/../debian/build-deb.py" "$debs"; fi
 run python3 "$HERE/../debian/apt-repo.py" "$debs" "$REPO_DIR/deb" --key "$fpr"
+# Fedora/openSUSE: .rpm (CI: Fedora-Container) und RPM-Repo, signiert mit demselben Schlüssel
+if (( CI )); then
+  rpms="$build/ci/rpm"
+else
+  rpms="$build/rpm"
+  container=(); command -v rpmbuild >/dev/null || container=(--container)
+  run python3 "$HERE/../rpm/build-rpm.py" "$rpms" "${container[@]}"
+fi
+run python3 "$HERE/../rpm/rpm-repo.py" "$rpms" "$REPO_DIR/rpm" --key "$fpr"
 # Einrichtungsskript für Kinderrechner mit ausliefern (…/repo/kidctl-repo-client.sh)
 run install -m644 "$HERE/kidctl-repo-client.sh" "$REPO_DIR/kidctl-repo-client.sh"
 (( APPLY )) && { echo "Repo:"; ls -1 "$REPO_DIR"; }

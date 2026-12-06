@@ -19,7 +19,21 @@ CMD="${1:-}"
 [[ "${2:-}" == "--apply" ]] && APPLY=1
 
 die() { echo "Fehler: $*" >&2; exit 1; }
+# openSUSE: ohne /etc/nsswitch.conf gilt die Vorgabe /usr/etc/nsswitch.conf – nur kopieren, wenn sie „resolve“ nutzt
+VENDOR="${KIDCTL_NSSWITCH_VENDOR:-/usr/etc/nsswitch.conf}"
+if [[ ! -f "$FILE" && -f "$VENDOR" ]]; then
+  if [[ "$CMD" == install ]] && grep -qE '^hosts:.*[[:space:]]resolve' "$VENDOR"; then
+    if (( APPLY )); then cp -a "$VENDOR" "$FILE"; else echo "[dry-run] $VENDOR nach $FILE kopieren"; FILE="$VENDOR"; fi
+  else
+    echo "Keine Änderung nötig ($VENDOR: $(grep '^hosts:' "$VENDOR" || echo 'ohne hosts:'))."; exit 0
+  fi
+fi
 [[ -f "$FILE" ]] || die "$FILE nicht gefunden"
+# Fedora: authselect verwaltet die Datei (Verweis nach /etc/authselect) – „resolve“ entfernt dort das Profil
+# custom/kidctl (kidctl-pam.sh), eine Änderung hier würde beim nächsten authselect-Lauf überschrieben
+if [[ -L "$FILE" && "$(readlink -f "$FILE")" == /etc/authselect/* ]]; then
+  echo "Von authselect verwaltet ($(readlink -f "$FILE")) – nichts zu tun."; exit 0
+fi
 
 installed() { grep -q "^$MARK" "$FILE"; }
 

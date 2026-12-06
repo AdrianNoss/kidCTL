@@ -9,6 +9,11 @@
   text:
     de: "Debian 13, Ubuntu 24.04/26.04 und darauf aufbauend (Kubuntu, Mint, Pop!_OS) mit GNOME oder Plasma unter Wayland, amd64."
     en: "Debian 13, Ubuntu 24.04/26.04 and derivatives (Kubuntu, Mint, Pop!_OS) with GNOME or Plasma on Wayland, amd64."
+- icon: linux
+  name: { de: "Fedora und openSUSE", en: "Fedora and openSUSE" }
+  text:
+    de: "Neu – Rückmeldungen willkommen: Fedora 44/45 (KDE, Workstation) und openSUSE Tumbleweed/Leap 16 mit SELinux im Modus Enforcing, amd64. Pakete aus deinem signierten RPM-Repository."
+    en: "New – feedback welcome: Fedora 44/45 (KDE, Workstation) and openSUSE Tumbleweed/Leap 16 with SELinux in enforcing mode, amd64. Packages from your own signed RPM repository."
 - icon: windows
   name: { de: "Windows 10 und 11", en: "Windows 10 and 11" }
   text:

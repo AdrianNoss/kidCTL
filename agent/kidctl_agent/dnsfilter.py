@@ -178,7 +178,11 @@ def upstreams() -> list[str]:
 
 def unbound_conf(port: int, web: p.WebFilter, zones_file: str, log_file: str = "") -> str:
     """``log_file``: lokale Aktionen (Treffer der Zonen) dorthin statt ins Journal – der Agent liest
-    daraus gesperrte Anfragen und leert die Datei (erlaubte Anfragen werden nie gespeichert)."""
+    daraus gesperrte Anfragen und leert die Datei (erlaubte Anfragen werden nie gespeichert).
+
+    ``access-control`` erlaubt jede Absenderadresse: Der Resolver lauscht nur auf Loopback (von außen nicht
+    erreichbar). Ohne systemd-resolved-Stub (openSUSE: Nameserver direkt in resolv.conf) behält eine per nftables
+    umgeleitete Anfrage die Adresse der Netzwerkkarte als Absender – mit „nur 127.0.0.0/8“ käme REFUSED."""
     fwd = "\n".join(f"  forward-addr: {a}" for a in upstreams())
     logging_ = (f'  use-syslog: no\n  logfile: "{log_file}"\n  log-local-actions: yes\n'
                 if log_file else "  use-syslog: yes\n")
@@ -196,8 +200,8 @@ server:
 {logging_}  verbosity: 0
   module-config: "iterator"
   do-not-query-localhost: no
-  access-control: 127.0.0.0/8 allow
-  access-control: ::1/128 allow
+  access-control: 0.0.0.0/0 allow
+  access-control: ::/0 allow
   hide-identity: yes
   hide-version: yes
 {root}  include: "{zones_file}"
