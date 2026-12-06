@@ -4434,3 +4434,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-06: Release 0.51.0 vorbereitet (Adrian hat dev getestet). 0.50 wurde nicht separat veröffentlicht; 0.51.0
   enthält USB-Datenträger, K6 Aufgaben, K13 Vertrauensmodus, Einstellungs-Reiter, Sponsoring-Links und Nintendo
   Phase 2. Version, Release Notes, News, Roadmap (alle fünf Einträge `done`, Version 0.51).
+- 2026-12-06: OpenSSF Best Practices erreicht „passing“ (Projekt 16981, Badge in README/Website seit 1e367a1).
+  Damit sind Scorecard, Best Practices und monatlicher Web-Scan umgesetzt; Roadmap `security-checks` → `done`.
+  internet.nl/SSL Labs bleiben „später“.

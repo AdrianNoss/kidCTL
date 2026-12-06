@@ -105,7 +105,7 @@
     de: "Eltern melden sich per Fingerabdruck, Gesicht oder Geräte-PIN an – Passwort und Authenticator bleiben als Weg erhalten."
     en: "Parents sign in with fingerprint, face or device PIN – password and authenticator remain available."
 - id: security-checks
-  status: in_progress
+  status: done
   title: { de: "Automatisch geprüft", en: "Automatically checked" }
   text:
     de: "Regelmäßige automatische Prüfungen (OpenSSF Scorecard, Webserver-Scans) mit öffentlich einsehbaren Ergebnissen."
