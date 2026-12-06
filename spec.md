@@ -755,6 +755,51 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
   eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
   Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
+## Öffentlicher Changelog (entschieden 2026-12-06 per /grill-me, Ziel 0.52)
+
+Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Anlass: Der GitHub-Release-Text von 0.51.0 enthielt
+nur eine interne Spec-Zeile.
+
+- **Dateien:** `CHANGELOG.md` (EN) und `CHANGELOG.de.md` im Repo-Wurzelverzeichnis, gleicher Inhalt. Oben
+  `## Unreleased`, darunter je Version `## X.Y.Z – JJJJ-MM-TT` mit den Abschnitten **Features** und **Fixes**.
+- **Website:** eigene Seite „Changelog“ (DE/EN), aus den Dateien erzeugt, verlinkt von „Releases“ und im Footer
+  *(Entscheidung Claude)*. Die WebUI verlinkt im Reiter *Info* und im Hinweis „Neu in Version …“ („Alle Änderungen“)
+  *(Entscheidung Claude)*.
+- **GitHub-Release:** `packaging/repo/kidctl-release.sh` übernimmt den englischen Abschnitt der Version statt der
+  Spec-Zeilen, mit Link auf den deutschen Changelog.
+- **Umfang:** jede getaggte Version ab 0.32.7, über die Tags exakt rekonstruiert; davor ein Sammelblock
+  „0.1–0.32: erste Entwicklung“ mit den Kernfunktionen.
+- **Stil:** eine Zeile je Änderung, für Self-Hoster verständlich, mit Bereichspräfix (**Server**, **Linux**,
+  **Windows**, **Tray**). Nicht aufgenommen: reine Umbauten, Tests, CI, Doku-Korrekturen. Dependabot-Updates gesammelt
+  in einer Zeile. Sicherheitsfixes erst ab Veröffentlichung, unter Fixes mit Präfix „**Sicherheit:**“ und Link aufs
+  Advisory – vorher auch nicht unter „Unreleased“.
+- **Pflege:** Jeder Commit mit relevanter Änderung trägt im selben Commit eine Zeile unter `Unreleased` ein (DE+EN);
+  beim Übergang nach `main` wird daraus die Version. Regel in `CLAUDE.md`; `dev/check_docs_parity.py` prüft DE/EN je
+  Version und Abschnitt auf gleiche Eintragszahl. Der Spec-Changelog bleibt internes Entwicklungsprotokoll.
+
+## Fedora und openSUSE (entschieden 2026-12-06 per /grill-me, Ziel nach dem Changelog)
+
+Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Roadmap `rpm-distros`.
+
+- **Versionen:** Fedora in den beiden unterstützten Versionen (derzeit 44/45) als KDE-Edition und Workstation (GNOME);
+  openSUSE Tumbleweed und Leap 16; nur amd64. Leap 16 fällt raus, falls PySide6 oder pydantic 2 dort nicht sauber
+  aus den offiziellen Repos kommen – dann Rückfrage an Adrian.
+- **SELinux bleibt Enforcing.** Unterpaket `kidctl-selinux` mit eigenem, minimalem Policy-Modul (Dateikontexte und
+  nötige Regeln für unbound, PAM unter `xdm_t`, Socket), per `audit2allow` in der VM ermittelt und von Hand gekürzt;
+  beim Installieren geladen, beim Entfernen entladen. Doku sagt ausdrücklich: läuft mit Enforcing, nicht abschalten.
+- **Pakete:** `kidctl.spec` + `packaging/rpm/build-rpm.py`, Bau in CI im Fedora-Container, `noarch`, fehlende
+  Bibliotheken mitgeliefert wie bei Debian. RPM-Repo unter `/repo/rpm/` im eigenen Stack (`createrepo_c`), Signatur
+  lokal im Release-Skript (OpenPGP; Schlüssel erzeugt nur Adrian). `kidctl-repo-client.sh` erkennt dnf/zypper. Keine
+  fremden Build-Dienste (COPR/OBS).
+- **Technik** *(Entscheidung Claude)*: PAM über `authselect` (Fedora) bzw. `pam-config` (openSUSE) statt Dateien direkt
+  zu ändern; eigene nftables-Tabelle neben firewalld; eigene `base-programs.txt` je Familie; unbound-/Pfadunterschiede.
+- **Tests (VM):** Fedora KDE und Tumbleweed KDE voll (Installation aus dem Repo, Kopplung, Kontingent/Abmeldung,
+  Zeitfenster, PAM-Sperre, DNS-Filter, Programmsperre, `noexec`-Spieleordner, USB-Sperre, Tray, Update, Deinstallation)
+  ohne AVC-Meldungen; Fedora Workstation die GNOME-Punkte (Tray-Erweiterung, GDM-PAM, Sperrbildschirm); Leap 16
+  Stichprobe (Installation, Kopplung, Kontingent, DNS-Filter). Danach echte Hardware durch Adrian.
+- **Ankündigung:** gleichrangig in README, Website und `docs/child-linux*.md`; im ersten Release mit Hinweis „neu –
+  Rückmeldungen willkommen“, der mit dem nächsten Release entfällt.
+
 ## Benachrichtigungskanäle (ntfy, Matrix, Webhook) (entschieden 2026-12-06 per /grill-me, umgesetzt 2026-12-06, Ziel 0.52)
 
 Roadmap `alert-channels`. Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Web Push bleibt unverändert
@@ -1968,6 +2013,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Aufgaben → Zeit verdienen:** entschieden, siehe „Aufgaben → Zeit verdienen (K6)“ (Ziel jetzt 0.50).
 - **Vertrauensmodus** (früher „Weich-Modus“): entschieden, siehe „Vertrauensmodus (K13)“ (Ziel jetzt 0.50).
 - **Weitere Alarmkanäle:** entschieden, siehe „Benachrichtigungskanäle (ntfy, Matrix, Webhook)“ (Ziel 0.52).
+- **Fedora und openSUSE** (Roadmap `rpm-distros`): entschieden, siehe „Fedora und openSUSE“.
 - **Cinnamon und COSMIC** (Roadmap `desktops`).
 
 **Geplant (ohne Version):**
@@ -4502,3 +4548,5 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   (Test- und Ereignisnachricht angekommen, Titel/Klick-Link/Tag korrekt); SaaS-Pfad mit IP-Pinning per TLS gegen
   ntfy.sh zugestellt, `http`/`localhost` abgewiesen. Design-Review der Einstellungsseite (hell/dunkel, mobil/Desktop,
   Formularzustände). Nicht getestet: echter Matrix-Homeserver (nur Anfrageformat im Test).
+- 2026-12-06: Öffentlicher Changelog (DE/EN, Features/Fixes) und Fedora/openSUSE per /grill-me entschieden; siehe
+  die gleichnamigen Abschnitte. Roadmap: `changelog` und `rpm-distros` neu.

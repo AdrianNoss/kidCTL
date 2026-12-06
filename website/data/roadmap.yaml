@@ -117,6 +117,18 @@
   text:
     de: "Spiele aus Lutris und Bottles (Wine) als Spiele erkennen."
     en: "Detect games from Lutris and Bottles (Wine) as games."
+- id: changelog
+  status: in_progress
+  title: { de: "Öffentlicher Changelog", en: "Public changelog" }
+  text:
+    de: "Alle Features und Fixes jeder Version auf Deutsch und Englisch nachlesen."
+    en: "Read every feature and fix of each version in English and German."
+- id: rpm-distros
+  status: planned
+  title: { de: "Fedora und openSUSE", en: "Fedora and openSUSE" }
+  text:
+    de: "Kinderrechner mit Fedora (KDE, GNOME) und openSUSE Tumbleweed/Leap, mit SELinux."
+    en: "Children's computers with Fedora (KDE, GNOME) and openSUSE Tumbleweed/Leap, with SELinux."
 - id: desktops
   status: planned
   title: { de: "Weitere Linux-Desktops", en: "More Linux desktops" }
