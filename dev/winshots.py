@@ -54,7 +54,7 @@ now = datetime.now(timezone.utc)
 def state(**kw):
     base = dict(restricted=True, child_name="Lisa", allowed=True, remaining_seconds=42 * 60, used_seconds=78 * 60,
                 allowed_minutes=120, window_start=time(8), window_end=time(20), online=True,
-                game_limit_minutes=60, game_used_seconds=35 * 60)
+                game_limit_minutes=60, game_used_seconds=35 * 60, switch_seconds=20 * 60)
     base.update(kw)
     return t.TrayState(**base)
 
