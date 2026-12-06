@@ -13,7 +13,8 @@
 #   vm.sh snapshots
 #
 # Ändernde Befehle laufen ohne --apply nur als Dry-Run.
-# Umgebung: KIDCTL_VM_DISTRO (arch | ubuntu, Standard arch),
+# Umgebung: KIDCTL_VM_DISTRO (arch | ubuntu | debian | ubuntu26 | fedora-kde | fedora-ws | tumbleweed | leap16,
+#           Standard arch; KIDCTL_VM_FEDORA: 44 oder 45),
 #           KIDCTL_VM_DIR (Standard ~/.local/share/kidctl-vm bzw. ~/.local/share/kidctl-vm-<distro>),
 #           KIDCTL_VM_RAM (8G), KIDCTL_VM_CPUS (4), KIDCTL_VM_DISK (40G),
 #           KIDCTL_VM_SSH_PORT (2222 Arch, 2223 Ubuntu)
@@ -52,6 +53,34 @@ case "$DISTRO" in
     SUM_URL="https://cloud-images.ubuntu.com/resolute/current/SHA256SUMS"
     PROVISION="provision-minimal.sh"
     ADMIN_GROUP="sudo" ;;
+  # RPM-Distributionen (packaging/rpm): Variante steuert provision-rpm.sh
+  fedora-kde|fedora-ws)
+    FEDORA_VER="${KIDCTL_VM_FEDORA:-$([[ "$DISTRO" == fedora-kde ]] && echo 45 || echo 44)}"
+    VM_DIR="${KIDCTL_VM_DIR:-$HOME/.local/share/kidctl-vm-$DISTRO}"
+    SSH_PORT="${KIDCTL_VM_SSH_PORT:-$([[ "$DISTRO" == fedora-kde ]] && echo 2230 || echo 2231)}"
+    case "$FEDORA_VER" in
+      44) FEDORA_IMG="Fedora-Cloud-Base-Generic-44-1.7.x86_64.qcow2"; FEDORA_SUM="Fedora-Cloud-44-1.7-x86_64-CHECKSUM" ;;
+      45) FEDORA_IMG="Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2"; FEDORA_SUM="Fedora-Cloud-45-1.4-x86_64-CHECKSUM" ;;
+      *) echo "Unbekannte Fedora-Version: $FEDORA_VER" >&2; exit 1 ;;
+    esac
+    IMG_URL="https://dl.fedoraproject.org/pub/fedora/linux/releases/$FEDORA_VER/Cloud/x86_64/images/$FEDORA_IMG"
+    SUM_URL="https://dl.fedoraproject.org/pub/fedora/linux/releases/$FEDORA_VER/Cloud/x86_64/images/$FEDORA_SUM"
+    PROVISION="provision-rpm.sh"
+    ADMIN_GROUP="wheel" ;;
+  tumbleweed)
+    VM_DIR="${KIDCTL_VM_DIR:-$HOME/.local/share/kidctl-vm-tumbleweed}"
+    SSH_PORT="${KIDCTL_VM_SSH_PORT:-2232}"
+    IMG_URL="https://download.opensuse.org/tumbleweed/appliances/openSUSE-Tumbleweed-Minimal-VM.x86_64-Cloud.qcow2"
+    SUM_URL="$IMG_URL.sha256"
+    PROVISION="provision-rpm.sh"
+    ADMIN_GROUP="wheel" ;;
+  leap16)
+    VM_DIR="${KIDCTL_VM_DIR:-$HOME/.local/share/kidctl-vm-leap16}"
+    SSH_PORT="${KIDCTL_VM_SSH_PORT:-2233}"
+    IMG_URL="https://download.opensuse.org/distribution/leap/16.0/appliances/Leap-16.0-Minimal-VM.x86_64-Cloud.qcow2"
+    SUM_URL="$IMG_URL.sha256"
+    PROVISION="provision-rpm.sh"
+    ADMIN_GROUP="wheel" ;;
   *) echo "Unbekannte Distribution: $DISTRO" >&2; exit 1 ;;
 esac
 RAM="${KIDCTL_VM_RAM:-8G}"
@@ -114,6 +143,7 @@ render_user_data() {
       -e "s|@ADMIN_HASH@|$admin_hash|" \
       -e "s|@KIND_HASH@|$kind_hash|" \
       -e "s|@PROVISION_B64@|$prov|" \
+      -e "s|@VARIANT@|$DISTRO|" \
       "$HERE/user-data.tmpl"
 }
 
@@ -131,9 +161,10 @@ cmd_create() {
     run curl -fsSL -o "$BASE.SHA256" "$SUM_URL"
     if (( APPLY )); then
       local want got
-      # Zeile zum Image (Arch: eine Zeile, Ubuntu: „<hash> *<datei>“, Debian: SHA512SUMS)
-      want="$(awk -v f="$(basename "$IMG_URL")" '{n=$2; sub(/^\*/, "", n)} n==f {print $1; exit}' "$BASE.SHA256")"
-      [[ -n "$want" ]] || want="$(awk 'NR==1 {print $1}' "$BASE.SHA256")"
+      # Zeile zum Image (Arch: eine Zeile, Ubuntu: „<hash> *<datei>“, Debian: SHA512SUMS,
+      # Fedora: „SHA256 (<datei>) = <hash>“, openSUSE: eine Zeile mit versioniertem Namen)
+      want="$(grep -F "$(basename "$IMG_URL")" "$BASE.SHA256" | grep -v '^#' | grep -oE '[0-9a-f]{128}|[0-9a-f]{64}' | head -1 || true)"
+      [[ -n "$want" ]] || want="$(grep -v '^#' "$BASE.SHA256" | grep -oE '[0-9a-f]{128}|[0-9a-f]{64}' | head -1)"
       if (( ${#want} == 128 )); then got="$(sha512sum "$BASE.part" | awk '{print $1}')"   # Debian: SHA512SUMS
       else got="$(sha256sum "$BASE.part" | awk '{print $1}')"; fi
       [[ "$want" == "$got" ]] || die "Prüfsumme stimmt nicht ($got != $want)"

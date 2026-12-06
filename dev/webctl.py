@@ -22,7 +22,7 @@ an (TOTP aus ~/.local/share/kidctl-dev/secret.txt) und merkt sich die Session.
 import json
 import os
 import re
-import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -43,13 +43,15 @@ def client() -> httpx.Client:
     c = httpx.Client(base_url=B, cookies=json.loads(JAR.read_text()) if JAR.exists() else {},
                      headers={"Accept-Language": "de"})
     if c.get("/", follow_redirects=False).status_code != 200:
-        con = sqlite3.connect(D / "data" / "kidctl.db")
-        con.execute("update parent set totp_last_step=0")  # Replay-Schutz für wiederholte Test-Logins
-        con.commit()
+        # Replay-Schutz für wiederholte Test-Logins (Datenbank im Podman-Container kidctl-pg, dev/devserver.sh)
+        subprocess.run(["podman", "exec", "kidctl-pg", "psql", "-q", "-U", "kidctl", "-d", "kidctl", "-c",
+                        "update parent set totp_last_step=0"], check=True, capture_output=True)
         secret = (D / "secret.txt").read_text().split()[-1]
+        # zweistufig: Passwort, dann Authenticator-Code
         c.post("/login", data={"csrf_token": tok(c.get("/login").text), "username": "mama",
-                               "password": "ein-langes-passwort", "totp": pyotp.TOTP(secret).now()})
-        JAR.write_text(json.dumps(dict(c.cookies)))
+                               "password": "ein-langes-passwort"})
+        c.post("/login/code", data={"csrf_token": tok(c.get("/login/code").text), "totp": pyotp.TOTP(secret).now()})
+        JAR.write_text(json.dumps({ck.name: ck.value for ck in c.cookies.jar}))
     return c
 
 

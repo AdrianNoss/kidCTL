@@ -59,7 +59,7 @@ Pakete aus dem Repo bauen und installieren: `kidctl`, `kidctl-plasma` und `kidct
 `packaging/arch/README.md`). Keine automatische Anmeldung für `kind` unter GDM lassen – bei
 Login-Sperre bleibt GDM sonst schwarz.
 
-## Debian/Ubuntu-VMs
+## Debian-, Ubuntu-, Fedora- und openSUSE-VMs
 
 `KIDCTL_VM_DISTRO` wählt die VM (eigener Ordner, eigener SSH-Port):
 
@@ -69,12 +69,20 @@ Login-Sperre bleibt GDM sonst schwarz.
 | `ubuntu` | Ubuntu 24.04 + GNOME (Snapshot `basis`), zusätzlich Plasma/SDDM | 2223 | `.deb`, vollständige Tests |
 | `debian` | Debian 13 ohne Oberfläche | 2224 | Kurztest Installation/Agent |
 | `ubuntu26` | Ubuntu 26.04 ohne Oberfläche | 2225 | Kurztest Installation/Agent |
+| `fedora-kde` | Fedora 45 KDE-Edition (Plasma Login Manager), SELinux Enforcing | 2230 | RPM, vollständige Tests |
+| `fedora-ws` | Fedora 44 Workstation (GNOME) | 2231 | RPM, GNOME-Punkte |
+| `tumbleweed` | openSUSE Tumbleweed + Plasma/SDDM, SELinux Enforcing | 2232 | RPM, vollständige Tests |
+| `leap16` | openSUSE Leap 16 ohne Oberfläche | 2233 | Kurztest Installation/Agent |
 
 ```bash
 KIDCTL_VM_DISTRO=ubuntu dev/vm/vm.sh create --apply   # Provisionierung: provision-ubuntu.sh
 KIDCTL_VM_DISTRO=ubuntu dev/vm/vm.sh start --headless
 KIDCTL_VM_DISTRO=debian KIDCTL_VM_RAM=2G dev/vm/vm.sh start --headless   # provision-minimal.sh
 ```
+
+Fedora/openSUSE provisioniert `provision-rpm.sh` (Variante über `KIDCTL_VM_VARIANT`, Fedora-Version über
+`KIDCTL_VM_FEDORA`). Der SDDM-Greeter (Xorg) von Tumbleweed nahm in der VM keine Eingaben an – Plasma-Tests dort per
+Autologin (`DISPLAYMANAGER_AUTOLOGIN` in `/etc/sysconfig/displaymanager`, nur in der VM).
 
 Die Debian-Cloud-Images haben kein 9p – `.deb`-Dateien per `vm.sh ssh 'cat > /tmp/x.deb' < x.deb` kopieren.
 Die serielle Konsole landet in `<VM-Ordner>/serial.log` (cloud-init-Meldungen).

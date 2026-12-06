@@ -34,4 +34,4 @@ write_files:
     content: @PROVISION_B64@
 
 runcmd:
-  - [bash, -c, "/usr/local/sbin/kidctl-vm-provision --apply 2>&1 | tee /var/log/kidctl-provision.log"]
+  - [bash, -c, "KIDCTL_VM_VARIANT=@VARIANT@ /usr/local/sbin/kidctl-vm-provision --apply 2>&1 | tee /var/log/kidctl-provision.log"]
