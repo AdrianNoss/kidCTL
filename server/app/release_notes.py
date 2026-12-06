@@ -6,6 +6,27 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.51.0",
+        "date": "2026-12-06",
+        "de": [
+            "Aufgaben: Das Kind meldet erledigte Aufgaben in der Kinder-App, ihr bestätigt und schreibt Zeit gut "
+            "(Einstellungen → Familie).",
+            "Vertrauensmodus für ältere Kinder: Ist die Zeit um, gibt es nur Hinweise statt einer Abmeldung. "
+            "USB-Sticks und externe Festplatten lassen sich je Kind sperren.",
+            "Nintendo Switch (experimentell): Die Switch-Zeit zählt jetzt ins Kontingent; auf Wunsch steuert kidCTL "
+            "Limit und Sperre der Konsole.",
+            "Die Einstellungen sind in Reiter aufgeteilt: Familie, Benachrichtigungen, Konto & Daten, Info.",
+        ],
+        "en": [
+            "Chores: the child reports finished chores in the child app, you confirm and add time (Settings → Family).",
+            "Trust mode for older children: when time is up, there are only notices instead of a logout. USB sticks "
+            "and external drives can be blocked per child.",
+            "Nintendo Switch (experimental): Switch time now counts towards the quota; if you like, kidCTL controls "
+            "the console’s limit and lock.",
+            "Settings are split into tabs: Family, Notifications, Account & data, Info.",
+        ],
+    },
+    {
         "version": "0.49.0",
         "date": "2026-11-30",
         "de": [

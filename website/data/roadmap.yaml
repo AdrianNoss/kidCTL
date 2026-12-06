@@ -179,13 +179,15 @@
     de: "Eltern schicken Wünsche für neue Funktionen direkt aus der Weboberfläche an das Entwicklungsteam."
     en: "Parents send wishes for new features to the development team right from the web interface."
 - id: chores
-  status: in_progress
+  status: done
+  version: "0.51"
   title: { de: "Aufgaben gegen Bildschirmzeit", en: "Chores for screen time" }
   text:
     de: "Das Kind meldet erledigte Aufgaben, Eltern bestätigen und schreiben Zeit gut."
     en: "The child reports finished chores, parents confirm and add time."
 - id: soft-mode
-  status: in_progress
+  status: done
+  version: "0.51"
   title: { de: "Vertrauensmodus", en: "Trust mode" }
   text:
     de: "Für ältere Kinder: Ist die Zeit aufgebraucht, gibt es nur Hinweise an Kind und Eltern statt einer Abmeldung. Zeitfenster und Sperrzeiten gelten weiter."
@@ -224,20 +226,21 @@
     de: "Spielzeit, Spiele und Restzeit der Switch je Kind in der Weboberfläche, über die Cloud der Nintendo-App."
     en: "Switch play time, games and remaining time per child in the web interface, via the Nintendo app's cloud."
 - id: nintendo-limits
-  status: in_progress
+  status: done
   version: "0.51"
   title: { de: "Nintendo Switch: Kontingent und Sperren", en: "Nintendo Switch: quota and locking" }
   text:
     de: "Die Switch-Spielzeit zählt ins Tageskontingent des Kindes, und Sperren wirkt auch auf der Switch."
     en: "Switch play time counts towards the child's daily quota, and locking also applies to the Switch."
 - id: usb-media
-  status: in_progress
+  status: done
+  version: "0.51"
   title: { de: "USB-Datenträger sperren", en: "Block USB drives" }
   text:
     de: "USB-Sticks und externe Festplatten sind für Kinder gesperrt, nur von den Eltern erlaubte Geräte funktionieren."
     en: "USB sticks and external hard drives are blocked for children; only devices allowed by parents work."
 - id: settings-layout
-  status: in_progress
+  status: done
   version: "0.51"
   title: { de: "Übersichtlichere Einstellungen", en: "Clearer settings" }
   text:

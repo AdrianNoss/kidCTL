@@ -4431,3 +4431,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Alt-Schema-Datenbank mit Konsole, `alembic check`, Downgrade/Upgrade. Nicht getestet: Schreiben gegen eine echte
   Switch (braucht Adrians ausdrückliches OK; `dev/nintendo_smoke.py` zeigt die Einstellungen nur lesend an),
   Windows-Tray in der VM.
+- 2026-12-06: Release 0.51.0 vorbereitet (Adrian hat dev getestet). 0.50 wurde nicht separat veröffentlicht; 0.51.0
+  enthält USB-Datenträger, K6 Aufgaben, K13 Vertrauensmodus, Einstellungs-Reiter, Sponsoring-Links und Nintendo
+  Phase 2. Version, Release Notes, News, Roadmap (alle fünf Einträge `done`, Version 0.51).
