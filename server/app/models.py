@@ -499,6 +499,27 @@ class PushSubscription(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class NotifyChannel(FamilyScoped, Base):
+    """Weiterer Benachrichtigungskanal eines Elternteils (ntfy, Matrix, Webhook – app.channels).
+
+    Trägt nur die Art des Ereignisses und einen Link, nie Namen. Zugangsdaten, Topic und URL stecken verschlüsselt in
+    ``config`` (JSON): nie im Log, nie im Familien-Export."""
+    __tablename__ = "notify_channel"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    parent_id: Mapped[int] = mapped_column(ForeignKey("parent.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))                      # ntfy | matrix | webhook
+    label: Mapped[str] = mapped_column(Sealed("notify_channel.label"), default="")
+    config: Mapped[str] = mapped_column(Sealed("notify_channel.config"), default="")   # JSON je Typ
+    groups: Mapped[str] = mapped_column(String(64), default="requests,alarms,account")  # Ereignisgruppen
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str] = mapped_column(String(32), default="")   # Fehlerart (http_503, timeout, blocked …)
+    last_error_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    failing_since: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)   # erster Fehler nach Erfolg
+    disabled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)     # „gestört“ (pausiert)
+
+
 class Child(FamilyScoped, Base):
     """Kind – zentrale Einheit, trägt alle Policies."""
     __tablename__ = "child"

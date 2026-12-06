@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import push
+from . import channels, push
 from .config import settings
 from .i18n import _
 
@@ -151,6 +151,7 @@ def check_alarm(now: datetime) -> bool:
     push.send_platform_alert(lambda: _("Datenbank-Backup fehlgeschlagen") if error else _("Datenbank-Backup veraltet"),
                               lambda: error[:250] if error else _("Seit über 2 Tagen kein neues Backup."),
                               url="/settings/konto#backup", tag="backup")
+    channels.notify_platform("backup", "/settings/konto#backup")
     state["alerted"] = True
     _save_state(state)
     log.warning("Backup-Alarm gesendet (%s)", error or "veraltet")

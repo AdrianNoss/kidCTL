@@ -73,6 +73,11 @@ async def _no_nintendo_poll() -> None:
 
 
 _nintendo.run_forever = _no_nintendo_poll
+import app.channels as _channels  # noqa: E402
+
+# Benachrichtigungskanäle: Versand und Wiederholung in Tests sofort im selben Thread (nie echte Aufrufe ohne Kanal)
+_channels._submit = lambda fn, *args: _channels._safe(fn, *args)
+_channels._later = lambda delay, fn, *args: _channels._safe(fn, *args)
 from app.models import Parent  # noqa: E402
 from app.security import hash_password, new_totp_secret  # noqa: E402
 
@@ -88,6 +93,8 @@ def reset_database() -> None:
     names = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+    _channels._sent.clear()       # Drosselung je Kanal-ID (IDs beginnen nach dem Leeren wieder bei 1)
+    _channels._throttled.clear()
 
 
 TEST_FAMILY = 1

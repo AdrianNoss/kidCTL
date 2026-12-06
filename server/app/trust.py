@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from . import applimits, push
+from . import applimits, channels, push
 from . import schedule as sch
 from . import vacations as vac
 from .i18n import _
@@ -95,6 +95,7 @@ def check(db: Session, changed: set[tuple[int, date]]) -> int:
             title, body = _texts(child.name, key, level, names)
             push.notify_parents(title, body, url=f"/children/{child_id}", tag=f"trust-{child_id}-{key}"[:64],
                                 family_id=child.family_id)
+            channels.notify(child.family_id, "trust", f"/children/{child_id}")
             log.info("Vertrauensmodus: Kind %s über %s (Stufe %d)", child_id, key, level)
             sent += 1
     return sent

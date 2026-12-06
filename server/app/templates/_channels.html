@@ -1,0 +1,102 @@
+{#- Einstellungen → Benachrichtigungen → Weitere Kanäle (ntfy, Matrix, Webhook), je Elternteil, ohne JavaScript -#}
+{% macro channel_fields(kind, f, cfg, groups, submitted) %}
+  <label>{{ _("Bezeichnung (optional)") }} <input name="label" maxlength="64" value="{{ f.label if f.label is defined else '' }}" placeholder="{{ _('z. B. Handy') }}"></label>
+  {% if kind == "ntfy" %}
+  <label>{{ _("Server") }} <input name="server" type="url" maxlength="512" required value="{{ f.server or cfg.server or channel_default_ntfy }}"></label>
+  <label>{{ _("Topic") }} <input name="topic" maxlength="64" required pattern="[A-Za-z0-9_\-]{1,64}" value="{{ f.topic or cfg.topic or '' }}" autocomplete="off"></label>
+  <label>{{ _("Access-Token (optional)") }} <input name="token" type="password" maxlength="512" autocomplete="off"{% if cfg.token %} placeholder="{{ _('gespeichert – leer lassen zum Behalten') }}"{% endif %}></label>
+  {% if cfg.token %}<label class="option"><input type="checkbox" name="clear_secret" value="1"> {{ _("Gespeichertes Token entfernen") }}</label>{% endif %}
+  <p class="muted"><small>{{ _("Ein schwer zu erratendes Topic wählen – wer es kennt, kann mitlesen.") }}</small></p>
+  {% elif kind == "matrix" %}
+  <label>{{ _("Homeserver") }} <input name="homeserver" type="url" maxlength="512" required value="{{ f.homeserver or cfg.homeserver or '' }}" placeholder="https://matrix.example.org"></label>
+  <label>{{ _("Raum-ID") }} <input name="room" maxlength="255" required value="{{ f.room or cfg.room or '' }}" placeholder="!abc123:example.org" autocomplete="off"></label>
+  <label>{{ _("Access-Token des Bot-Kontos") }} <input name="token" type="password" maxlength="512" autocomplete="off"{% if not cfg.token %} required{% else %} placeholder="{{ _('gespeichert – leer lassen zum Behalten') }}"{% endif %}></label>
+  {% else %}
+  <label>{{ _("Adresse (URL)") }} <input name="url" type="url" maxlength="512" required value="{{ f.url or cfg.url or '' }}" placeholder="https://example.org/hook"></label>
+  <label>{{ _("Geheimnis für die Signatur (optional)") }} <input name="secret" type="password" maxlength="512" autocomplete="off"{% if cfg.secret %} placeholder="{{ _('gespeichert – leer lassen zum Behalten') }}"{% endif %}></label>
+  {% if cfg.secret %}<label class="option"><input type="checkbox" name="clear_secret" value="1"> {{ _("Gespeichertes Geheimnis entfernen") }}</label>{% endif %}
+  {% endif %}
+  <fieldset class="channel-groups">
+    <legend>{{ _("Benachrichtigen bei") }}</legend>
+    {% for key, label in channel_groups.items() %}
+    {% set on = (("group_" ~ key) in f) if submitted else (groups is none or key in groups) %}
+    <label class="option"><input type="checkbox" name="group_{{ key }}" value="1"{% if on %} checked{% endif %}> <span>{{ _(label) }}<br><small class="muted">{{ _(channel_group_hints[key]) }}</small></span></label>
+    {% endfor %}
+  </fieldset>
+{% endmacro %}
+
+<h2 class="section-title" id="kanaele">{{ _("Weitere Kanäle") }}</h2>
+<section class="card">
+  <p>{{ _("Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook. Diese Kanäle laufen über fremde Server und tragen deshalb nur die Art des Ereignisses und einen Link – keine Namen, keine Inhalte. Sie gelten nur für dich.") }}
+    <a href="https://kidctl.de/{{ 'de/' if lang() == 'de' }}docs/notifications/" target="_blank" rel="noopener">{{ _("Anleitung") }}</a></p>
+  {% if saved == "channel" %}<p class="success">{{ _("Kanal gespeichert.") }}</p>
+  {% elif saved == "channel_deleted" %}<p class="success">{{ _("Kanal gelöscht.") }}</p>
+  {% elif saved == "channel_enabled" %}<p class="success">{{ _("Kanal wieder aktiv.") }}</p>{% endif %}
+  {% if channel_error and not channel_edit and not channel_new %}<p class="error">{{ channel_error }}</p>{% endif %}
+  {% if support_view %}
+  <p class="muted"><small>{{ _("Diese Einstellung gilt je Elternteil und ist in der Support-Ansicht nicht sichtbar.") }}</small></p>
+  {% else %}
+  {% for ch in channel_list %}
+  {% set cfg = channel_cfg[ch.id] %}
+  <div class="channel" id="kanal-{{ ch.id }}">
+    <div class="card-head"><h3>{{ ch.label or channel_kinds[ch.kind] }}{% if ch.label %} <small class="muted">{{ channel_kinds[ch.kind] }}</small>{% endif %}</h3>
+      {% if ch.disabled_at %}<span class="pill warn">{{ _("gestört") }}</span>
+      {% elif ch.last_error and (not ch.last_ok_at or ch.last_error_at > ch.last_ok_at) %}<span class="pill warn">{{ _("Fehler") }}</span>
+      {% elif ch.last_ok_at %}<span class="pill ok">{{ _("aktiv") }}</span>
+      {% else %}<span class="pill">{{ _("noch nicht genutzt") }}</span>{% endif %}</div>
+    {% if channel_tested == ch.id %}
+      {% if channel_result == "ok" %}<p class="success">{{ _("Testnachricht zugestellt.") }}</p>
+      {% elif channel_result == "throttled" %}<p class="error">{{ _("Zu viele Nachrichten in der letzten Stunde – bitte später erneut versuchen.") }}</p>
+      {% else %}<p class="error">{{ _("Testnachricht nicht zugestellt: {error}").format(error=channel_error_label(channel_result)) }}</p>{% endif %}
+    {% endif %}
+    <p class="muted"><small>
+      {{ _("Benachrichtigen bei:") }} {% for g in channel_groups if g in channel_groups_of(ch) %}{{ _(channel_groups[g]) }}{{ ", " if not loop.last }}{% endfor %}
+      {% if ch.last_ok_at %} · {{ _("zuletzt erfolgreich:") }} {{ fmt_relative(ch.last_ok_at) }}{% endif %}
+      {% if ch.last_error %} · {{ _("letzter Fehler:") }} {{ channel_error_label(ch.last_error) }} ({{ fmt_relative(ch.last_error_at) }}){% endif %}
+    </small></p>
+    {% if ch.disabled_at %}<p class="warn">{{ _("Pausiert: 24 Stunden lang keine erfolgreiche Zustellung. Einstellungen prüfen und erneut aktivieren.") }}</p>{% endif %}
+    <div class="actions">
+      {% if ch.disabled_at %}
+      <form method="post" action="/settings/channels/{{ ch.id }}/enable" class="inline">
+        <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+        <button type="submit" class="small">{{ _("Erneut aktivieren") }}</button>
+      </form>
+      {% endif %}
+      <form method="post" action="/settings/channels/{{ ch.id }}/test" class="inline">
+        <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+        <button type="submit" class="secondary small">{{ _("Testnachricht senden") }}</button>
+      </form>
+      {% if channel_edit != ch.id %}<a class="btn ghost small" href="?edit={{ ch.id }}#kanal-{{ ch.id }}">{{ _("Bearbeiten") }}</a>{% endif %}
+      <form method="post" action="/settings/channels/{{ ch.id }}/delete" class="inline">
+        <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+        <button type="submit" class="danger small">{{ _("Löschen") }}</button>
+      </form>
+    </div>
+    {% if channel_edit == ch.id %}
+    {% if channel_error %}<p class="error">{{ channel_error }}</p>{% endif %}
+    <form method="post" action="/settings/channels/{{ ch.id }}" class="channel-form">
+      <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+      {{ channel_fields(ch.kind, channel_form or {"label": ch.label}, cfg, channel_groups_of(ch), channel_form is not none) }}
+      <div class="actions"><button type="submit">{{ _("Speichern") }}</button> <a class="btn ghost" href="/settings/benachrichtigungen#kanal-{{ ch.id }}">{{ _("Abbrechen") }}</a></div>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% if not channel_list %}<p class="muted">{{ _("Noch keine weiteren Kanäle eingerichtet.") }}</p>{% endif %}
+
+  {% if channel_new %}
+  <form method="post" action="/settings/channels" class="channel-form channel-add" id="kanal-neu">
+    <h3>{{ _("Neuer Kanal: {kind}").format(kind=channel_kinds[channel_new]) }}</h3>
+    {% if channel_error %}<p class="error">{{ channel_error }}</p>{% endif %}
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <input type="hidden" name="kind" value="{{ channel_new }}">
+    {{ channel_fields(channel_new, channel_form or {}, {}, none, channel_form is not none) }}
+    <div class="actions"><button type="submit">{{ _("Kanal anlegen") }}</button> <a class="btn ghost" href="/settings/benachrichtigungen#kanaele">{{ _("Abbrechen") }}</a></div>
+  </form>
+  {% elif channel_list | length < channel_max %}
+  <p class="actions channel-add" id="kanal-neu">
+    {% for key, label in channel_kinds.items() %}<a class="btn secondary small" href="?new={{ key }}#kanal-neu">{{ _("{kind} hinzufügen").format(kind=label) }}</a>{% endfor %}
+  </p>
+  {% else %}<p class="muted"><small>{{ _("Höchstens {n} Kanäle je Elternteil.").format(n=channel_max) }}</small></p>{% endif %}
+  {% endif %}
+</section>

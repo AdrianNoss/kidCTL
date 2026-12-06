@@ -159,6 +159,8 @@ def _notify(family_id: int, subject: str, text: str, **fmt) -> None:
         send_to_parents_sync(title, body, "/settings/konto#abo", tag="billing", family_id=family_id)
     except Exception:
         log.exception("Push zum Abo an Familie %s fehlgeschlagen", family_id)
+    from . import channels
+    channels.notify(family_id, "billing", "/settings/konto#abo")
 
 
 def check_family(db: Session, family_id: int, now: datetime | None = None) -> str:

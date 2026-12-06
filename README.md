@@ -71,6 +71,8 @@ child's computer the language of the desktop session is used.
 - **Push alerts**:
   - Device offline for too long.
   - Protection tampered with, e.g. PAM, nftables or noexec.
+- **Additional channels**: notifications also via ntfy, Matrix or your own webhook (signed), per parent and event
+  group – only the type of event and a link, no names ([guide](docs/notifications.md)).
 - **Open with the child**: on first sign-in the tray app explains that the account is managed by KidCTL
   and what is recorded; the icon stays visible, there is no hidden mode.
 - **Your data**: export all of a family's data as a ZIP (readable, versioned) and import it on another KidCTL

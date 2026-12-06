@@ -10,7 +10,7 @@ from datetime import timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import push, versions
+from . import channels, push, versions
 from .i18n import _
 from .tenant import family_ids, family_session, platform_session
 from .models import Device, utcnow
@@ -88,6 +88,7 @@ def _check_family(db: Session) -> int:
                     "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu bzw. apt upgrade).").format(
                     old=old, new=new)),
                 url=f"/devices/{dev.id}", tag=f"update-{dev.id}", family_id=dev.family_id)
+            channels.notify(dev.family_id, "update", f"/devices/{dev.id}")
         db.commit()
         due = due_offline_alarms(db)
         for dev, hours in due:
@@ -95,6 +96,7 @@ def _check_family(db: Session) -> int:
             push.send_to_parents_sync(lambda name=dev.name: _("Gerät „{name}“ offline").format(name=name),
                                       lambda h=hours: _("Seit {hours} Stunden keine Meldung.").format(hours=h),
                                       url=f"/devices/{dev.id}", tag=f"offline-{dev.id}", family_id=dev.family_id)
+            channels.notify(dev.family_id, "offline", f"/devices/{dev.id}")
     return len(due)
 
 

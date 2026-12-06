@@ -121,6 +121,13 @@
   text:
     de: "Push, wenn ein Rechner zu lange offline ist oder eine Schutzmaßnahme manipuliert wurde."
     en: "Push when a computer is offline for too long or a protection was tampered with."
+- id: channels
+  icon: bell
+  small: true
+  title: { de: "ntfy, Matrix, Webhook", en: "ntfy, Matrix, webhook" }
+  text:
+    de: "Benachrichtigungen auch über ntfy, Matrix oder einen eigenen Webhook – nur Ereignisart und Link, keine Namen."
+    en: "Notifications also via ntfy, Matrix or your own webhook – only the type of event and a link, no names."
 - id: parents
   icon: users
   small: true

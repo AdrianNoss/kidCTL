@@ -10,6 +10,7 @@
     - child-linux
     - child-windows
     - webui
+    - notifications
 - id: operation
   title: { de: "Betrieb", en: "Operation" }
   pages:

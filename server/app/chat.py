@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
 
-from . import push
+from . import channels, push
 from . import schedule as sch
 from .i18n import _
 from .models import Child, Device, DeviceUser, Message, Parent, utcnow
@@ -126,6 +126,9 @@ def notify_parents_new(db: Session, msg: Message) -> None:
         return m.body
     push.notify_parents(title, body, family_id=msg.family_id, url=f"/children/{msg.child_id}/chat#m{msg.id}",
                         tag=f"chat-{msg.child_id}")
+    channels.notify(msg.family_id, msg.kind if msg.kind in ("extension_request", "access_request", "chore_done")
+                    else "message",
+                    f"/children/{msg.child_id}/chat#m{msg.id}")
 
 
 # ---------- Eingang vom Agenten ----------

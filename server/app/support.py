@@ -26,7 +26,7 @@ COOKIE = "kidctl_support"
 DURATIONS = (1, 24, 72)   # Stunden zur Auswahl
 VIEW_HOURS = 2            # eine geöffnete Ansicht gilt höchstens so lange
 QUIET = ("/chat/messages",)   # Live-Aktualisierung: nicht jeden Abruf protokollieren
-BLOCKED = ("/profile", "/settings/report")   # persönlicher Bereich eines Elternteils
+BLOCKED = ("/profile", "/settings/report", "/settings/channels")   # persönlicher Bereich eines Elternteils
 
 
 @dataclass

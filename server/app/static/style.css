@@ -498,6 +498,13 @@ body.no-nav .save-bar { bottom:0; }
 .link-box { display:block; padding:.625rem .75rem; overflow-wrap:anywhere; user-select:all; }
 .report-form { display:flex; gap:.75rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:.75rem; }
 .report-form label { margin:0; }
+.channel { border-top:1px solid var(--outline-variant); padding-top:.75rem; margin-top:.75rem; }
+.channel .card-head { margin-bottom:.25rem; }
+.channel .card-head h3 { margin:0; }
+.channel-add { border-top:1px solid var(--outline-variant); padding-top:.75rem; margin-top:.75rem; }
+.channel-groups { border:0; padding:0; margin:0 0 1rem; }
+.channel-groups legend { padding:0; margin-bottom:.375rem; font-size:.875rem; font-weight:500; color:var(--on-surface-variant); }
+.channel-groups .option { margin-bottom:.375rem; }
 .lang-switch { text-align:center; margin:1rem 0 0; font-size:.875rem; color:var(--on-surface-variant); }
 
 /* ---------- Kopplung ---------- */

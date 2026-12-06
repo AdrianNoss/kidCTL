@@ -4411,3 +4411,227 @@ msgstr "controlled"
 
 msgid "geteilt – Limit wird nicht gesteuert. Die Switch-Zeit zählt hier nur am Computer."
 msgstr "shared – limit is not controlled. Switch time only counts on the computer here."
+
+# Benachrichtigungskanäle (ntfy, Matrix, Webhook)
+
+msgid "Abo, Support-Tickets, Betriebshinweise"
+msgstr "subscription, support tickets, operational notices"
+
+msgid "Access-Token (optional)"
+msgstr "Access token (optional)"
+
+msgid "Access-Token des Bot-Kontos"
+msgstr "Access token of the bot account"
+
+msgid "Access-Token des Bot-Kontos fehlt."
+msgstr "The access token of the bot account is missing."
+
+msgid "Adresse (URL)"
+msgstr "Address (URL)"
+
+msgid "Agent-Update auf einem Gerät nötig"
+msgstr "agent update needed on a device"
+
+msgid "Alarme"
+msgstr "Alarms"
+
+msgid "Anfragen und Nachrichten"
+msgstr "Requests and messages"
+
+msgid "Angabe zu lang."
+msgstr "Value too long."
+
+msgid "Aufgabe erledigt"
+msgstr "task done"
+
+msgid "Benachrichtigen bei"
+msgstr "Notify about"
+
+msgid "Benachrichtigen bei:"
+msgstr "Notify about:"
+
+msgid "Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook. Diese Kanäle laufen über fremde Server und tragen deshalb nur die Art des Ereignisses und einen Link – keine Namen, keine Inhalte. Sie gelten nur für dich."
+msgstr "Additional notifications via ntfy, Matrix or your own webhook. These channels run through third-party servers, so they only carry the type of event and a link – no names, no content. They apply only to you."
+
+msgid "Benachrichtigungskanal gestört"
+msgstr "Notification channel failing"
+
+msgid "Bezeichnung (optional)"
+msgstr "Label (optional)"
+
+msgid "Bis du ihn prüfst und erneut aktivierst, bekommst du über diesen Kanal keine Benachrichtigungen. Web Push und E-Mails sind davon nicht betroffen."
+msgstr "Until you check and re-enable it, you will not receive notifications through this channel. Web Push and emails are not affected."
+
+msgid "Chat, Verlängerung, Freigabe, Aufgabe erledigt"
+msgstr "chat, extension, approval, task done"
+
+msgid "Dein Kanal „{label}“ ({kind}) war 24 Stunden lang nicht erreichbar und ist pausiert."
+msgstr "Your channel “{label}” ({kind}) was unreachable for 24 hours and has been paused."
+
+msgid "Du bekommst diese Mail, weil du in den Einstellungen einen Benachrichtigungskanal eingerichtet hast."
+msgstr "You are receiving this email because you set up a notification channel in the settings."
+
+msgid "Ein Kanal ({kind}) ist seit 24 Stunden nicht erreichbar und pausiert."
+msgstr "A channel ({kind}) has been unreachable for 24 hours and is paused."
+
+msgid "Ein schwer zu erratendes Topic wählen – wer es kennt, kann mitlesen."
+msgstr "Choose a topic that is hard to guess – anyone who knows it can read along."
+
+msgid "Einstellungen unvollständig"
+msgstr "Settings incomplete"
+
+msgid "Erneut aktivieren"
+msgstr "Re-enable"
+
+msgid "Geheimnis für die Signatur (optional)"
+msgstr "Secret for the signature (optional)"
+
+msgid "Gerät offline"
+msgstr "device offline"
+
+msgid "Gespeichertes Geheimnis entfernen"
+msgstr "Remove stored secret"
+
+msgid "Gespeichertes Token entfernen"
+msgstr "Remove stored token"
+
+msgid "Hinweis zum Abo"
+msgstr "subscription notice"
+
+msgid "Hinweis zum Datenbank-Backup"
+msgstr "database backup notice"
+
+msgid "Homeserver"
+msgstr "Homeserver"
+
+msgid "Höchstens {n} Kanäle je Elternteil."
+msgstr "At most {n} channels per parent."
+
+msgid "Integritätsfehler auf einem Gerät"
+msgstr "integrity error on a device"
+
+msgid "Integritätsfehler, Gerät offline, Agent-Update, Vertrauensmodus"
+msgstr "integrity error, device offline, agent update, trust mode"
+
+msgid "Kanal anlegen"
+msgstr "Create channel"
+
+msgid "Kanal gelöscht."
+msgstr "Channel deleted."
+
+msgid "Kanal gespeichert."
+msgstr "Channel saved."
+
+msgid "Kanal prüfen"
+msgstr "Check channel"
+
+msgid "Kanal wieder aktiv."
+msgstr "Channel active again."
+
+msgid "Konto und Betrieb"
+msgstr "Account and operation"
+
+msgid "Mindestens eine Ereignisgruppe wählen."
+msgstr "Select at least one event group."
+
+msgid "Name nicht auflösbar"
+msgstr "Name could not be resolved"
+
+msgid "Neuer Kanal: {kind}"
+msgstr "New channel: {kind}"
+
+msgid "Neuigkeit zu einem Support-Ticket"
+msgstr "update on a support ticket"
+
+msgid "Noch keine weiteren Kanäle eingerichtet."
+msgstr "No additional channels set up yet."
+
+msgid "Nur https-Adressen sind erlaubt."
+msgstr "Only https addresses are allowed."
+
+msgid "Nur öffentliche Adressen sind erlaubt."
+msgstr "Only public addresses are allowed."
+
+msgid "Pausiert: 24 Stunden lang keine erfolgreiche Zustellung. Einstellungen prüfen und erneut aktivieren."
+msgstr "Paused: no successful delivery for 24 hours. Check the settings and re-enable."
+
+msgid "Raum-ID"
+msgstr "Room ID"
+
+msgid "Raum-ID im Format !abc123:example.org angeben (Raumeinstellungen → Erweitert)."
+msgstr "Enter the room ID in the format !abc123:example.org (room settings → Advanced)."
+
+msgid "Testnachricht nicht zugestellt: {error}"
+msgstr "Test message not delivered: {error}"
+
+msgid "Testnachricht senden"
+msgstr "Send test message"
+
+msgid "Testnachricht zugestellt."
+msgstr "Test message delivered."
+
+msgid "Testnachricht – der Kanal funktioniert."
+msgstr "Test message – the channel works."
+
+msgid "Topic"
+msgstr "Topic"
+
+msgid "Topic: 1–64 Zeichen, nur Buchstaben, Ziffern, - und _."
+msgstr "Topic: 1–64 characters, only letters, digits, - and _."
+
+msgid "Unbekannter Kanaltyp."
+msgstr "Unknown channel type."
+
+msgid "Ungültige Adresse."
+msgstr "Invalid address."
+
+msgid "Verbindung fehlgeschlagen"
+msgstr "Connection failed"
+
+msgid "Vertrauensmodus: Limit überschritten"
+msgstr "trust mode: limit exceeded"
+
+msgid "Weitere Kanäle"
+msgstr "Additional channels"
+
+msgid "Weiterleitung (nicht erlaubt)"
+msgstr "Redirect (not allowed)"
+
+msgid "Zeitüberschreitung"
+msgstr "Timeout"
+
+msgid "Ziel nicht erlaubt (nur öffentliche https-Adressen)"
+msgstr "Target not allowed (public https addresses only)"
+
+msgid "Zu viele Nachrichten in der letzten Stunde – bitte später erneut versuchen."
+msgstr "Too many messages in the last hour – please try again later."
+
+msgid "gespeichert – leer lassen zum Behalten"
+msgstr "stored – leave empty to keep"
+
+msgid "gestört"
+msgstr "failing"
+
+msgid "letzter Fehler:"
+msgstr "last error:"
+
+msgid "neue Freigabe-Anfrage"
+msgstr "new approval request"
+
+msgid "neue Nachricht"
+msgstr "new message"
+
+msgid "neue Verlängerungsanfrage"
+msgstr "new extension request"
+
+msgid "noch nicht genutzt"
+msgstr "not used yet"
+
+msgid "z. B. Handy"
+msgstr "e.g. phone"
+
+msgid "zuletzt erfolgreich:"
+msgstr "last success:"
+
+msgid "{kind} hinzufügen"
+msgstr "Add {kind}"

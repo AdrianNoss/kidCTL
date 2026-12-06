@@ -17,6 +17,7 @@ from .middleware import SecurityMiddleware
 from .routes import admin, api, auth, billing as billing_routes, nintendo as nintendo_routes, operators, pwa, signup, wellknown
 from .routes import tickets as ticket_routes
 from .routes import feature_requests as feature_request_routes
+from .routes import channels as channel_routes
 from .routes import chores as chore_routes
 from .routes import usb as usb_routes
 from .routes import (
@@ -126,5 +127,6 @@ app.include_router(pwa.router)
 app.include_router(nintendo_routes.router)
 app.include_router(usb_routes.router)
 app.include_router(chore_routes.router)
+app.include_router(channel_routes.router)
 app.include_router(wellknown.router)
 app.include_router(admin.router)

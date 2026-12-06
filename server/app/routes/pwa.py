@@ -104,7 +104,7 @@ def _settings(request: Request, db: Session, sess: ParentSession, tab: str, stat
         ctx = {"push_enabled": settings.push_enabled, "vapid_public_key": settings.vapid_public_key,
                "subscription_count": count, "sent": request.query_params.get("sent"),
                "mail_enabled": settings.mail_enabled, "intervals": report.INTERVALS,
-               "send_hour": report.SEND_HOUR, **ctx}
+               "send_hour": report.SEND_HOUR, **_channels_ctx(request, db, sess), **ctx}
     elif tab == "konto":
         ctx = {"is_owner": _is_owner(db, sess.parent_id), "family_empty": family_export.is_empty(db),
                "backup_keep": backup.KEEP, "backup_hour": backup.BACKUP_HOUR,
@@ -112,6 +112,28 @@ def _settings(request: Request, db: Session, sess: ParentSession, tab: str, stat
                **_support_ctx(db, sess), **ctx}
     return render(request, "settings.html", status_code=status_code, tab=tab, family=family,
                   saved=request.query_params.get("saved"), **_konto_warn_ctx(db, family), **ctx)
+
+
+def _channels_ctx(request: Request, db: Session, sess) -> dict:
+    """Weitere Kanäle (ntfy, Matrix, Webhook) des angemeldeten Elternteils; in der Support-Ansicht nicht sichtbar."""
+    import json
+    from .. import channels
+    from ..models import NotifyChannel
+    if not settings.channels or getattr(sess, "support", False):
+        return {"channels_on": settings.channels}
+    rows = db.scalars(select(NotifyChannel).where(NotifyChannel.parent_id == sess.parent_id)
+                      .order_by(NotifyChannel.id)).all()
+    q = request.query_params
+    edit = q.get("edit", "")
+    new = q.get("new", "")
+    return {"channels_on": True, "channel_list": rows, "channel_cfg": {c.id: json.loads(c.config or "{}") for c in rows},
+            "channel_kinds": channels.KINDS, "channel_groups": channels.GROUPS, "channel_group_hints": channels.GROUP_HINTS,
+            "channel_groups_of": channels.groups_of, "channel_error_label": channels.error_label,
+            "channel_max": channels.MAX_PER_PARENT, "channel_default_ntfy": channels.DEFAULT_NTFY,
+            "channel_edit": int(edit) if edit.isdigit() else None,
+            "channel_new": new if new in channels.KINDS else None,
+            "channel_tested": int(q["tested"]) if q.get("tested", "").isdigit() else None,
+            "channel_result": q.get("result", "")[:32], "channel_form": None, "channel_error": None}
 
 
 def _konto_warn_ctx(db: Session, family) -> dict:

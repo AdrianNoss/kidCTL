@@ -51,6 +51,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # enter the outp
 | `KIDCTL_NINTENDO` | Nintendo Switch play time (experimental, see [Nintendo Switch](nintendo.md)). `1`/`0`; default: on in single-family mode, off with `KIDCTL_MODE=saas` |
 | `KIDCTL_NINTENDO_INTERVAL` | Polling interval per family in seconds, minimum and default `60` |
 | `KIDCTL_SUPPORT_LINKS` | “☕ Support kidCTL” links (GitHub Sponsors, Ko-fi) in the page footer, under *Settings → Info* and in the footer of usage reports, newsletters and invitations. `1`/`0`; default: on in single-family mode, off with `KIDCTL_MODE=saas` |
+| `KIDCTL_CHANNELS` | Additional notification channels for parents (ntfy, Matrix, webhook, see [Notifications](notifications.md)). `1`/`0`; default: on. With `KIDCTL_MODE=saas` only `https` and public targets |
 | `SECURITY_CONTACT` | Optional. Your own security contact (email address or https URL) for `/.well-known/security.txt`; listed before the project contact |
 | `VAPID_*` | Web Push, see [Web Push](#web-push-recommended). Without keys there are no push notifications. |
 | `SMTP_*` | Email for "Forgot password", security notices and the usage report (optional), see [Email](#email-and-account-recovery-recommended) |
@@ -104,6 +105,8 @@ docker compose run --rm kidctl python -m app.cli vapid-keys
 
 Enter the output in `.env`, set `VAPID_SUBJECT=mailto:<your address>`, then
 `docker compose up -d`.
+
+In addition, each parent can set up ntfy, Matrix or a webhook, see [Notifications](notifications.md).
 
 ## Create the first parent account
 

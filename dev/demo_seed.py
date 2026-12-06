@@ -346,6 +346,12 @@ async def seed(base: str, database_url: str, secret: str, lang: str = "de") -> t
     await web.post(f"/children/{ids['Lena']}/requests/{ext}", {"action": "approve", "minutes": "30"})
     await web.post(f"/children/{ids['Lena']}/chat", {"body": t["approve_reply"]})
     await asyncio.sleep(0.3)
+    # Weitere Benachrichtigungskanäle (erst nach dem Chat, damit beim Befüllen nichts versendet wird)
+    groups = {"group_requests": "1", "group_alarms": "1", "group_account": "1"}
+    await web.post("/settings/channels", {"kind": "ntfy", "label": "Handy", "server": "https://ntfy.sh",
+                                          "topic": "kidctl-demo-7f3k9q", **groups})
+    await web.post("/settings/channels", {"kind": "webhook", "label": "Home Assistant",
+                                          "url": "https://ha.example.org/api/webhook/kidctl", "group_alarms": "1"})
     db.close()
     web.ids = ids
     return web, list(agents.values())

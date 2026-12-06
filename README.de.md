@@ -71,6 +71,8 @@ gilt die Sprache der Desktop-Sitzung.
 - **Alarme per Push**:
   - Gerät zu lange offline.
   - Schutzmaßnahme manipuliert, z. B. PAM, nftables oder noexec.
+- **Weitere Kanäle**: Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook (mit Signatur), je
+  Elternteil und Ereignisgruppe – nur Ereignisart und Link, keine Namen ([Anleitung](docs/notifications.de.md)).
 - **Offen gegenüber dem Kind**: Beim ersten Anmelden erklärt die Tray-App, dass der Account von KidCTL
   verwaltet wird und was erfasst wird; das Symbol bleibt sichtbar, einen verdeckten Modus gibt es nicht.
 - **Eure Daten**: Export aller Daten einer Familie als ZIP (lesbar, versioniert) und Import auf einem anderen

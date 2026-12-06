@@ -755,7 +755,7 @@ Ferien neben Abo, Backup und Export). Abgestimmt mit Adrian:
   eigener Server = Backup-Fehler oder letztes Backup älter als gestern (ohne Backup kein Punkt). Auf schmalen
   Bildschirmen holt `app.js` den aktiven Reiter in die sichtbare Leiste (auch bei den Kinder-Seiten).
 
-## Benachrichtigungskanäle (ntfy, Matrix, Webhook) (entschieden 2026-12-06 per /grill-me, Ziel 0.52)
+## Benachrichtigungskanäle (ntfy, Matrix, Webhook) (entschieden 2026-12-06 per /grill-me, umgesetzt 2026-12-06, Ziel 0.52)
 
 Roadmap `alert-channels`. Abgestimmt mit Adrian am 2026-12-06, alle Empfehlungen übernommen. Web Push bleibt unverändert
 (Ende-zu-Ende verschlüsselt, Volltext, ohne Auswahl); die neuen Kanäle laufen über fremde Server und tragen deshalb nur
@@ -789,6 +789,20 @@ Hinweis + Link.
 - **Keine Aktionsknöpfe:** nur der Link; Entscheidungen fallen angemeldet in der WebUI.
 - **Doku:** neue Seite `docs/notifications*.md` (ntfy, Matrix-Bot, Webhook mit Signaturprüfung) in `docs.yaml`;
   `docs/webui*.md`, README, Funktionsliste der Website, Screenshots, Design-Review.
+- **Umsetzung (Server/WebUI):** Tabelle `notify_channel` (Migration 0038; je Elternteil, `label`/`config` `Sealed`,
+  Status `last_ok_at`, `last_error`, `failing_since`, `disabled_at`), Modul `app/channels.py`, Routen
+  `POST /settings/channels[/{id}[/delete|/test|/enable]]` (nur eigene Kanäle, sonst 404; in der Support-Ansicht
+  gesperrt), Formulare über `?new=<typ>` bzw. `?edit=<id>`. Ereignisse und Gruppen: `message`, `extension_request`,
+  `access_request`, `chore_done` → Anfragen; `integrity`, `offline`, `update` (Agent-Update nötig, bisheriger
+  Push-Auslöser), `trust` → Alarme; `billing`, `ticket`, `backup` → Konto und Betrieb; `test` immer. Text
+  „<Name laut Erscheinungsbild>: <Ereignis>“. *Entscheidungen Claude:* ntfy per JSON-Publish an die Server-Wurzel
+  (Titel, Klick-Link, Tags im JSON statt in Headern, weil Header kein UTF-8 tragen); Webhook-Signatur
+  `X-KidCTL-Timestamp` (Unix-Sekunden) und `X-KidCTL-Signature: sha256=<hex>` = HMAC-SHA256 über
+  `<Zeitstempel>.<Body>`; SaaS-Zustellung verbindet sich direkt mit der geprüften IP (Host-Header und SNI = Name,
+  Zertifikat gegen den Namen geprüft), Timeout 5 s Verbindung / 10 s gesamt, ohne Proxy-Variablen. Testnachricht
+  setzt nur Status/Fehler, nicht die 24-h-Uhr; Gruppen- und Datenänderung sowie „Erneut aktivieren“ setzen den Status
+  zurück. Drosselzähler im Speicher (nach Neustart leer). Geheimnisfelder bleiben beim Bearbeiten leer (leer =
+  behalten, Häkchen zum Entfernen).
 
 ## Unterstützung (Sponsoring-Links) (entschieden 2026-12-05, Ziel 0.51)
 
@@ -4473,3 +4487,18 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   internet.nl/SSL Labs bleiben „später“.
 - 2026-12-06: Benachrichtigungskanäle (ntfy, Matrix, Webhook) per /grill-me entschieden, Ziel 0.52; Roadmap
   `alert-channels` auf „in Arbeit“.
+- 2026-12-06: Benachrichtigungskanäle umgesetzt (Roadmap `alert-channels` bleibt „in Arbeit“ bis zum Release 0.52):
+  ntfy, Matrix, Webhook je Elternteil unter *Einstellungen → Benachrichtigungen → Weitere Kanäle* (ohne JavaScript,
+  höchstens 5), angeschlossen an alle Push-Auslöser (Chat/Anfragen, Integrität, offline, Agent-Update,
+  Vertrauensmodus, Abo, Tickets, Backup), Versand im Hintergrund mit einem Wiederholungsversuch nach 30 s, Drosselung
+  30/h, „gestört“ nach 24 h mit neuem Mailtyp `channel_broken` (Vorschau, DE/EN) und Web Push, SSRF-Schutz im
+  SaaS-Modus, Schalter `KIDCTL_CHANNELS`, Migration 0038 (`alembic check` ohne Änderungen, Up/Down/Up gegen eine
+  Datenbank auf Stand 0037). Doku `docs/notifications*.md`, `webui`, `server`, README, Funktionsliste. Getestet:
+  `tests/test_channels.py` (Anlegen/Bearbeiten/Löschen, Rechte nur eigenes Elternteil, CSRF, Schalter, Inhalt ohne
+  Namen, Gruppenfilter, Sprache, HMAC, Testnachricht, Wiederholung, gestört/Mail/Erneut aktivieren, Drosselung,
+  SSRF je Modus inkl. IP-Pinning und Weiterleitung, Sealed/kein Export, Backup- und Ticket-Auslöser, Mail DE/EN),
+  ganze Server-Suite und ruff grün. End-to-end: lokaler Server mit Demo-Daten, echte Verlängerungsanfrage eines
+  simulierten Agenten → lokaler Webhook-Empfänger (Signatur gültig, keine Namen) und ntfy.sh mit zufälligem Topic
+  (Test- und Ereignisnachricht angekommen, Titel/Klick-Link/Tag korrekt); SaaS-Pfad mit IP-Pinning per TLS gegen
+  ntfy.sh zugestellt, `http`/`localhost` abgewiesen. Design-Review der Einstellungsseite (hell/dunkel, mobil/Desktop,
+  Formularzustände). Nicht getestet: echter Matrix-Homeserver (nur Anfrageformat im Test).

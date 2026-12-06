@@ -104,6 +104,8 @@
 <script src="/static/push.js" defer></script>
 {% endif %}
 
+{% if channels_on %}{% include "_channels.html" %}{% endif %}
+
 <section class="card" id="bericht">
   <div class="card-head"><h2>{{ _("Nutzungsbericht per E-Mail") }}</h2>
     {% if not support_view %}<span class="pill{{ ' ok' if current_parent.report_interval }}">{{ _("an") if current_parent.report_interval else _("aus") }}</span>{% endif %}</div>

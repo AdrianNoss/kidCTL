@@ -64,6 +64,7 @@ class Settings:
     nintendo: bool = False            # KIDCTL_NINTENDO: Switch-Spielzeit (experimentell); Standard an bei single, aus bei saas
     nintendo_interval: int = 60       # KIDCTL_NINTENDO_INTERVAL: Abruf je Familie in Sekunden (mindestens 60)
     support_links: bool = False       # KIDCTL_SUPPORT_LINKS: Links „kidCTL unterstützen“; Standard an bei single, aus bei saas
+    channels: bool = True             # KIDCTL_CHANNELS: Benachrichtigungskanäle ntfy/Matrix/Webhook (app.channels)
 
     @property
     def saas(self) -> bool:
@@ -200,6 +201,7 @@ def load_settings() -> Settings:
         nintendo=_bool("KIDCTL_NINTENDO", _mode() != "saas"),
         nintendo_interval=max(60, int(os.environ.get("KIDCTL_NINTENDO_INTERVAL", "60") or 60)),
         support_links=_bool("KIDCTL_SUPPORT_LINKS", _mode() != "saas"),
+        channels=_bool("KIDCTL_CHANNELS", True),
         trusted_proxies=_trusted_proxies(),
         admin_allow_nets=_admin_nets(),
         invoice_tax_mode=_tax_mode(),

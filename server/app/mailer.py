@@ -204,6 +204,8 @@ def samples() -> dict[str, dict]:
                                text=_("Beispiel: Euer Abo ist abgelaufen.")),
         "ticket_support": dict(ticket_id=42, family_id=7, new=True, link=f"{url}/admin/tickets/42"),
         "ticket_family": dict(name="Mama", ticket_id=42, closed=False, link=f"{url}/support/42"),
+        "channel_broken": dict(name="Mama", kind="ntfy", label="Handy",
+                               link=f"{url}/settings/benachrichtigungen#kanaele"),
         "invoice": dict(name="Familie Müller", storno=False, number="2026-0001", issue_date=today, gross="59,88 €",
                         due_date=today + timedelta(days=14), pay=True, holder="Beispiel GmbH",
                         iban="DE02 1203 0000 0000 2020 51", bic="BYLADEM1001", sender_name="Beispiel GmbH"),

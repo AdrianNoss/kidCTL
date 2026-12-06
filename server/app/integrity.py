@@ -7,7 +7,7 @@ import logging
 
 from kidctl_common import protocol as p
 
-from . import push
+from . import channels, push
 from .i18n import N_, _
 from .models import Device, utcnow
 
@@ -32,6 +32,7 @@ def alarm(dev: Device, new: list[p.IntegrityCheck]) -> None:
     push.notify_parents(lambda: _("Integritätsfehler auf „{name}“").format(name=dev.name),
                         lambda: ", ".join(label_for(c) for c in checks)[:250],
                         url=f"/devices/{dev.id}", tag=f"integrity-{dev.id}", family_id=dev.family_id)
+    channels.notify(dev.family_id, "integrity", f"/devices/{dev.id}")
 
 
 _LIBRARIES = {"steam": N_("Steam-Bibliothek"), "heroic": N_("Heroic-Spieleordner")}

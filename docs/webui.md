@@ -129,6 +129,16 @@ Per child (the child's page):
 Per device: alert when the device has been offline for more than X hours (default 48 h). If a newer kidCTL version is
 available, start the update with the **Update** button on the device page ([Updates](updates.md#update-via-button)).
 
+## Notifications
+
+Under *Settings → Notifications* each parent sets up for themselves:
+
+- **Push notifications** per device or browser, with a test. They contain the full text (end-to-end encrypted).
+- **Additional channels**: up to five channels via ntfy, Matrix or your own webhook, each with a choice of event groups
+  (requests and messages, alarms, account and operation), test message and status. They only carry the type of event
+  and a link, no names. Setup: [Notifications](notifications.md).
+- **Usage report by email** weekly or monthly.
+
 ## Signing in and passkeys
 
 Signing in takes two steps: first email address and password, then the code from the authenticator app. A **passkey**

@@ -156,6 +156,8 @@ def notify_family(family_id: int, ticket_id: int, closed: bool = False) -> None:
                              tag=f"ticket-{ticket_id}", family_id=family_id)
     except Exception:
         log.exception("Push zu Ticket %s fehlgeschlagen", ticket_id)
+    from . import channels
+    channels.notify(family_id, "ticket", f"/support/{ticket_id}")
 
 
 async def run_forever() -> None:

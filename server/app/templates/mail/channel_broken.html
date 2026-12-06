@@ -1,0 +1,9 @@
+{% extends "mail/base.html" %}
+{#- An ein Elternteil: Benachrichtigungskanal seit 24 h gestört und pausiert (nur Hinweis + Link). ctx: name, kind, label, link -#}
+{% set subject = _("Benachrichtigungskanal gestört") %}
+{% set heading = subject %}
+{% set preheader = _("Dein Kanal „{label}“ ({kind}) war 24 Stunden lang nicht erreichbar und ist pausiert.").format(label=label or kind, kind=kind) %}
+{% set greeting = _("Hallo {name},").format(name=name) %}
+{% set paragraphs = [preheader, _("Bis du ihn prüfst und erneut aktivierst, bekommst du über diesen Kanal keine Benachrichtigungen. Web Push und E-Mails sind davon nicht betroffen.")] %}
+{% set action = (_("Kanal prüfen"), link) %}
+{% set reason = _("Du bekommst diese Mail, weil du in den Einstellungen einen Benachrichtigungskanal eingerichtet hast.") %}

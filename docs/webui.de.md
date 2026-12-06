@@ -129,6 +129,17 @@ Je Kind (Seite des Kindes):
 Je Gerät: Alarm, wenn das Gerät länger als X Stunden offline ist (Standard 48 h). Gibt es eine neuere kidCTL-Version,
 stößt du das Update auf der Geräteseite per Knopf **Update** an ([Updates](updates.de.md#update-per-knopf)).
 
+## Benachrichtigungen
+
+Unter *Einstellungen → Benachrichtigungen* richtet jedes Elternteil für sich ein:
+
+- **Push-Benachrichtigungen** je Gerät bzw. Browser, mit Test. Sie enthalten den vollen Text (Ende-zu-Ende
+  verschlüsselt).
+- **Weitere Kanäle**: bis zu fünf Kanäle über ntfy, Matrix oder einen eigenen Webhook, je Kanal mit Auswahl der
+  Ereignisgruppen (Anfragen und Nachrichten, Alarme, Konto und Betrieb), Testnachricht und Status. Sie tragen nur die
+  Art des Ereignisses und einen Link, keine Namen. Einrichtung: [Benachrichtigungen](notifications.de.md).
+- **Nutzungsbericht per E-Mail** wöchentlich oder monatlich.
+
 ## Anmelden und Passkeys
 
 Die Anmeldung hat zwei Schritte: erst E-Mail-Adresse und Passwort, dann der Code aus der Authenticator-App.
