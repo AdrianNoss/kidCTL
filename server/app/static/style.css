@@ -282,7 +282,7 @@ dd { margin:0; }
 }
 
 /* ---------- Status: Chips und Hinweise ---------- */
-.pill { display:inline-flex; align-items:center; gap:.375rem; min-height:24px; padding:.125rem .625rem; border-radius:var(--shape-sm);
+.pill { display:inline-flex; align-items:center; vertical-align:middle; gap:.375rem; min-height:24px; padding:.125rem .625rem; border-radius:var(--shape-sm);
         font-size:.75rem; line-height:1rem; font-weight:500; background:var(--surface-container-high); color:var(--on-surface-variant); white-space:nowrap; }
 .pill.ok { background:var(--success-container); color:var(--on-success-container); }
 .pill.ok::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
