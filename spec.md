@@ -4732,3 +4732,11 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   JSON-LD im Schema Markup Validator (validator.schema.org): 0 Fehler, 0 Warnungen (Google zeigt ohne Bewertungen
   kein Rich Result – bewusst so), Version mit Test-`releases.json`, alle Wiki-/News-Beschreibungen 70–160 Zeichen,
   Paritäts-Check, keine externen Requests, interne Links in `public/` vorhanden.
+- 2026-12-07: Abschluss Arbeitspaket Website/Roadmap (Teil D). `CLAUDE.md`, Abschnitt „Website“: Aussagen über
+  Drittprodukte nur mit Quelle (Primärquelle bevorzugt, Presse gekennzeichnet, Abrufdatum, keine Daten ohne Beleg).
+  Gesamttest: Paritäts-Check (26 Paare), `hugo --minify --gc --panicOnWarning` ohne Warnungen, Pagefind-Index lokal
+  (1.6.0) – Suche nach „Family Safety“ findet DE und EN je 4 Treffer (Wiki-Seite, News, Ratgeber Windows,
+  Startseite), `public/` ohne Requests an fremde Hosts und ohne tote interne Links, externe Quellenlinks im Browser
+  bzw. per Abruf erreichbar (Microsoft Learn, Microsoft Family Safety, gHacks, TechRepublic, TechJournal), Startseite
+  im dunklen Schema angesehen (Hinweisbox, Roadmap mit Zielquartalen, Footer-Badges). Teil F (Sicherheits-Tiefenscan)
+  läuft getrennt.

@@ -109,6 +109,8 @@ CLAUDE.md
 - **Screenshots:** Sichtbare Änderung an der Eltern-WebUI → `dev/screenshots.py` laufen lassen und die geänderten
   Bilder mit committen. Client-Screenshots nur auf Anweisung.
 - Kein Tracking, keine externen Ressourcen (Schriften/Icons lokal).
+- **Aussagen über Drittprodukte** (Website, News, Doku) nur mit Quelle: Primärquelle bevorzugen, Presse als solche
+  kennzeichnen, Abrufdatum angeben; keine Datumsangaben ohne Beleg. Nicht Belegbares weglassen.
 - Lokal prüfen: `cd website && hugo server` – vor dem Commit einmal `hugo --minify` ohne Fehler.
 - **Doku (`docs/`) und README sind zweisprachig mit exakt gleichem Inhalt.** Quelle ist Deutsch (`x.de.md`,
   `README.de.md`); Englisch (`x.md`, `README.md`) im selben Commit nachziehen. Vor dem Commit
