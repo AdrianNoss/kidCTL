@@ -6,3 +6,5 @@ resources/
 # vom Pages-Workflow per GitHub-API erzeugt (lokal: siehe README.md)
 data/releases.json
 data/checks.json
+# vom Pages-Workflow beim Bauen geholt (shields.io-Badges)
+static/badges/

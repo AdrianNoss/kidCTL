@@ -11,8 +11,7 @@
 
 [English](README.md) · **Deutsch**
 
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/AdrianNoss/kidCTL/badge)](https://scorecard.dev/viewer/?uri=github.com/AdrianNoss/kidCTL)  
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16981/badge)](https://www.bestpractices.dev/projects/16981)  
+[![Version](https://img.shields.io/github/v/release/AdrianNoss/kidCTL?label=version)](https://github.com/AdrianNoss/kidCTL/releases) [![License](https://img.shields.io/github/license/AdrianNoss/kidCTL)](LICENSE) [![Tests](https://github.com/AdrianNoss/kidCTL/actions/workflows/tests.yml/badge.svg)](https://github.com/AdrianNoss/kidCTL/actions/workflows/tests.yml) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/AdrianNoss/kidCTL/badge)](https://scorecard.dev/viewer/?uri=github.com/AdrianNoss/kidCTL) [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16981/badge)](https://www.bestpractices.dev/projects/16981) [![Last commit](https://img.shields.io/github/last-commit/AdrianNoss/kidCTL)](https://github.com/AdrianNoss/kidCTL/commits/main) [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20Arch%20%7C%20Debian%2FUbuntu%20%7C%20Fedora%20%7C%20openSUSE-blue)](https://kidctl.de/de/docs/installation/)  
 <sub>Scorecard: automatisch geprüft (Konfiguration und Repo-Praktiken, kein Siegel); Best Practices: Selbstauskunft nach den OpenSSF-Kriterien; Sicherheitslücken bitte wie in [SECURITY.de.md](SECURITY.de.md) beschrieben melden.</sub>
 
 Selbst gehostete Kindersicherung für **Windows 10 (22H2) und Windows 11 (ab 23H2)** (x64, Home und Pro) sowie

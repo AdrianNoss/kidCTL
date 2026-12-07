@@ -2,7 +2,7 @@
 # Auslöser: Push auf main mit Änderungen an der Seite oder den Anleitungen (docs/, SECURITY*.md), veröffentlichtes
 # Release (Release-Liste), von Hand.
 # Einmalig in den Repo-Einstellungen: Settings → Pages → Source „GitHub Actions“.
-# Schritte: Releases holen → Prüfergebnisse (Scorecard, Observatory) → Platzhalter-Check (Impressum) → Doku-Parität DE/EN → hugo --minify → Suchindex
+# Schritte: Releases holen → Prüfergebnisse (Scorecard, Observatory) → Badges (shields.io) → Platzhalter-Check (Impressum) → Doku-Parität DE/EN → hugo --minify → Suchindex
 # (Pagefind, pip, gepinnt) → Deploy.
 # Release-Ereignis: nicht selbst bauen, sondern sich per workflow_dispatch neu starten. Pages verwirft sonst still die
 # Bereitstellung, weil der Release-Commit schon per Push deployt wurde (gleiche pages_build_version = Commit-SHA;
@@ -96,6 +96,25 @@ jobs:
             observatory: {grade: ($ob.grade // null), date: ($ob.scanned_at // null), url: ($ob.details_url // null)}
           }' > website/data/checks.json
           cat website/data/checks.json
+
+      - name: Badges holen (shields.io)
+        # Badge-SVGs beim Bauen nach website/static/badges/ (nicht im Repo), damit die Seite selbst nichts von fremden
+        # Hosts lädt. Scheitert ein Abruf, fehlt nur diese Datei – die Seite zeigt dann den Textlink.
+        run: |
+          mkdir -p website/static/badges
+          s="style=flat"
+          while read -r name url; do
+            curl -fsS --max-time 20 -o "website/static/badges/${name}.svg" "$url" \
+              && grep -q '<svg' "website/static/badges/${name}.svg" \
+              || { echo "::warning::Badge ${name} nicht geholt"; rm -f "website/static/badges/${name}.svg"; }
+          done <<EOF
+          scorecard https://img.shields.io/ossf-scorecard/github.com/${GITHUB_REPOSITORY}?label=OpenSSF%20Scorecard&${s}
+          bestpractices https://img.shields.io/cii/level/16981?label=OpenSSF%20Best%20Practices&${s}
+          observatory https://img.shields.io/mozilla-observatory/grade/app.kidctl.de?label=MDN%20HTTP%20Observatory&${s}
+          version https://img.shields.io/github/v/release/${GITHUB_REPOSITORY}?label=version&${s}
+          license https://img.shields.io/github/license/${GITHUB_REPOSITORY}?${s}
+          EOF
+          ls -l website/static/badges
 
       - name: Platzhalter-Check (Impressum)
         run: |

@@ -1346,6 +1346,12 @@ Anti-Ziele: Elternkonto mit einem einzelnen schwachen Faktor erreichbar; klassis
   MDN HTTP Observatory gegen `app.kidctl.de` (Login-Seite und öffentliche Seiten, ohne Anmeldung); Funde ab
   Stufe „Medium“ bzw. Note schlechter als A → GitHub-Issue (ohne Details zu Lücken öffentlich, nur „Scan-Befund,
   siehe Workflow-Lauf“). Observatory-Note mit Link in der Homepage-Box.
+- **Badges (2026-12-07):** README (DE/EN) mit einer Badge-Zeile: Version, Lizenz, Tests, Scorecard, Best Practices,
+  letzter Commit, Plattformen (statisch, verlinkt aufs Wiki „Installation“); keine Sterne-/Download-Zähler und keine
+  Behauptungs-Badges. Projektseite: der Pages-Workflow holt die Badges beim Bauen als SVG von shields.io
+  (`style=flat`: Scorecard, Best Practices, Observatory in der Box „Automatisch geprüft“, Version und Lizenz im Footer)
+  nach `website/static/badges/` (nicht im Repo) – die Seite lädt nichts von fremden Hosts; fehlt ein Bild, steht wie
+  bisher der Textlink.
 - **Später (nicht heute):** internet.nl (100 % braucht IPv6 + DNSSEC, Badge nur für exakt die getestete Domain) mit
   der Produkt-Domain; SSL-Labs-Note mit Link.
 
@@ -4594,3 +4600,11 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Befunde behoben: SELinux (Kontext `kidctl_run_t`, unbound `nnp_transition`), DNS REFUSED unter openSUSE, KDE-PIM/
   `plasma-welcome`/`/usr/lib64`/`alts`/`cc1` fälschlich gesperrt, Modulformat für Leap, `dbus_fast`, `/var/tmp`
   und noexec-Home beim Entfernen belegt (lazy umount), `__pycache__`-Reste. Agent-Tests grün.
+- 2026-12-07: Badges (Arbeitspaket Teil A). README DE/EN: eine Badge-Zeile (Version, Lizenz, Tests, OpenSSF
+  Scorecard, OpenSSF Best Practices, letzter Commit, Plattformen inkl. Fedora/openSUSE) statt der zwei
+  OpenSSF-Zeilen. Projektseite: Pages-Workflow holt shields.io-Badges (Scorecard über den shields-Badge
+  `ossf-scorecard`, Best Practices über `cii/level`, Observatory, Version, Lizenz) nach `website/static/badges/`;
+  Partial `badge.html` bindet sie mit `width`/`height`/`loading="lazy"` ein, sonst Textlink; im dunklen Schema helle
+  Unterlage. Getestet: Abrufschritt lokal ausgeführt (5 SVGs), `hugo --minify --panicOnWarning` ohne Warnungen,
+  `public/` ohne Requests an fremde Hosts und ohne tote interne Links, Ausfall simuliert (Verzeichnis entfernt →
+  Textlinks), Paritäts-Check grün.

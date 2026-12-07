@@ -188,6 +188,13 @@ dialog.lightbox button { position:fixed; top:.75rem; right:.75rem; width:48px; h
 .checklist .icon { color:var(--success); margin-top:.1rem; }
 .checks { margin-top:1.5rem; }
 .checks .plain { list-style:none; padding:0; margin:0 0 .75rem; display:grid; gap:.375rem; }
+/* Badges (shields.io-SVGs aus static/badges/): helle Unterlage, damit sie auch im dunklen Schema lesbar bleiben */
+.shields { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.checks .plain.shields { display:flex; }
+.site-foot .shields { margin-top:.5rem; }
+a.shield { display:inline-flex; line-height:0; border-radius:4px; }
+a.shield img { display:block; border-radius:3px; }
+@media (prefers-color-scheme: dark) { a.shield { padding:2px; background:#f1f3f8; } }
 
 /* ---------- Roadmap ---------- */
 .roadmap { display:grid; gap:1rem; }
