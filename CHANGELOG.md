@@ -6,6 +6,8 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.52.0 – 2026-12-07
+
 ### Features
 
 - **Server:** Notifications additionally via ntfy, Matrix or a custom webhook, per parent under

@@ -6,6 +6,8 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.52.0 – 2026-12-07
+
 ### Features
 
 - **Server:** Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook, je Elternteil unter

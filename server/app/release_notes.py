@@ -6,6 +6,23 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.52.0",
+        "date": "2026-12-07",
+        "de": [
+            "Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook, je Elternteil unter "
+            "Einstellungen → Benachrichtigungen.",
+            "Neue Plattformen: Kinderrechner mit Fedora und openSUSE (neu – Rückmeldungen willkommen).",
+            "Alle Änderungen jeder Version stehen jetzt im öffentlichen Changelog (Link „Alle Änderungen“ unter "
+            "Einstellungen → Info).",
+        ],
+        "en": [
+            "Notifications also via ntfy, Matrix or your own webhook, per parent under Settings → Notifications.",
+            "New platforms: children's computers with Fedora and openSUSE (new – feedback welcome).",
+            "Every change of each version is now in the public changelog (“All changes” link under "
+            "Settings → About).",
+        ],
+    },
+    {
         "version": "0.51.0",
         "date": "2026-12-06",
         "de": [

@@ -118,13 +118,15 @@
     de: "Spiele aus Lutris und Bottles (Wine) als Spiele erkennen."
     en: "Detect games from Lutris and Bottles (Wine) as games."
 - id: changelog
-  status: in_progress
+  status: done
+  version: "0.52"
   title: { de: "Öffentlicher Changelog", en: "Public changelog" }
   text:
     de: "Alle Features und Fixes jeder Version auf Deutsch und Englisch nachlesen."
     en: "Read every feature and fix of each version in English and German."
 - id: rpm-distros
-  status: in_progress
+  status: done
+  version: "0.52"
   title: { de: "Fedora und openSUSE", en: "Fedora and openSUSE" }
   text:
     de: "Kinderrechner mit Fedora (KDE, GNOME) und openSUSE Tumbleweed/Leap, mit SELinux."
@@ -205,7 +207,7 @@
     de: "Für ältere Kinder: Ist die Zeit aufgebraucht, gibt es nur Hinweise an Kind und Eltern statt einer Abmeldung. Zeitfenster und Sperrzeiten gelten weiter."
     en: "For older children: when time is used up, child and parents get a notice instead of a logout. Time windows and blocked times still apply."
 - id: alert-channels
-  status: in_progress
+  status: done
   version: "0.52"
   title: { de: "Benachrichtigung per ntfy, Matrix oder Webhook", en: "Alerts via ntfy, Matrix or webhook" }
   text:
