@@ -6,19 +6,51 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f9f9ff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
-  {{- $title := cond .IsHome (printf "%s – %s" site.Title (T "claim")) (printf "%s · %s" (partial "pagetitle.html" .) site.Title) }}
+  {{- $title := cond .IsHome (T "home_title") (printf "%s · %s" (partial "pagetitle.html" .) site.Title) }}
   <title>{{ $title }}</title>
-  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ T "meta_description" }}{{ end }}{{ end }}">
+  {{- /* Beschreibung: Frontmatter, sonst Wiki-Seiten (ohne Frontmatter) erster Absatz, sonst Zusammenfassung */}}
+  {{- $desc := .Description }}
+  {{- if and (not $desc) (eq .Section "docs") .IsPage }}
+    {{- with index (hugo.Data.docdesc | default dict) .File.ContentBaseName }}{{ $desc = partial "tr.html" . }}{{ end }}
+    {{- if not $desc }}{{ range findRE `(?s)<p>.*?</p>` .Content }}{{ $p := . | plainify | htmlUnescape }}{{ if and (not $desc) (ge (len $p) 50) }}{{ $desc = $p }}{{ end }}{{ end }}{{ end }}
+  {{- end }}
+  {{- if not $desc }}{{ with .Summary }}{{ $desc = . | plainify | htmlUnescape }}{{ end }}{{ end }}
+  {{- $desc = (strings.TrimSpace (replaceRE `\s+` " " ($desc | default (T "meta_description")))) | truncate 159 }}
+  <meta name="description" content="{{ $desc }}">
+  {{- if or (eq .Section "search") (eq .Kind "404") }}
+  <meta name="robots" content="noindex">
+  {{- end }}
   <link rel="canonical" href="{{ .Permalink }}">
   {{- range .AllTranslations }}
   <link rel="alternate" hreflang="{{ .Language.Locale }}" href="{{ .Permalink }}">
   {{- end }}
+  {{- range where .AllTranslations "Language.Lang" "en" }}
+  <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+  {{- end }}
   {{- with site.GetPage "/news" }}{{ with .OutputFormats.Get "rss" }}
   <link rel="alternate" type="application/rss+xml" title="{{ site.Title }} News" href="{{ .Permalink }}">
   {{- end }}{{ end }}
+  {{- $locale := cond (eq site.Language.Lang "de") "de_DE" "en_US" }}
+  <meta property="og:site_name" content="{{ site.Title }}">
   <meta property="og:title" content="{{ $title }}">
-  <meta property="og:type" content="website">
+  <meta property="og:description" content="{{ $desc }}">
   <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:locale" content="{{ $locale }}">
+  {{- range .Translations }}
+  <meta property="og:locale:alternate" content="{{ cond (eq .Language.Lang "de") "de_DE" "en_US" }}">
+  {{- end }}
+  <meta property="og:image" content="{{ printf "img/og-%s.png" site.Language.Lang | absURL }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ T "og_image_alt" }}">
+  <meta name="twitter:card" content="summary_large_image">
+  {{- if and (eq .Section "news") .IsPage }}
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+  {{- else }}
+  <meta property="og:type" content="website">
+  {{- end }}
+  {{- if or .IsHome (and (eq .Section "releases") .IsSection) }}{{ partial "jsonld.html" . }}{{ end }}
   <link rel="icon" type="image/png" href="{{ "img/icon-192.png" | relURL }}">
   <link rel="apple-touch-icon" href="{{ "img/apple-touch-icon.png" | relURL }}">
   {{- $css := resources.Get "css/site.css" | minify | fingerprint }}

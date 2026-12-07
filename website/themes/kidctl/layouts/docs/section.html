@@ -7,7 +7,7 @@
   </div>
   <div class="grid three">
   {{- range hugo.Data.docs }}
-    <section class="card docgroup">
+    <section class="card docgroup" id="{{ .id }}">
       <h2>{{ partial "tr.html" .title }}</h2>
       <ul>
       {{- range .pages }}

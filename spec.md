@@ -4717,3 +4717,18 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Hinweisbox auf der Startseite unter „Plattformen“ (Schalter `params.notice_family_safety` in `hugo.toml`). Getestet:
   Paritäts-Check, `hugo --minify --panicOnWarning`, Box an/aus per Config-Override, interne Links und Anker in
   `public/` vorhanden, keine externen Requests.
+- 2026-12-07: Auffindbarkeit bei Suchmaschinen (Arbeitspaket Teil E). `baseof.html`: `hreflang="x-default"` auf die
+  englische Fassung; Beschreibung aus Frontmatter, für Wiki-Seiten aus `data/docdesc.yaml` (child-linux, webui,
+  retention) oder dem ersten Absatz ≥ 50 Zeichen, sonst Zusammenfassung, gekürzt auf ≤ 160 Zeichen; `og:description`,
+  `og:image` (1200×630 je Sprache, `static/img/og-de.png`/`og-en.png` aus dem Banner), `og:image:alt`, `og:locale`
+  (+ `alternate`), `og:site_name`, `twitter:card=summary_large_image`, News mit `og:type=article` und
+  `article:published_time`; `noindex` für Suche und 404; Startseitentitel mit Suchbegriffen (`home_title`).
+  JSON-LD `SoftwareApplication` (Partial `jsonld.html`) auf Startseite und Releases, `softwareVersion` aus
+  `releases.json`, ohne Bewertungen. `robots.txt` mit Sitemap-Verweis (Sitemap-Index mit `en`/`de` vorhanden,
+  Suche nicht darin). Neue Wiki-Gruppe „Ratgeber“ (`guides`, Link im Footer auf `/docs/#guides`): Kindersicherung
+  unter Linux, Bildschirmzeit am Windows-PC ohne Microsoft-Konto, Spielzeit für Steam begrenzen, Kindersicherung
+  selbst hosten (Docker); „Alternative zu Microsoft Family Safety“ = Wiki-Seite aus Teil C (Einleitung darauf
+  ausgerichtet). Getestet: `hugo --minify --panicOnWarning`, Kopf von Startseite/Wiki/News DE und EN auf alle Tags,
+  JSON-LD im Schema Markup Validator (validator.schema.org): 0 Fehler, 0 Warnungen (Google zeigt ohne Bewertungen
+  kein Rich Result – bewusst so), Version mit Test-`releases.json`, alle Wiki-/News-Beschreibungen 70–160 Zeichen,
+  Paritäts-Check, keine externen Requests, interne Links in `public/` vorhanden.
