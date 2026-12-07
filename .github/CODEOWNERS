@@ -1,0 +1,11 @@
+# Code-Owner (spec.md, Teil F3): Änderungen an Workflows, Paketbau, Update-/Signatur-Code und Sicherheitsrichtlinie
+# gehen immer über Adrian. Wirkt zusammen mit dem Ruleset für main (Merge nur per Pull Request durch Adrian).
+/.github/                               @AdrianNoss
+/packaging/                             @AdrianNoss
+/SECURITY.md                            @AdrianNoss
+/SECURITY.de.md                         @AdrianNoss
+# Selbst-Update und Signaturprüfung (Ed25519, latest.json)
+/agent/kidctl_agent/selfupdate.py       @AdrianNoss
+/agent/kidctl_agent/win/update.py       @AdrianNoss
+/common/kidctl_common/ed25519.py        @AdrianNoss
+/server/app/selfupdate.py               @AdrianNoss

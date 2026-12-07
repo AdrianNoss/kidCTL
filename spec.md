@@ -1998,9 +1998,53 @@ Ziel: vertraulicher, klarer Meldeweg für Sicherheitslücken statt öffentlicher
 - Dependabot-Alerts; Dependabot-Updates wöchentlich, gruppiert (ein PR je Ökosystem) für `pip`
   (`server/requirements.txt`) und `github-actions` (`.github/dependabot.yml`).
 - Secret Scanning mit Push Protection.
-- CodeQL im Standard-Setup (Python, GitHub Actions).
+- CodeQL bis 2026-12 im Standard-Setup, seitdem im Advanced Setup (`security-deep.yml`, siehe unten; Standard-Setup
+  schaltet Adrian ab).
 - Workflow `.github/workflows/audit.yml`: wöchentlich (und von Hand) `pip-audit` gegen die Pakete aus
   `packaging/windows/vendor.lock` (Dependabot kennt das Format nicht); Fund → Workflow schlägt fehl.
+
+### Wöchentlicher Sicherheits-Tiefenscan (entschieden 2026-12-07, Arbeitspaket Teil F; umgesetzt 2026-12-07)
+
+- **Workflow** `.github/workflows/security-deep.yml`, montags 02:23 UTC und von Hand; CodeQL zusätzlich bei Push/PR
+  auf `main` (Pflicht-Check). Jobs parallel: `codeql` (Python, Actions, JavaScript; `security-extended` +
+  `security-and-quality`), `semgrep` (Regeln von semgrep-rules per Commit gepinnt: Python, FastAPI, Jinja2,
+  SQLAlchemy, Kryptografie, Secrets), `bandit`, `zizmor` (Workflows, Actions, `dependabot.yml`), `trivy`
+  (Server-Image + Repo inkl. Dockerfile-Fehlkonfiguration), `secrets` (gitleaks über die ganze Historie, Werte
+  geschwärzt, geprüfte Fehltreffer in `.gitleaksignore`), `deps` (osv-scanner + pip-audit; `vendor.lock` bleibt bei
+  `audit.yml`), `tenant` (Mandantentrennung, s. u.), `api-fuzz` (Schemathesis, angemeldet, alle Checks) und
+  `zap-full` (ZAP Full Scan, aktiv, angemeldet), `Abschluss`.
+- **Aktive Scans** nur gegen eine Wegwerf-Instanz im Runner (`.github/scan/instance.sh`: Server-Image, PostgreSQL,
+  Demo-Daten, Account mit festem TOTP-Secret, alles nur auf 127.0.0.1); `.github/scan/guard.sh` bricht ab, wenn das
+  Ziel nicht `http://127.0.0.1`/`localhost` ist (Selbsttest gegen die Live-Domains in jedem Lauf). Der passive
+  Monats-Scan gegen `app.kidctl.de` bleibt (`websecurity.yml`).
+- **Vertraulichkeit:** Ergebnisse nur als SARIF in Code Scanning (nur mit Schreibrechten sichtbar). Keine Issues,
+  keine Details in Logs, Job-Zusammenfassungen oder Artefakten – das Repo ist öffentlich, Artefakte könnte jeder
+  angemeldete Nutzer laden (Abweichung vom Paket: Schemathesis/ZAP-Berichte werden in SARIF umgewandelt statt als
+  Artefakt abgelegt).
+- **Reaktion:** Offene Alarme ab „High“ auf dem Ref oder ein fehlgeschlagener Prüf-Job → `Abschluss` rot; neue
+  High-Funde (letzte 8 Tage) oder Job-Fehler → ntfy-Nachricht ohne Details (Secret `SECURITY_NTFY_URL` im
+  Environment `security`; fehlt es, wird nur übersprungen). Echte Funde wie Meldungen nach `SECURITY.md`.
+- **Release-Sperre:** `release.yml` zählt vor dem Tag/Bau offene Alarme ab „High“ auf `main` (`.github/scan/alerts.sh`)
+  und bricht ab; Ausnahme nur beim Start von Hand mit `allow_open_alerts` und Begründung (die in den Changelog).
+- **Mandantentrennung** (`server/tests/security/test_tenant_isolation.py`, läuft auch in `tests.yml`): Routenliste aus
+  der App; jede Route ist einer Art zugeordnet (öffentlich, Eltern, Betreiber, Admin, Gerät, signiert) – neue Route
+  ohne Eintrag oder mit unpassender Prüfung (z. B. Eltern-Route ohne `require_session`) → Test rot. Familie A greift
+  mit IDs aus Familie B auf jede Eltern-Route zu (erwartet 403/404, keine Daten von B, Schnappschuss aller Zeilen
+  von B unverändert); ohne Sitzung bzw. mit Geräte-Token → Login; Rolle *Support* → 403 auf Admin-Routen; Geräte-
+  Token von A erreicht über den WebSocket keine Aufgaben/Nachrichten von B.
+- **KI-Prüfung:** nicht im Workflow (`claude-code-security-review` läuft nur bei Pull Requests und schreibt Funde in
+  PR-Kommentare/Log), sondern wöchentlich lokal `/security-review` in Claude Code (Routine in `CLAUDE.md`).
+
+### Schutz vor Übernahme (entschieden 2026-12-07, Arbeitspaket Teil F3 mit Abweichungen)
+
+- `.github/CODEOWNERS`: `.github/`, `packaging/`, Update-/Signatur-Code, `SECURITY*.md` → Adrian.
+- Ruleset `main`: nur per Pull Request, den Adrian merged; Pflicht-Checks (Tests, CodeQL) auch für Admins; kein
+  Force-Push/Löschen; **keine** Pflicht zu signierten Commits. Tags `v*` nicht verschieb-/löschbar.
+- Environment `release` (Freigabe durch Adrian, SignPath-Secret nur dort; Windows-Job in `release.yml`), Environment
+  `security` (Benachrichtigungs-Secret). Signaturschlüssel nie in GitHub, Signatur nur lokal.
+- Workflows: Standard-Rechte nur lesend, Actions per SHA, kein `pull_request_target`, zizmor ohne Fund; Dependabot
+  mit 7 Tagen Wartezeit für neue Versionen.
+- Einstellungen in GitHub setzt Adrian nach der Checkliste `dev/repo-haertung.md`.
 
 ## Releaseplan (entschieden 2026-12-07, Arbeitspaket Teil G; Versionen laut Adrian um eins verschoben)
 

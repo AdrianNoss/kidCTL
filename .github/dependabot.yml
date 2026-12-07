@@ -1,4 +1,4 @@
-# Dependabot: wöchentliche Update-PRs, je Ökosystem ein gruppierter PR.
+# Dependabot: wöchentliche Update-PRs, je Ökosystem ein gruppierter PR; neue Versionen mit 7 Tagen Wartezeit.
 # Die Windows-Laufzeit (packaging/windows/vendor.lock) kennt Dependabot nicht – dafür prüft workflows/audit.yml.
 version: 2
 updates:
@@ -7,6 +7,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 5
     groups:
       server-pip:
@@ -20,6 +22,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 5
     groups:
       ci-pip:
@@ -32,6 +36,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 2
     ignore:
       - dependency-name: python   # nur neue Digests derselben Version, keinen Sprung auf 3.13+
@@ -41,12 +47,16 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 2
   - package-ecosystem: docker   # Basis-Image der Feature-Inbox (Digest, wie der Server)
     directory: /tools/feature-inbox
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 2
     ignore:
       - dependency-name: python
@@ -56,6 +66,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
     open-pull-requests-limit: 5
     groups:
       github-actions:

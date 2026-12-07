@@ -1,0 +1,12 @@
+# gitleaks (security-deep.yml, Job secrets): geprüfte Fehltreffer, je Zeile Fingerabdruck (Commit:Datei:Regel:Zeile).
+# Neue Einträge nur nach Prüfung mit Begründung; echte Geheimnisse nie hier eintragen, sondern entfernen und austauschen.
+# Versionsangabe dxvk-nvapi in einer Testdatei, kein Schlüssel
+9910f417064ecec7d9aad9b083e20ea38e281bde:agent/tests/fixtures/wine_launchers/bottles_bottle.yml:generic-api-key:68
+# Test-Passwort im Test
+cee91ebc3d590e90401339d06e40815d88c5edc2:server/tests/test_passkeys.py:generic-api-key:83
+# DEV_MASTER_KEY: fester Schlüssel nur für KIDCTL_DEV=1 (Tests/Entwicklung), absichtlich öffentlich
+b8711fcf973d4b03422dc3bea4a49c39099af111:server/app/config.py:generic-api-key:75
+# Öffentliche generische Windows-Installationsschlüssel (Microsoft-Doku, nur Test-VM)
+772d6d34a9f3d4398bcc7c3d654ee35b8b6c72d3:dev/vm/winvm.sh:generic-api-key:28
+# Öffentliche generische Windows-Installationsschlüssel (Microsoft-Doku, nur Test-VM)
+772d6d34a9f3d4398bcc7c3d654ee35b8b6c72d3:dev/vm/winvm.sh:generic-api-key:29

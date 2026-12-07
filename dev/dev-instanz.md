@@ -6,12 +6,17 @@ Familien auf Prod ungestört.
 
 ## Ablauf
 
-1. Claude entwickelt in Worktrees, führt Branches auf `dev` zusammen und pusht `dev` nach grünen lokalen Tests.
+1. Claude entwickelt in Worktrees, führt Branches auf `dev` zusammen und pusht `dev` nach grünen lokalen Tests
+   (`dev` ist kein geschützter Branch).
    GitHub Actions testet jeden Push auf `dev` (`tests.yml`); Release und Projektseite laufen nur auf `main`.
 2. Adrian aktualisiert die Testinstanz und testet dort (WebUI, Testgeräte).
-3. Nach Adrians OK: `dev` per Fast-Forward nach `main`, Version/News/Release Notes wie bisher, Release und
-   Prod-Update durch Adrian.
-4. **Ausnahme Sicherheitsfix:** direkt auf `main` (Patch-Release), danach `main` nach `dev` mergen.
+3. Nach Adrians OK: Pull Request `dev` → `main`; Adrian merged ihn, wenn die Pflicht-Checks (Tests, CodeQL) grün
+   sind. Version/News/Release Notes wie bisher, Release und Prod-Update durch Adrian.
+4. **Sicherheitsfix:** Branch vom aktuellen `main`, Pull Request nach `main` (sofort gemergt, Patch-Release), danach
+   `main` nach `dev` mergen.
+
+`main` ist per Ruleset geschützt: nur per Pull Request, Pflicht-Checks gelten auch für Admins, kein Force-Push, kein
+Löschen; signierte Commits sind nicht vorgeschrieben. Checkliste der Einstellungen: [Repo-Härtung](repo-haertung.md).
 
 Versionsnummer, News und Release Notes werden erst beim Übergang nach `main` gesetzt.
 
