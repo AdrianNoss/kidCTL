@@ -62,3 +62,26 @@ def test_zap_and_schemathesis_to_sarif(tmp_path):
                    check=True)
     run = json.loads((tmp_path / "st.sarif").read_text())["runs"][0]
     assert [r["ruleId"] for r in run["results"]] == ["schemathesis-server-error", "schemathesis-check"]
+
+
+def test_semgrep_and_bandit_get_security_severity(tmp_path):
+    """Semgrep „error“ bei niedriger Konfidenz zählt nicht als High; unterdrückte Funde fallen weg."""
+    sg = {"runs": [{"tool": {"driver": {"rules": [
+        {"id": "a.eval", "defaultConfiguration": {"level": "error"}, "properties": {"tags": ["HIGH CONFIDENCE"]}},
+        {"id": "a.audit", "defaultConfiguration": {"level": "error"}, "properties": {"tags": ["LOW CONFIDENCE"]}}]}},
+        "results": [{"ruleId": "a.eval"}, {"ruleId": "a.audit"},
+                    {"ruleId": "a.eval", "suppressions": [{"kind": "inSource"}]}]}]}
+    (tmp_path / "sg.sarif").write_text(json.dumps(sg))
+    subprocess.run(["python3", SCAN / "to_sarif.py", "semgrep", tmp_path / "sg.sarif", tmp_path / "o.sarif"], check=True)
+    run = json.loads((tmp_path / "o.sarif").read_text())["runs"][0]
+    assert {r["id"]: r["properties"]["security-severity"] for r in run["tool"]["driver"]["rules"]} == \
+        {"a.eval": "7.5", "a.audit": "5.0"}
+    assert len(run["results"]) == 2
+
+    bd = {"runs": [{"tool": {"driver": {"rules": [{"id": "B602"}, {"id": "B404"}]}}, "results": [
+        {"ruleId": "B602", "properties": {"issue_severity": "HIGH", "issue_confidence": "HIGH"}},
+        {"ruleId": "B404", "properties": {"issue_severity": "LOW", "issue_confidence": "HIGH"}}]}]}
+    (tmp_path / "bd.sarif").write_text(json.dumps(bd))
+    subprocess.run(["python3", SCAN / "to_sarif.py", "bandit", tmp_path / "bd.sarif", tmp_path / "b.sarif"], check=True)
+    rules = json.loads((tmp_path / "b.sarif").read_text())["runs"][0]["tool"]["driver"]["rules"]
+    assert {r["id"]: r["properties"]["security-severity"] for r in rules} == {"B602": "7.5", "B404": "2.0"}

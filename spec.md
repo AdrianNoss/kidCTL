@@ -4793,3 +4793,15 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   (Arch, Debian/Ubuntu), neu Fedora 44/45 und openSUSE Tumbleweed/Leap 16 (SELinux aktiv, nur in Test-VMs geprüft),
   Windows (x64, kein ARM); Bau-Rechner mit `rpm-tools`/`createrepo_c` für RPM, Paket-Repository nennt RPM. Getestet:
   Paritäts-Check, `hugo --minify --panicOnWarning`, Links in `public/`.
+- 2026-12-07: Sicherheits-Tiefenscan und Schutz vor Übernahme (Arbeitspaket Teil F, siehe „Sicherheitsrichtlinie →
+  Wöchentlicher Sicherheits-Tiefenscan“ und „Schutz vor Übernahme“): `security-deep.yml` (CodeQL Advanced Setup,
+  Semgrep, Bandit, zizmor, Trivy, gitleaks, osv-scanner/pip-audit, Mandantentrennung, Schemathesis, ZAP Full Scan gegen
+  eine Wegwerf-Instanz im Runner), Hilfsskripte `.github/scan/`, Release-Sperre in `release.yml`, Windows-Bau im
+  Environment `release`, `.github/CODEOWNERS`, Dependabot-Cooldown 7 Tage, `.gitleaksignore`, Regeln in `CLAUDE.md`,
+  Ablauf `dev` → `main` per PR (`dev/dev-instanz.md`), Checkliste `dev/repo-haertung.md`, Erstlauf
+  `dev/audit/2026-12-tiefenscan-erstlauf.md`. Abweichungen: Rechte `contents: read` statt `read-all` (zizmor),
+  Schemathesis/ZAP als SARIF statt Artefakt (öffentliches Repo), KI-Prüfung lokal per `/security-review` statt Action
+  (die läuft nur bei PRs und schreibt öffentlich). Getestet: Mandanten-Test (14 Tests, Gegenprobe mit eigenen IDs)
+  und volle Server-Suite (584) gegen PostgreSQL, `dev/tests/test_scan_scripts.py` (Wächter, Release-Sperre mit
+  simuliertem High-Alarm, SARIF-Umwandlung), zizmor und actionlint ohne Fund; Erkennung absichtlicher Testfunde
+  (eval/shell, Fake-Secrets, Template-Injection, Route ohne Familienprüfung) lokal in einer Wegwerf-Kopie.
