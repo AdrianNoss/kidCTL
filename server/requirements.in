@@ -1,15 +1,15 @@
-fastapi==0.165.0
-uvicorn[standard]==0.54.0
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
 SQLAlchemy==2.1.9
 # PostgreSQL (seit Etappe 1 Multi-Tenant) und versionierte Migrationen
 psycopg[binary]==3.3.9
 alembic==1.20.1
 Jinja2==3.1.6
 python-multipart==0.0.34
-passlib[bcrypt]==1.9.5
+passlib[bcrypt]==1.9.6
 # passlib ist mit bcrypt 5.x inkompatibel ("password cannot be longer than 72 bytes")
 bcrypt==4.0.1
-pyotp==2.12.2
+pyotp==2.12.4
 qrcode==8.2
 pydantic==2.14.4
 pywebpush==2.5.0
@@ -17,7 +17,7 @@ pywebpush==2.5.0
 cryptography==50.0.2
 httpx==0.29.0
 # Rechnungs-PDFs (reines Python, keine Systembibliotheken im Image)
-reportlab==5.1.2
+reportlab==5.1.3
 # Whitelabel: Logo/App-Icon prüfen und skalieren (ohnehin Abhängigkeit von reportlab)
 pillow==13.0.0
 # Newsletter: Markdown-Teilmenge ohne HTML in Mails umwandeln
@@ -26,11 +26,11 @@ mdurl==0.1.2
 # Passkeys (WebAuthn) und Abhängigkeiten
 webauthn==3.0.1
 cbor2==6.3.0
-pyOpenSSL==26.4.0
+pyOpenSSL==26.5.1
 pyasn1==0.6.5
 pyasn1-modules==0.4.2
 # Gesetzliche Feiertage DE/AT/CH, lokal berechnet (Ferien & Feiertage)
-holidays==0.109
+holidays==0.110
 # Zeitzonen-Daten für zoneinfo (das schlanke Debian-Image bringt tzdata nicht zuverlässig mit)
 tzdata==2026.6
 # Nintendo-Switch-Spielzeit (experimentell, inoffizielle Cloud-API, MIT); aiohttp ist ohnehin da (pywebpush)
