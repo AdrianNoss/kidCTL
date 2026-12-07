@@ -383,6 +383,7 @@ jobs:
         run: .github/scan/instance.sh
       - name: ZAP Full Scan (aktiv, angemeldet)
         # Sitzung per Header (ZAP_AUTH_HEADER*); Abmelden, Familie löschen, Zugangsdaten ändern ausgeschlossen.
+        # Aktiver Scan auf 45 min (je Regel 5 min) begrenzt, damit der Bericht vor dem Job-Timeout entsteht.
         run: |
           .github/scan/guard.sh "$TARGET"
           mkdir -p "$RUNNER_TEMP/scan/zap" && chmod 777 "$RUNNER_TEMP/scan/zap"
@@ -392,10 +393,10 @@ jobs:
             -e ZAP_AUTH_HEADER=Cookie -e ZAP_AUTH_HEADER_VALUE="kidctl_session=${cookie}" \
             -e ZAP_AUTH_HEADER_SITE=127.0.0.1 \
             "$ZAP_IMAGE" zap-full-scan.py -t "$TARGET/" -J zap.json -m 5 -T 60 -I \
-            -z "-config globalexcludeurl.url_list.url(0).regex=${ex} -config globalexcludeurl.url_list.url(0).enabled=true" \
+            -z "-config globalexcludeurl.url_list.url(0).regex=${ex} -config globalexcludeurl.url_list.url(0).enabled=true \
+                -config scanner.maxScanDurationInMins=45 -config scanner.maxRuleDurationInMins=5" \
             > "$RUNNER_TEMP/scan/zap.log" 2>&1 || true
-          test -s "$RUNNER_TEMP/scan/zap/zap.json" || { echo "::error::ZAP lieferte keinen Bericht"; \
-            tail -5 "$RUNNER_TEMP/scan/zap.log"; exit 1; }
+          test -s "$RUNNER_TEMP/scan/zap/zap.json" || { echo "::error::ZAP lieferte keinen Bericht"; exit 1; }
           python .github/scan/to_sarif.py zap "$RUNNER_TEMP/scan/zap/zap.json" zap.sarif
           echo "ZAP fertig."
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
