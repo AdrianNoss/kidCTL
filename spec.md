@@ -4705,3 +4705,15 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Zusagen“. Wiki „Updates“: Abschnitt „Wie oft gibt es Updates?“ (DE/EN). Befund: Kanalwahl stabil/dev je Gerät gibt
   es noch nicht (nur über die Testinstanz) → Aufgabe Q1 2027. Getestet: `hugo --minify --panicOnWarning`, Roadmap
   DE/EN auf der Startseite (Reihenfolge, Zielquartale), Paritäts-Check.
+- 2026-12-07: Microsoft Family Safety (Arbeitspaket Teil C). Quellen am 2026-12-07 selbst abgerufen: Microsoft Learn
+  „Deprecated features for Windows client“ (Eintrag „Family Safety app“: abgekündigt November 2026, Entfernung „in a
+  future OS release“, Dienst weiter über Mobile-App und Webportal), Microsofts Produktseite Family Safety
+  (Funktionsumfang), gHacks und TechRepublic (25.11.2026), TechJournal (aktualisiert 26.11.2026). „Ende 2027“ nur als
+  Pressebericht gekennzeichnet (Microsoft nennt kein Datum). Nicht belegt und daher weggelassen: Kaufgenehmigungen und
+  Zeitpläne als Family-Safety-Funktion (stehen nicht auf Microsofts Produktseite), genaue Menüpfade zum Abschalten in
+  Family Safety (keine Hilfeseite erreichbar – allgemein beschrieben mit Link aufs Webportal). Neu: Wiki-Seite
+  `docs/migrate-family-safety(.de).md` (Gruppe „Erste Schritte“ nach `child-windows`; Microsoft-Konto ehrlich als
+  „nur in Test-VMs geprüft“), News `2026-12-07-microsoft-family-safety-windows-app` (DE/EN) mit Quellenabschnitt,
+  Hinweisbox auf der Startseite unter „Plattformen“ (Schalter `params.notice_family_safety` in `hugo.toml`). Getestet:
+  Paritäts-Check, `hugo --minify --panicOnWarning`, Box an/aus per Config-Override, interne Links und Anker in
+  `public/` vorhanden, keine externen Requests.

@@ -14,6 +14,8 @@ disableKinds = ["taxonomy", "term"]
   license = "AGPL-3.0-or-later"
   # OpenSSF-Best-Practices-Projekt (Link in der Box „Automatisch geprüft“)
   bestpractices_id = 16981
+  # Hinweisbox „Microsoft Family Safety“ auf der Startseite (unter Plattformen); false = aus
+  notice_family_safety = true
 
 [languages]
   [languages.en]

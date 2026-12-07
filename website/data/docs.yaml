@@ -9,6 +9,7 @@
     - package-repo
     - child-linux
     - child-windows
+    - migrate-family-safety
     - webui
     - notifications
 - id: operation
