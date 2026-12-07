@@ -17,7 +17,8 @@ Adrians privaten Notizen – nie hier.
 | Trivy (Server-Image) | siehe Code Scanning |
 | zizmor (Workflows, `dependabot.yml`) | nach Anpassung keine Funde (Persona regular) |
 | Mandantentrennung (alle Routen) | keine Funde |
-| CodeQL, Schemathesis, ZAP | nur im Workflow, siehe Code Scanning |
+| CodeQL | erst nach Abschalten des Standard-Setups (siehe `dev/repo-haertung.md`) |
+| Schemathesis, ZAP | nur im Workflow, siehe Code Scanning |
 
 ## Verworfene Fehltreffer
 
@@ -29,6 +30,14 @@ Adrians privaten Notizen – nie hier.
   per `SO_PEERCRED`.
 - **Jinja ohne Autoescape** (`i18n_check.py`): Umgebung dient nur zum Extrahieren der Texte, es wird nichts
   gerendert.
+- **ZAP „SQL Injection – SQLite/MySQL/… (Time Based)“:** Die Datenbank ist PostgreSQL; die Treffer lagen u. a. auf
+  `csrf_token` und reinen Anzeige-Parametern, die keine Abfrage erreichen, und entstanden aus Zeitschwankungen im
+  Runner. Der Server baut kein SQL aus Zeichenketten (nur ORM bzw. gebundene Parameter). Die Regeln für fremde
+  Datenbanken filtert `to_sarif.py` (`ZAP_IGNORE`); die allgemeine Regel und die PostgreSQL-Regel bleiben aktiv.
+- **Schemathesis „Statuscode/Content-Type nicht im Schema“:** HTML-Seiten und 303-Weiterleitungen sind nicht als
+  API-Schema beschrieben; diese beiden Prüfungen sind abgeschaltet.
+- **pip-audit `scan.txt`:** semgrep pinnt zwei Abhängigkeiten auf Stände mit bekannten CVEs; sie laufen nur im Runner
+  gegen das eigene Repo. Begründete Ausnahmen im Workflow, zu entfernen, sobald semgrep nachzieht.
 - **gitleaks:** `DEV_MASTER_KEY` (absichtlich öffentlicher Schlüssel nur für `KIDCTL_DEV=1`), öffentliche generische
   Windows-Installationsschlüssel der Test-VM, ein Test-Passwort, eine Versionsangabe in einer Testdatei.
 

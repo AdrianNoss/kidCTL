@@ -22,6 +22,9 @@ import sys
 import xml.etree.ElementTree as ET  # nosec B405 – eigener, lokal erzeugter Bericht
 
 ANCHOR = "server/app/main.py"
+# ZAP-Regeln für andere Datenbanken als PostgreSQL (zeitbasierte SQL-Injection): treffen hier nie zu und schlagen
+# nur bei Zeitschwankungen im Runner an. Die allgemeine Regel (40018) und PostgreSQL (40022) bleiben aktiv.
+ZAP_IGNORE = {"40019": "MySQL", "40020": "Hypersonic", "40021": "Oracle", "40024": "SQLite", "40027": "MsSQL"}
 ZAP_RISK = {"3": ("error", "8.0"), "2": ("warning", "5.0"), "1": ("note", "3.0"), "0": ("note", "0.0")}
 
 
@@ -41,6 +44,8 @@ def zap(path: str) -> dict:
     rules, results = {}, []
     for site in data.get("site", []):
         for alert in site.get("alerts", []):
+            if str(alert.get("pluginid")) in ZAP_IGNORE:
+                continue
             rid = f"zap-{alert.get('pluginid', '0')}"
             level, sev = ZAP_RISK.get(str(alert.get("riskcode", "0")), ZAP_RISK["0"])
             rules.setdefault(rid, {"id": rid, "name": alert.get("alert", rid),

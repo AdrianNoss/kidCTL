@@ -43,6 +43,7 @@ def test_zap_and_schemathesis_to_sarif(tmp_path):
     zap = {"site": [{"@name": "http://127.0.0.1:8000", "alerts": [
         {"pluginid": "40012", "alert": "Cross Site Scripting", "riskcode": "3",
          "instances": [{"method": "GET", "uri": "http://127.0.0.1:8000/x", "param": "q"}]},
+        {"pluginid": "40024", "alert": "SQL Injection - SQLite (Time Based)", "riskcode": "3", "instances": [{}]},
         {"pluginid": "10021", "alert": "Header fehlt", "riskcode": "1", "instances": []}]}]}
     (tmp_path / "zap.json").write_text(json.dumps(zap))
     subprocess.run(["python3", SCAN / "to_sarif.py", "zap", tmp_path / "zap.json", tmp_path / "zap.sarif"], check=True)
