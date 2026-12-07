@@ -4740,3 +4740,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   bzw. per Abruf erreichbar (Microsoft Learn, Microsoft Family Safety, gHacks, TechRepublic, TechJournal), Startseite
   im dunklen Schema angesehen (Hinweisbox, Roadmap mit Zielquartalen, Footer-Badges). Teil F (Sicherheits-Tiefenscan)
   läuft getrennt.
+- 2026-12-07: Startseite „Zuletzt fertig“ zeigt die vier Einträge mit der höchsten Version (numerisch verglichen,
+  Einträge ohne Version danach) statt der letzten vier in Dateireihenfolge – jetzt erscheinen die 0.52-Funktionen.
+  README-Banner (`dev/banner.py`) nennt Fedora und openSUSE im Plattform-Chip; Banner DE/EN hell/dunkel und
+  Vorschaubilder `og-de.png`/`og-en.png` neu erzeugt. Getestet: `hugo --minify --panicOnWarning`, Reihenfolge DE
+  geprüft (Changelog, Fedora/openSUSE, Benachrichtigungskanäle, Aufgaben), Banner und Vorschaubild angesehen.

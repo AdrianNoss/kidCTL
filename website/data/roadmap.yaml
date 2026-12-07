@@ -3,7 +3,7 @@
 # Felder: id, status (planned | in_progress | done | idea), optional version, optional target (Zielquartal, z. B.
 # "Q1 2027", oder je Sprache {de, en}; nie ein Datum – Releaseplan in spec.md), title/text je Sprache (de/en).
 # status idea = Roadmap-Kandidat, wird nicht angezeigt (Priorisierung einmal pro Quartal per /grill-me).
-# Reihenfolge: älteste zuerst; die Startseite zeigt von „done“ die letzten vier, „planned“ nach Version sortiert.
+# Reihenfolge: älteste zuerst; die Startseite zeigt von „done“ die vier mit der höchsten Version, „planned“ nach Version sortiert.
 
 - id: linux-plasma
   status: done

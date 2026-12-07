@@ -48,7 +48,7 @@ def page(lang: str, scheme: str) -> str:
                      for i, k in (("cloud-off", "badge_selfhosted"), ("eye-off", "badge_notelemetry"),
                                   ("code", "badge_opensource")))
     platforms = "".join(f'<li class="badge plat">{icon(ic[i])}{n}</li>'
-                        for i, n in (("windows", "Windows 10/11"), ("linux", "Arch · Debian · Ubuntu")))
+                        for i, n in (("windows", "Windows 10/11"), ("linux", "Arch · Debian · Ubuntu · Fedora · openSUSE")))
     return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><style>{css}
 html, body {{ width:{W}px; height:{H}px; overflow:hidden; }}
 body {{ background:
