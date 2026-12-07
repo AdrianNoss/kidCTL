@@ -6,6 +6,10 @@
   {{- $status := . }}
   {{- $list := where $items "status" $status }}
   {{- if eq $status "done" }}{{ $list = first $limit ($list | collections.Reverse) }}{{ end }}
+  {{- /* Geplantes nach Zielversion (aufsteigend), Einträge ohne Version danach in Dateireihenfolge */}}
+  {{- if eq $status "planned" }}
+    {{- $list = (sort (where $list "version" "!=" nil) "version") | append (where $list "version" "==" nil) }}
+  {{- end }}
   <div class="status-{{ $status }}">
     <h3><span class="status-dot" aria-hidden="true"></span>{{ T (printf "roadmap_%s" $status) }}</h3>
     <ul>

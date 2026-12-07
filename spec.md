@@ -2037,7 +2037,29 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Einstellungen neu ordnen** (Roadmap `settings-layout`): entschieden 2026-12-01, siehe „Einstellungen neu
   ordnen“ (Ziel 0.51).
 
-**Ideen ohne Termin (nicht auf der Roadmap):** Lernmodus auf Knopfdruck, lokale API für Home Assistant, eigene
+**Etappe 0.53 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
+Teil B; Details je Funktion per /grill-me vor dem Bau):**
+- **Familienpause** (Roadmap `family-pause`): „Jetzt sperren“ für alle Kinder gleichzeitig, mit Dauer (30 min, 1 h,
+  bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf.
+- **KI-Dienste als Kategorie** (Roadmap `ai-bundle`): Dienst-Bundle „KI-Chatbots“ (ChatGPT, Gemini, Claude, Copilot,
+  Character.AI …) im Website-Filter und Programmkategorie „KI“ – sperren, erlauben oder mit eigenem Tageslimit.
+- **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
+  Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
+
+**Etappe 0.54 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
+/grill-me vor dem Bau):**
+- **Lernzeit** (Roadmap `study-time`): planbare Zeiten (z. B. Mo–Fr 15–16 Uhr), in denen nur Lernprogramme und
+  Lern-Websites laufen; berücksichtigt Ferien/Feiertage. Ersetzt die Idee „Lernmodus auf Knopfdruck“.
+- **Alarm bei Admin-Anmeldung** (Roadmap `admin-alert`): Push an die Eltern, wenn am Kinderrechner
+  Administratorrechte genutzt werden (UAC/`sudo`) oder sich ein Admin anmeldet – ergänzt die Manipulationsalarme.
+- **Aktion bei Zeitende wählbar** (Roadmap `end-action`): „Sperren“ statt „Abmelden“ als Option, damit Ungespeichertes
+  erhalten bleibt (Restlücken prüfen: laufende Prozesse/Downloads im gesperrten Zustand).
+
+Herkunft der Ideen (Recherche 2026-12-07): Familienpause und KI-Kategorie nach Qustodio, Lernzeit nach Google Family
+Link („School time“), Altersvorlagen und Admin-Hinweis nach Apple Screen Time, Ende-Aktion nach Timekpr-nExT. Die
+Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint.
+
+**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.54), lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
 
 ## „Zählt nicht“-Programme (entschieden 2026-11-25, umgesetzt 2026-11-25)
@@ -4608,3 +4630,9 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Unterlage. Getestet: Abrufschritt lokal ausgeführt (5 SVGs), `hugo --minify --panicOnWarning` ohne Warnungen,
   `public/` ohne Requests an fremde Hosts und ohne tote interne Links, Ausfall simuliert (Verzeichnis entfernt →
   Textlinks), Paritäts-Check grün.
+- 2026-12-07: Ausblick 0.53/0.54 (Arbeitspaket Teil B, Versionen laut Adrian um eins verschoben). Spec „Geplante
+  Funktionen“: Etappen 0.53 (Familienpause, KI-Dienste als Kategorie, Altersvorlagen) und 0.54 (Lernzeit, Alarm bei
+  Admin-Anmeldung, Aktion bei Zeitende), Idee „Lernmodus auf Knopfdruck“ als ersetzt markiert. Roadmap: sechs
+  Einträge `planned` mit Version; geplante Einträge auf der Startseite nach Zielversion sortiert, solche ohne Version
+  danach. Meilenstein-News „Ausblick auf 0.53 und 0.54“ (DE/EN) auf Adrians Wunsch. Getestet: `hugo --minify
+  --panicOnWarning`, Reihenfolge der Roadmap auf der Startseite DE/EN, News-Seiten gebaut.

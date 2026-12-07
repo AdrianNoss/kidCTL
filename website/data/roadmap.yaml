@@ -261,3 +261,45 @@
   text:
     de: "Die Einstellungen der Weboberfläche werden neu geordnet, damit Eltern schneller finden, was sie suchen."
     en: "The settings of the web interface get reorganised so parents find what they are looking for faster."
+- id: family-pause
+  status: planned
+  version: "0.53"
+  title: { de: "Familienpause", en: "Family pause" }
+  text:
+    de: "Alle Kinder mit einem Knopf gleichzeitig sperren – für 30 Minuten, eine Stunde oder bis zur Freigabe; Lernprogramme können erlaubt bleiben."
+    en: "Lock all children at once with one button – for 30 minutes, an hour or until you unlock; learning apps can stay allowed."
+- id: ai-bundle
+  status: planned
+  version: "0.53"
+  title: { de: "KI-Dienste als Kategorie", en: "AI services as a category" }
+  text:
+    de: "KI-Chatbots wie ChatGPT, Gemini oder Copilot gesammelt sperren, erlauben oder mit eigenem Tageslimit versehen."
+    en: "Block, allow or give AI chatbots such as ChatGPT, Gemini or Copilot their own daily limit – all in one place."
+- id: age-templates
+  status: planned
+  version: "0.53"
+  title: { de: "Altersvorlagen", en: "Age presets" }
+  text:
+    de: "Passende Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+), danach frei änderbar."
+    en: "Sensible starting values when adding a child (6–9, 10–12, 13–15, 16+), freely adjustable afterwards."
+- id: study-time
+  status: planned
+  version: "0.54"
+  title: { de: "Lernzeit", en: "Study time" }
+  text:
+    de: "Feste Zeiten, etwa Mo–Fr 15–16 Uhr, in denen nur Lernprogramme und Lern-Websites laufen – Ferien und Feiertage werden berücksichtigt."
+    en: "Set times, such as Mon–Fri 3–4 pm, when only learning apps and learning websites work – school holidays and public holidays are taken into account."
+- id: admin-alert
+  status: planned
+  version: "0.54"
+  title: { de: "Alarm bei Admin-Anmeldung", en: "Alert on admin sign-in" }
+  text:
+    de: "Eltern bekommen eine Nachricht, wenn am Kinderrechner Administratorrechte genutzt werden oder sich ein Admin anmeldet."
+    en: "Parents get a message when administrator rights are used on the child's computer or an admin signs in."
+- id: end-action
+  status: planned
+  version: "0.54"
+  title: { de: "Sperren statt Abmelden", en: "Lock instead of sign out" }
+  text:
+    de: "Bei Zeitende wahlweise den Bildschirm sperren statt abzumelden, damit nichts Ungespeichertes verloren geht."
+    en: "When time is up, optionally lock the screen instead of signing out, so nothing unsaved gets lost."
