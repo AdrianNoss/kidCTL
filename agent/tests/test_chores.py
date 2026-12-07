@@ -1,7 +1,8 @@
 """Aufgaben (K6): Liste in der Tray-App, Meldung über die Warteschlange, Zählung, Benachrichtigungen."""
 
 import asyncio
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from kidctl_common import protocol as p
 from kidctl_common import tray as t
@@ -10,12 +11,17 @@ from kidctl_agent import store
 from test_tray import ME, chat_msg, connect, make_agent, policy
 
 
+def _today():
+    """„Heute“ wie der Agent: in der Zeitzone der Policy, nicht des Testrechners (CI läuft in UTC)."""
+    return datetime.now(ZoneInfo(policy().timezone)).date()
+
+
 def _with_chores(left=None, used=0, day=None):
     pol = policy()
     child = pol.children[0]
     child.chores = [p.ChoreDef(id=3, name="Zimmer aufräumen", minutes=15, per_day=1, used=used),
                     p.ChoreDef(id=4, name="Auto waschen", minutes=30, games=True, per_day=0)]
-    child.chore_day, child.chore_left_minutes = day or date.today(), left
+    child.chore_day, child.chore_left_minutes = day or _today(), left
     store.save(store.POLICY_FILE, pol.model_dump(mode="json"))
 
 
@@ -52,7 +58,7 @@ def test_count_from_policy_resets_on_new_day():
     _with_chores(used=1)
     a.policy = p.Policy.model_validate(store.load(store.POLICY_FILE))
     assert not a.tray_state(ME).chores[0].available
-    _with_chores(used=1, day=date.today() - timedelta(days=1), left=10)   # Zählung von gestern
+    _with_chores(used=1, day=_today() - timedelta(days=1), left=10)   # Zählung von gestern
     a.policy = p.Policy.model_validate(store.load(store.POLICY_FILE))
     st = a.tray_state(ME)
     assert st.chores[0].available and st.chores_left_minutes is None
