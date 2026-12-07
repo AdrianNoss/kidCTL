@@ -17,6 +17,7 @@
       <li>
         <strong>{{ partial "tr.html" .title }}{{ with .version }} <span class="chip">{{ . }}</span>{{ end }}</strong>
         {{- with .text }}<p>{{ partial "tr.html" . | markdownify }}</p>{{ end }}
+        {{- with .target }}<p class="target">{{ T "roadmap_target" }} {{ partial "tr.html" . }}</p>{{ end }}
       </li>
     {{- else }}
       <li class="muted">–</li>

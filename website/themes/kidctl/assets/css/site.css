@@ -204,6 +204,7 @@ a.shield img { display:block; border-radius:3px; }
 .roadmap li { background:var(--card-bg); border:1px solid var(--card-border); border-radius:var(--shape-md); padding:.875rem 1rem; }
 .roadmap li strong { display:block; font-weight:500; }
 .roadmap li p { margin:.25rem 0 0; font-size:.875rem; color:var(--on-surface-variant); }
+.roadmap li p.target { font-size:.75rem; font-weight:500; color:var(--primary); }
 .status-dot { width:10px; height:10px; border-radius:50%; background:var(--outline); flex:none; }
 .status-in_progress .status-dot { background:var(--warning); }
 .status-done .status-dot { background:var(--success); }

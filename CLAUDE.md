@@ -17,6 +17,16 @@ Abweichungen nur nach Rückfrage.
   echte Änderungen nur mit `--apply`, vorher `.bak`-Backup.
 - Antworten und Doku auf Deutsch, knapp, Markdown (BookStack-tauglich).
 
+## Releaseplan (Details: `spec.md`, Abschnitt „Releaseplan“)
+
+- Neue Funktionen nur aus der Roadmap (`website/data/roadmap.yaml`); neue Ideen als `status: idea` eintragen, nicht
+  bauen – Priorisierung einmal pro Quartal per /grill-me.
+- Funktions-Release (Minor) nur im Quartalsfenster; Patch nur für Fehler; Sicherheits-Fix sofort.
+- Feature-Freeze 2 Wochen vor einem Funktions-Release: nur Fehler, Doku, Screenshots, Übersetzung.
+- Vor jedem Release `dev/RELEASE_CHECKLIST.md` abarbeiten.
+- Versionssprung bei jeder Server-/Client-Änderung bleibt; im stabilen Kanal veröffentlicht wird nur nach diesen Regeln.
+- Öffentlich nur Zielquartale nennen, nie feste Daten.
+
 ## Repo-Struktur (Ziel)
 
 ```

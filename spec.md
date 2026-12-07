@@ -1839,10 +1839,11 @@ News-Bereich hat, den Claude Code pflegt.
 
 ### Roadmap
 - Quelle: `website/data/roadmap.yaml`; je Eintrag `id`, `title` und `text` je Sprache (`de`/`en`), `status`
-  (`planned` | `in_progress` | `done`), optional `version`. Keine Termine.
+  (`planned` | `in_progress` | `done` | `idea` – Kandidat, nicht angezeigt), optional `version` und `target`
+  (Zielquartal, ab 2026-12-07 laut „Releaseplan“). Keine Daten, nur Quartale.
 - Gepflegt von Claude Code, sobald in `spec.md` ein Feature entschieden, begonnen oder abgeschlossen wird. Nur
   öffentlich Sinnvolles: keine Abrechnungs-, Missbrauchs- oder Rechtsdetails.
-- **SaaS:** ein Eintrag „Gehostete Variante für Familien“ (`planned`), ohne Termine und Preise, mit dem Satz
+- **SaaS:** ein Eintrag „Gehostete Variante für Familien“ (`planned`, Ziel „nach 1.0“), ohne Quartal und Preise, mit dem Satz
   „Self-Hosting bleibt vollständig und kostenlos (AGPL-3.0)“.
 
 ### Screenshots
@@ -2000,6 +2001,66 @@ Ziel: vertraulicher, klarer Meldeweg für Sicherheitslücken statt öffentlicher
 - CodeQL im Standard-Setup (Python, GitHub Actions).
 - Workflow `.github/workflows/audit.yml`: wöchentlich (und von Hand) `pip-audit` gegen die Pakete aus
   `packaging/windows/vendor.lock` (Dependabot kennt das Format nicht); Fund → Workflow schlägt fehl.
+
+## Releaseplan (entschieden 2026-12-07, Arbeitspaket Teil G; Versionen laut Adrian um eins verschoben)
+
+### Ausgangslage und Ziel
+
+- Bis 0.52 erschien fast jede Woche mehrmals eine Minor-Version (51 Minor-Versionen in ~7 Wochen). Jeder
+  Windows-Rechner lädt bei jedem Release den ganzen Installer, und Funktionen kamen schneller als Praxiserfahrung.
+- **0.52.0 (2026-12-07) ist das letzte Release im alten Rhythmus.** Danach gilt ein ruhiger, planbarer Rhythmus, der
+  neben Vollzeitjob und Familie dauerhaft hält.
+- **Gehostete Variante für fremde Familien erst nach UG-Gründung (im Lauf von 2027) und nach 1.0.** Bis dahin nur
+  bekannte Testfamilien (Freunde/Verwandte), Einladungscodes wie bisher.
+
+### Release-Regeln
+
+| Art | Inhalt | Rhythmus | Version |
+|---|---|---|---|
+| Funktions-Release | neue Funktionen laut Roadmap | 1 × pro Quartal, Ziel: Mitte des letzten Quartalsmonats | Minor (`0.53.0`, ab 1.0: `1.1.0`) |
+| Fehlerbehebung | Bugfixes, keine neuen Funktionen | nach Bedarf, gebündelt, höchstens alle 2 Wochen | Patch (`0.53.1`) |
+| Sicherheits-Fix | Lücke laut `SECURITY.md` | sofort, außerhalb jedes Rhythmus | Patch + Advisory + Security-News |
+| Vorab (dev) | jeder Stand von `dev` | laufend (`prerelease.yml`, Branch `dev`, Testinstanz `dev.kidctl.de`) | `x.y.zdev…` |
+
+- **Stabiler Kanal** = nur Funktions-, Fix- und Sicherheits-Releases (Tags `v*`, Paketquellen auf `kidctl.de`,
+  Windows-Update-Manifest). „dev“ nur für Adrian und Testfamilien, die zustimmen. Stand 2026-12-07: Eine Kanalwahl je
+  Gerät gibt es nicht – den Vorab-Stand bekommt nur, wer mit der Testinstanz `dev.kidctl.de` gekoppelt ist (eigenes
+  Paket-Repo, gleicher Schlüssel). Kanal „stabil/dev“ je Gerät an einem Server ist Aufgabe für Q1 2027.
+- **Feature-Freeze** 2 Wochen vor jedem Funktions-Release: nur noch Fehler, Doku, Screenshots, Übersetzung. Release
+  erst nach 1 Woche Testfamilien auf dem Vorab-Stand ohne offenen schweren Fehler.
+- **Release-Checkliste** `dev/RELEASE_CHECKLIST.md` vor jedem Release abarbeiten.
+- **Versionsnummern bis 1.0:** Quartals-Releases zählen weiter (`0.53`, `0.54`, …), Patch-Releases dazwischen. Ab 1.0
+  semantisch: `1.x` neue Funktionen ohne Bruch, `2.0` nur bei bewusstem Bruch.
+- **Neue Funktionen nur noch aus der Roadmap.** Neue Ideen landen als Roadmap-Kandidat (`status: idea` in
+  `website/data/roadmap.yaml`, nicht angezeigt) und werden einmal pro Quartal per /grill-me priorisiert.
+- Öffentlich nur Zielquartale („Ziel: Q1 2027“, mit dem Hinweis „Ziele, keine Zusagen“), nie feste Daten.
+
+### Fahrplan (Zielquartale, Verschiebung erlaubt)
+
+| Zeitraum | Phase | Inhalt | Ergebnis |
+|---|---|---|---|
+| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; Roadmap und Releaseplan öffentlich |
+| Q1 2027 | Härtung + Funktions-Release 0.53 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.53 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.53 (Ende Q1) |
+| Q2 2027 | Praxis + Funktions-Release 0.54 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.54 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.54 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
+| Q3 2027 | Stabilisierung → 1.0 | keine neuen Funktionen; 1.0-Kriterien abarbeiten; Doku/Wiki vollständig; externe Prüfung (Pentest), falls Budget | 1.0 RC (Mitte Q3), 1.0 (Ende Q3) |
+| Q4 2027 | Gehostete Variante (wenn UG steht) + 1.1 | Öffnung für fremde Familien nur bei erfüllten Voraussetzungen (Recht, Steuern, Versicherung, Kapazität); danach wieder 1 Funktions-Release pro Quartal | 1.1 (Ende Q4) |
+| ab 2028 | Regelbetrieb | 1 Funktions-Release pro Quartal, Fixes nach Bedarf | 1.2, 1.3, … |
+
+Laut Presseberichten soll die Family-Safety-App für Windows Ende 2027 entfallen; Microsoft selbst nennt nur „future OS
+release“ (siehe Wiki „Umstieg von Microsoft Family Safety“). Ein stabiles 1.0 in Q3 2027 passt zeitlich für Umsteiger.
+
+### Kriterien für 1.0
+
+- [ ] Sicherheits-Tiefenscan (`security-deep`) seit ≥ 4 Wochen ohne offene Funde ≥ Medium; Audit-Funde ≥ Medium
+      behoben.
+- [ ] Mandanten-Test deckt 100 % der Routen ab; Bedrohungsmodell „Server übernommen“ dokumentiert und getestet.
+- [ ] ≥ 3 Testfamilien ≥ 8 Wochen im Einsatz ohne offenen schweren Fehler; jede unterstützte Plattform mindestens
+      einmal auf echter Hardware.
+- [ ] Wiederherstellungstest seit ≥ 3 Monaten monatlich grün.
+- [ ] Upgrade-Pfad von jeder 0.5x-Version getestet.
+- [ ] Wiki vollständig (DE/EN), Restlücken aktuell, `SECURITY.md` aktuell.
+- Für die gehostete Variante zusätzlich (nicht für 1.0 selbst): Rechtliches, Steuern, Versicherung und Kapazität
+  geklärt (Adrians Aufgabenliste im Arbeitspaket 2026-12-07, Block 4).
 
 ## Geplante Funktionen (entschieden 2026-11-21, Planungssitzung; noch nicht umgesetzt; Zielversionen am 2026-11-22 um eins verschoben, weil 0.46 Update-Knopf und Info-Seite bringt)
 
@@ -4636,3 +4697,11 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Einträge `planned` mit Version; geplante Einträge auf der Startseite nach Zielversion sortiert, solche ohne Version
   danach. Meilenstein-News „Ausblick auf 0.53 und 0.54“ (DE/EN) auf Adrians Wunsch. Getestet: `hugo --minify
   --panicOnWarning`, Reihenfolge der Roadmap auf der Startseite DE/EN, News-Seiten gebaut.
+- 2026-12-07: Releaseplan bis 1.0 (Arbeitspaket Teil G, Versionen um eins verschoben). Neuer Spec-Abschnitt
+  „Releaseplan“ (Regeln, Fahrplan, 1.0-Kriterien als Checkliste), Kurzregeln in `CLAUDE.md` (Abschnitt
+  „Releaseplan“), `dev/RELEASE_CHECKLIST.md`. Roadmap: Feld `target` (Zielquartal) für die sechs Funktionen,
+  Phasen „Härtung“ (Q1), „Praxistest mit Familien“ (Q2), „Version 1.0“ (Q3), „Gehostete Variante“ wieder `planned`
+  mit Ziel „nach 1.0“; Status `idea` für Kandidaten (nicht angezeigt); Startseite zeigt „Ziel: …“ und „Ziele, keine
+  Zusagen“. Wiki „Updates“: Abschnitt „Wie oft gibt es Updates?“ (DE/EN). Befund: Kanalwahl stabil/dev je Gerät gibt
+  es noch nicht (nur über die Testinstanz) → Aufgabe Q1 2027. Getestet: `hugo --minify --panicOnWarning`, Roadmap
+  DE/EN auf der Startseite (Reihenfolge, Zielquartale), Paritäts-Check.
