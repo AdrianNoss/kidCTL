@@ -4745,3 +4745,7 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   README-Banner (`dev/banner.py`) nennt Fedora und openSUSE im Plattform-Chip; Banner DE/EN hell/dunkel und
   Vorschaubilder `og-de.png`/`og-en.png` neu erzeugt. Getestet: `hugo --minify --panicOnWarning`, Reihenfolge DE
   geprüft (Changelog, Fedora/openSUSE, Benachrichtigungskanäle, Aufgaben), Banner und Vorschaubild angesehen.
+- 2026-12-07: Wiki „Installation“ (DE/EN): Voraussetzungen je Kinderrechner-Plattform in eigenen Zeilen – Linux
+  (Arch, Debian/Ubuntu), neu Fedora 44/45 und openSUSE Tumbleweed/Leap 16 (SELinux aktiv, nur in Test-VMs geprüft),
+  Windows (x64, kein ARM); Bau-Rechner mit `rpm-tools`/`createrepo_c` für RPM, Paket-Repository nennt RPM. Getestet:
+  Paritäts-Check, `hugo --minify --panicOnWarning`, Links in `public/`.
