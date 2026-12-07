@@ -4,6 +4,12 @@ Artefakt oder im Log).
 
     to_sarif.py zap ZAP_JSON OUT.sarif            ZAP-Bericht (zap-full-scan.py -J)
     to_sarif.py schemathesis JUNIT_XML OUT.sarif  Schemathesis-JUnit-Bericht
+    to_sarif.py semgrep IN.sarif OUT.sarif        Semgrep: Einstufung ergänzen, unterdrückte Funde entfernen
+    to_sarif.py bandit IN.sarif OUT.sarif         Bandit: Einstufung aus Schwere + Konfidenz ergänzen
+
+Semgrep CE und Bandit liefern keine ``security-severity``; ohne sie stuft GitHub nach dem SARIF-Level ein, und
+Semgreps „error“ bei niedriger Konfidenz würde als „High“ zählen (Release-Sperre). Abbildung: hohe Schwere bei hoher
+oder mittlerer Konfidenz → 7.5 (High), sonst abgestuft. Begründet unterdrückte Funde (``nosemgrep``) fallen weg.
 
 Web-Funde haben keine Quelltextstelle; sie werden an ``server/app/main.py`` (App-Einstieg) gehängt, URL und Methode
 stehen in der Meldung. ``security-severity`` steuert die Einstufung in Code Scanning (≥ 7.0 = High).
@@ -63,9 +69,48 @@ def schemathesis(path: str) -> dict:
     return _sarif("Schemathesis", rules, results)
 
 
+def _confidence(tags) -> str:
+    for t in tags or []:
+        if t.endswith(" CONFIDENCE"):
+            return t.split()[0]
+    return "LOW"
+
+
+def _score(severity: str, confidence: str) -> float:
+    """Schwere HIGH/MEDIUM/LOW × Konfidenz → security-severity (≥ 7.0 = High in Code Scanning)."""
+    sure = confidence in ("HIGH", "MEDIUM")
+    return {"HIGH": 7.5 if sure else 5.0, "MEDIUM": 5.0 if sure else 3.0}.get(severity, 2.0)
+
+
+def semgrep(path: str) -> dict:
+    doc = json.load(open(path, encoding="utf-8"))
+    level_to_sev = {"error": "HIGH", "warning": "MEDIUM"}
+    for run in doc["runs"]:
+        for rule in run["tool"]["driver"].get("rules", []):
+            props = rule.setdefault("properties", {})
+            sev = level_to_sev.get(rule.get("defaultConfiguration", {}).get("level", "note"), "LOW")
+            props["security-severity"] = str(_score(sev, _confidence(props.get("tags"))))
+        run["results"] = [r for r in run.get("results", []) if not r.get("suppressions")]
+    return doc
+
+
+def bandit(path: str) -> dict:
+    doc = json.load(open(path, encoding="utf-8"))
+    for run in doc["runs"]:
+        run["results"] = [r for r in run.get("results", []) if not r.get("suppressions")]
+        worst: dict[str, float] = {}
+        for r in run["results"]:
+            p = r.get("properties", {})
+            score = _score(p.get("issue_severity", "LOW"), p.get("issue_confidence", "LOW"))
+            worst[r["ruleId"]] = max(worst.get(r["ruleId"], 0.0), score)
+        for rule in run["tool"]["driver"].get("rules", []):
+            rule.setdefault("properties", {})["security-severity"] = str(worst.get(rule["id"], 2.0))
+    return doc
+
+
 def main() -> int:
     kind, src, dst = sys.argv[1:4]
-    doc = {"zap": zap, "schemathesis": schemathesis}[kind](src)
+    doc = {"zap": zap, "schemathesis": schemathesis, "semgrep": semgrep, "bandit": bandit}[kind](src)
     json.dump(doc, open(dst, "w", encoding="utf-8"))
     return 0
 

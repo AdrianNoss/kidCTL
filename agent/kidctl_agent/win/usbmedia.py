@@ -218,6 +218,7 @@ def parse_pnputil(text: str, cls: str) -> list[PnpDevice]:
 
 def _pnputil(*args: str) -> subprocess.CompletedProcess:   # pragma: no cover - nur unter Windows
     exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "pnputil.exe")
+    # nosemgrep: dangerous-subprocess-use-tainted-env-args – SystemRoot des Dienstes (LocalSystem), nur mit Admin änderbar
     return subprocess.run([exe, *args], capture_output=True, text=True, timeout=60,
                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
