@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           persist-credentials: false
-      - uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd   # v0.8.1
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1   # v0.9.2
         with:
           version: "1.33.1"
           collect: all   # Workflows, eigene Actions, dependabot.yml
@@ -261,9 +261,16 @@ jobs:
       - name: pip-audit (Server, CI, Feature-Inbox)
         # Nur Dateinamen im Log; welche Pakete betroffen sind, zeigt osv-scanner in Code Scanning.
         run: |
+          # scan.txt: semgrep pinnt mcp==1.29.0 und wcmatch~=8.3 fest; beide laufen nur hier im Runner gegen das
+          # eigene Repo (der MCP-Server von semgrep wird nicht gestartet). Ausnahmen entfernen, sobald semgrep nachzieht.
+          scan_ignore="CVE-2026-59951 CVE-2026-116684 CVE-2026-116685 CVE-2026-116686 CVE-2026-115563 CVE-2026-132276"
           bad=0
           for f in server/requirements.txt .github/requirements/*.txt tools/feature-inbox/requirements.txt; do
-            if pip-audit -r "$f" --require-hashes --disable-pip --no-deps --progress-spinner off \
+            ign=()
+            if [ "$f" = .github/requirements/scan.txt ]; then
+              for v in $scan_ignore; do ign+=(--ignore-vuln "$v"); done
+            fi
+            if pip-audit -r "$f" --require-hashes --disable-pip --progress-spinner off "${ign[@]}" \
                  -f json -o "$RUNNER_TEMP/pip-audit.json" > /dev/null 2>&1; then
               echo "ok: $f"
             else
@@ -330,16 +337,17 @@ jobs:
         run: .github/scan/instance.sh
       - name: Schemathesis (angemeldet, alle Checks)
         # Abmelden und Familie löschen ausgenommen, damit der Lauf angemeldet bleibt. Ausgabe nur in den Bericht.
+        # Statuscode-/Content-Type-Konformität aus: HTML-Seiten und 303-Weiterleitungen stehen nicht im Schema.
         run: |
           .github/scan/guard.sh "$TARGET"
           cookie=$(cat "$RUNNER_TEMP/scan/cookie")
           schemathesis run "$RUNNER_TEMP/scan/openapi.json" --url "$TARGET" \
             -H "Cookie: kidctl_session=${cookie}" --checks all --max-examples 25 --max-time 1200 \
+            --exclude-checks status_code_conformance,content_type_conformance \
             --exclude-path-regex '^/(admin/)?logout$|^/settings/delete-family$|^/api/billing/webhook$' \
             --report junit --report-junit-path "$RUNNER_TEMP/scan/schemathesis.xml" \
             > "$RUNNER_TEMP/scan/schemathesis.log" 2>&1 || true
-          test -s "$RUNNER_TEMP/scan/schemathesis.xml" || { echo "::error::Schemathesis lieferte keinen Bericht"; \
-            tail -5 "$RUNNER_TEMP/scan/schemathesis.log"; exit 1; }
+          test -s "$RUNNER_TEMP/scan/schemathesis.xml" || { echo "::error::Schemathesis lieferte keinen Bericht"; exit 1; }
           python .github/scan/to_sarif.py schemathesis "$RUNNER_TEMP/scan/schemathesis.xml" schemathesis.sarif
           echo "Schemathesis fertig."
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
