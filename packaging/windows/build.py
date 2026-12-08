@@ -277,6 +277,7 @@ def cmd_ci(out: Path) -> None:
         print(f"[dry-run] ISCC {' '.join(iscc_args(ver, str(STAGING), str(out)))}")
         return
     out.mkdir(parents=True, exist_ok=True)
+    # nosemgrep: dangerous-subprocess-use-tainted-env-args – lokales Bauskript, Argumente aus dem Code
     subprocess.run([str(iscc), *iscc_args(ver, str(STAGING), str(out.resolve()))], cwd=HERE, check=True)
     say(f"Installer: {out / f'KidCTL-Setup-{ver}.exe'}")
 

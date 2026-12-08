@@ -1,0 +1,8 @@
+# CI: Wegwerf-Instanz für aktive Scans (security-deep.yml, Jobs api-fuzz, zap-full): Demo-Daten (dev/demo_seed.py),
+# Anmeldung und API-Fuzzing. Erzeugen: siehe README.md.
+schemathesis==4.35.2
+httpx
+pyotp
+psycopg[binary]
+sqlalchemy
+websockets

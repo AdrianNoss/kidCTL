@@ -3,10 +3,14 @@
     <div>
       <strong>KidCTL</strong> · {{ T "foot_license" }} <a href="{{ site.Params.github }}/blob/main/LICENSE">AGPL-3.0</a>.
       {{ T "foot_notrack" }}
+      {{- $v := partial "badge.html" (dict "name" "version" "href" (printf "%s/releases" site.Params.github) "alt" (T "foot_version") "fallback" "") }}
+      {{- $l := partial "badge.html" (dict "name" "license" "href" (printf "%s/blob/main/LICENSE" site.Params.github) "alt" "AGPL-3.0" "fallback" "") }}
+      {{- with trim (printf "%s%s" $v $l) " \n" }}<div class="shields">{{ . | safeHTML }}</div>{{ end }}
     </div>
     <nav aria-label="{{ T "foot_label" }}">
       {{- with site.GetPage "/how-built" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
       {{- with site.GetPage "/changelog" }}<a href="{{ .RelPermalink }}">{{ partial "pagetitle.html" . }}</a>{{ end }}
+      {{- with site.GetPage "/docs" }}<a href="{{ .RelPermalink }}#guides">{{ T "foot_guides" }}</a>{{ end }}
       {{- with site.GetPage "/support" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
       {{- with site.GetPage "/legal/imprint" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}
       {{- with site.GetPage "/legal/privacy" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}

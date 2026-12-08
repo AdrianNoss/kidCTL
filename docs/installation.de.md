@@ -4,8 +4,8 @@ Vollständige Einrichtung von KidCTL. Die Reihenfolge ist wichtig, weil jeder Te
 aufbaut:
 
 1. **[Server](server.de.md)**: Eltern-WebUI und Agent-API (Docker hinter Traefik)
-2. **[Paket-Repository](package-repo.de.md)**: signierte Pakete für die Kinderrechner, Pacman und APT (auf dem
-   eigenen Rechner gebaut)
+2. **[Paket-Repository](package-repo.de.md)**: signierte Pakete für die Kinderrechner, Pacman, APT und RPM
+   (auf dem eigenen Rechner signiert)
 3. **Kinderrechner**: Paket installieren, koppeln, Benutzer zuordnen – [Linux](child-linux.de.md) bzw.
    [Windows](child-windows.de.md)
 4. **[Einstellungen](webui.de.md)** im WebUI
@@ -18,8 +18,10 @@ In den Beispielen steht `kids.example.org` für die eigene Subdomain.
 | Komponente | Voraussetzung |
 |---|---|
 | Server | Linux mit Docker + Docker Compose, laufender **Traefik** mit certresolver `letsencrypt` und Middleware `secHeaders@file`, DNS-Eintrag für die Subdomain |
-| Bau-Rechner | Arch Linux mit `base-devel`, `git`, `gnupg`, `rsync`, SSH-Zugang zum Server |
-| Kinderrechner | **Arch Linux** mit KDE Plasma (SDDM) und/oder GNOME (GDM), jeweils unter Wayland, oder **Debian 13, Ubuntu 24.04/26.04 und darauf aufbauend** (Kubuntu, Linux Mint, Pop!_OS) mit GNOME oder Plasma auf 64-Bit-PCs (amd64); Internetzugang, ein Admin-Account mit `sudo`. Oder **Windows 10 22H2 / Windows 11 ab 23H2** (Home oder Pro, x64) mit einem Administratorkonto – siehe [Kinderrechner (Windows)](child-windows.de.md) |
+| Bau-Rechner | Arch Linux mit `base-devel`, `git`, `gnupg`, `rsync`, SSH-Zugang zum Server; für Fedora/openSUSE zusätzlich `rpm-tools` und `createrepo_c` |
+| Kinderrechner (Linux) | **Arch Linux** mit KDE Plasma (SDDM) und/oder GNOME (GDM), jeweils unter Wayland, oder **Debian 13, Ubuntu 24.04/26.04 und darauf aufbauend** (Kubuntu, Linux Mint, Pop!_OS) mit GNOME oder Plasma; 64-Bit-PCs (amd64), Internetzugang, ein Admin-Account mit `sudo` – siehe [Kinderrechner (Linux)](child-linux.de.md) |
+| Kinderrechner (Fedora, openSUSE) | **Fedora 44/45** (KDE-Edition oder Workstation mit GNOME) oder **openSUSE Tumbleweed / Leap 16** (KDE Plasma; mit GNOME ohne Tray-Symbol), SELinux bleibt aktiv; 64-Bit-PCs (amd64), Internetzugang, ein Admin-Account mit `sudo`. Neu und bisher nur in Test-VMs geprüft – siehe [Kinderrechner (Linux)](child-linux.de.md) |
+| Kinderrechner (Windows) | **Windows 10 22H2 / Windows 11 ab 23H2** (Home oder Pro, x64, kein ARM) mit einem Administratorkonto und Internetzugang – siehe [Kinderrechner (Windows)](child-windows.de.md) |
 | Eltern | Smartphone mit Authenticator-App (TOTP, z. B. Aegis, Google Authenticator) |
 
 ## Härtung

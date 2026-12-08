@@ -9,6 +9,7 @@
     - package-repo
     - child-linux
     - child-windows
+    - migrate-family-safety
     - webui
     - notifications
 - id: operation
@@ -28,3 +29,10 @@
     - limitations
     - security
     - code-signing
+- id: guides
+  title: { de: "Ratgeber", en: "Guides" }
+  pages:
+    - linux-parental-control
+    - windows-screen-time
+    - steam-time-limit
+    - self-hosting

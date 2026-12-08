@@ -46,12 +46,14 @@ def _convert(encrypt: bool) -> None:
         if encrypt:
             op.alter_column(table, col, type_=sa.Text(), existing_nullable=True)
         label = f"{table}.{col}"
+        # nosemgrep: avoid-sqlalchemy-text – Tabellen-/Spaltennamen aus FIELDS (Code), Werte gebunden
         rows = conn.execute(sa.text(f'SELECT id, family_id, "{col}" FROM "{table}" WHERE "{col}" IS NOT NULL')).all()
         for rid, fid, value in rows:
             if encrypt:
                 new = (crypto.match if det else crypto.seal)(value, label, family_id=fid)
             else:
                 new = crypto.open_(value, label, family_id=fid)
+            # nosemgrep: avoid-sqlalchemy-text – Tabellen-/Spaltennamen aus FIELDS (Code), Werte gebunden
             conn.execute(sa.text(f'UPDATE "{table}" SET "{col}" = :v WHERE id = :id'), {"v": new, "id": rid})
         if not encrypt and length:
             op.alter_column(table, col, type_=sa.String(length), existing_nullable=True)

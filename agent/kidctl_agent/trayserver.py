@@ -57,7 +57,7 @@ class TrayServer:
         if self.path.exists():
             self.path.unlink()
         self._server = await asyncio.start_unix_server(self._handle, path=str(self.path), limit=MAX_LINE)
-        os.chmod(self.path, 0o666)  # jeder User darf verbinden – Berechtigung prüft SO_PEERCRED
+        os.chmod(self.path, 0o666)  # jeder User darf verbinden – Berechtigung prüft SO_PEERCRED  # nosec B103
         log.info("Tray-Socket: %s", self.path)
 
     async def stop(self) -> None:

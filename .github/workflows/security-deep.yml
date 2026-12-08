@@ -1,0 +1,451 @@
+# Wöchentlicher Sicherheits-Tiefenscan (spec.md, Teil F): Code, Container, Workflows, Abhängigkeiten, API und
+# Mandantentrennung. Ergebnisse nur als SARIF in Code Scanning (sichtbar nur mit Schreibrechten) – keine Issues, keine
+# Details in Logs, Job-Zusammenfassungen oder Artefakten (das Repo ist öffentlich). Funde ab „High“ oder ein
+# fehlgeschlagener Job → Abschluss-Job rot und Benachrichtigung ohne Details (ntfy, Secret im Environment `security`).
+#
+# Auslöser: montags nachts, von Hand; CodeQL zusätzlich bei Push/PR auf main (Pflicht-Check im Ruleset).
+# Aktive Scans (api-fuzz, zap-full) laufen nur gegen die Wegwerf-Instanz im Runner (.github/scan/instance.sh) –
+# .github/scan/guard.sh bricht ab, wenn das Ziel nicht http://127.0.0.1 ist. Der passive Monats-Scan gegen
+# app.kidctl.de bleibt in websecurity.yml.
+# Werkzeuge mit fester Version: Actions per Commit-SHA, Binärdateien per SHA-256, Python-Pakete per Hash
+# (.github/requirements/scan.txt, fuzz.txt), Semgrep-Regeln per Commit.
+# KI-Prüfung: nicht hier (anthropics/claude-code-security-review läuft nur bei Pull Requests und schreibt Funde in
+# PR-Kommentare bzw. das Log), sondern wöchentlich lokal mit /security-review in Claude Code (CLAUDE.md).
+
+name: Sicherheits-Tiefenscan
+
+on:
+  schedule:
+    - cron: "23 2 * * 1"   # montags 02:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read   # Standard für alle Jobs; Jobs bekommen nur zusätzlich, was sie brauchen
+
+concurrency:
+  group: security-deep-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.12"
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+  OSV_VERSION: "2.7.1"
+  OSV_SHA256: "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+  TRIVY_VERSION: "0.76.2"
+  TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+  SEMGREP_RULES_SHA: "a5ad1714f00c9f7fde980cab0ea1d6dc6d414fd2"   # semgrep/semgrep-rules, Stand 2026-11-10
+  ZAP_IMAGE: "ghcr.io/zaproxy/zaproxy:2.16.1@sha256:7840969c7c9fead565bf9734b12f49f6886db90b1d35b1f74d79710bbd081dab"
+  TARGET: "http://127.0.0.1:8000"
+
+jobs:
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write   # SARIF in Code Scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, actions, javascript-typescript]   # wie das bisherige Standard-Setup
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended,security-and-quality
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+
+  semgrep:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Werkzeuge installieren
+        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/scan.txt
+      - name: Regeln holen (gepinnter Commit)
+        run: |
+          mkdir -p "$RUNNER_TEMP/rules"
+          curl -fsSL "https://codeload.github.com/semgrep/semgrep-rules/tar.gz/${SEMGREP_RULES_SHA}" \
+            | tar xz -C "$RUNNER_TEMP/rules" --strip-components=1
+      - name: Semgrep (Sicherheitsregeln Python, FastAPI, Jinja, SQLAlchemy, Krypto, Secrets)
+        run: |
+          R="$RUNNER_TEMP/rules"
+          semgrep scan --metrics=off --quiet --disable-version-check --sarif --output "$RUNNER_TEMP/semgrep.sarif" \
+            --config "$R/python/lang/security" --config "$R/python/fastapi/security" \
+            --config "$R/python/jinja2/security" --config "$R/python/sqlalchemy/security" \
+            --config "$R/python/cryptography/security" --config "$R/python/requests/security" \
+            --config "$R/python/jwt/security" --config "$R/generic/secrets" \
+            --exclude "*/tests/*" --exclude "website" --exclude "docs" \
+            server agent tray common tools packaging dev
+          python .github/scan/to_sarif.py semgrep "$RUNNER_TEMP/semgrep.sarif" semgrep.sarif
+          echo "Semgrep fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  bandit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Werkzeuge installieren
+        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/scan.txt
+      - name: Bandit
+        run: |
+          bandit -q -r server agent tray common -x "*/tests/*" -f sarif -o "$RUNNER_TEMP/bandit.sarif" --exit-zero
+          python .github/scan/to_sarif.py bandit "$RUNNER_TEMP/bandit.sarif" bandit.sarif
+          echo "Bandit fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: bandit.sarif
+          category: bandit
+
+  zizmor:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1   # v0.9.2
+        with:
+          version: "1.33.1"
+          collect: all   # Workflows, eigene Actions, dependabot.yml
+
+  trivy:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trivy installieren (Prüfsumme fest)
+        run: |
+          f="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${f}"
+          echo "${TRIVY_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c --quiet
+          tar xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" trivy
+      - name: Server-Image bauen (wie docker compose build)
+        run: docker build -q -t kidctl-server:scan -f server/Dockerfile . > /dev/null
+      - name: Image scannen (OS- und Python-Pakete, nur behebbare)
+        # Ohne verfügbaren Fix (Debian „unfixed“) nicht melden: nicht handlungsfähig, würde Releases dauerhaft sperren.
+        run: |
+          "$RUNNER_TEMP/trivy" image --quiet --scanners vuln --ignore-unfixed --format sarif -o trivy-image.sarif \
+            kidctl-server:scan
+          echo "Image-Scan fertig."
+      - name: Repo scannen (Abhängigkeiten, Dockerfile/Compose-Fehlkonfiguration)
+        run: |
+          "$RUNNER_TEMP/trivy" fs --quiet --scanners vuln,misconfig --skip-dirs website --format sarif \
+            -o trivy-fs.sarif .
+          echo "Repo-Scan fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+  secrets:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # ganze Historie
+      - name: gitleaks installieren (Prüfsumme fest)
+        run: |
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${f}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c --quiet
+          tar xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" gitleaks
+      - name: gitleaks über die ganze Historie
+        id: scan
+        # Werte immer geschwärzt (--redact); im Log nur Datei und Commit. Geprüfte Fehltreffer: .gitleaksignore
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-level error --exit-code 0 \
+            --report-format sarif --report-path gitleaks.sarif .
+          n=$(jq '[.runs[].results[]] | length' gitleaks.sarif)
+          if [ "$n" -gt 0 ]; then
+            jq -r '.runs[].results[] | "\(.locations[0].physicalLocation.artifactLocation.uri) @ \(.partialFingerprints.commitSha // "?")"' gitleaks.sarif
+            echo "::error::gitleaks: mögliche Geheimnisse gefunden (Werte geschwärzt, Details in Code Scanning)."
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Keine Geheimnisse gefunden."
+          fi
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        if: always() && hashFiles('gitleaks.sarif') != ''
+        with:
+          sarif_file: gitleaks.sarif
+          category: gitleaks
+      - name: Ergebnis
+        if: steps.scan.outputs.found == 'true'
+        run: exit 1
+
+  deps:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Werkzeuge installieren
+        run: |
+          python -m pip install -q --require-hashes --no-deps -r .github/requirements/scan.txt
+          curl -fsSLo "$RUNNER_TEMP/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
+          echo "${OSV_SHA256}  $RUNNER_TEMP/osv-scanner" | sha256sum -c --quiet
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+      - name: osv-scanner (alle Lockfiles im Repo)
+        # packaging/windows/vendor.lock prüft audit.yml (Format kennt osv-scanner nicht) – hier nicht doppelt.
+        run: |
+          "$RUNNER_TEMP/osv-scanner" scan source -r --verbosity error --format sarif --output-file osv.sarif . || true
+          test -s osv.sarif
+          echo "osv-scanner fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: osv.sarif
+          category: osv-scanner
+      - name: pip-audit (Server, CI, Feature-Inbox)
+        # Nur Dateinamen im Log; welche Pakete betroffen sind, zeigt osv-scanner in Code Scanning.
+        run: |
+          # scan.txt: semgrep pinnt mcp==1.29.0 und wcmatch~=8.3 fest; beide laufen nur hier im Runner gegen das
+          # eigene Repo (der MCP-Server von semgrep wird nicht gestartet). Ausnahmen entfernen, sobald semgrep nachzieht.
+          scan_ignore="CVE-2026-59951 CVE-2026-116684 CVE-2026-116685 CVE-2026-116686 CVE-2026-115563 CVE-2026-132276"
+          bad=0
+          for f in server/requirements.txt .github/requirements/*.txt tools/feature-inbox/requirements.txt; do
+            ign=()
+            if [ "$f" = .github/requirements/scan.txt ]; then
+              for v in $scan_ignore; do ign+=(--ignore-vuln "$v"); done
+            fi
+            if pip-audit -r "$f" --require-hashes --disable-pip --progress-spinner off "${ign[@]}" \
+                 -f json -o "$RUNNER_TEMP/pip-audit.json" > /dev/null 2>&1; then
+              echo "ok: $f"
+            else
+              echo "::error::pip-audit: bekannte Schwachstelle(n) in $f"
+              bad=1
+            fi
+          done
+          exit "$bad"
+
+  tenant:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: kidctl
+          POSTGRES_PASSWORD: kidctl-dev
+          POSTGRES_DB: kidctl
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U kidctl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://kidctl:kidctl-dev@127.0.0.1:55432/kidctl_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Abhängigkeiten installieren
+        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/tests.txt
+      - name: Mandantentrennung über alle Routen
+        working-directory: server
+        env:
+          PYTHONPATH: .:../common
+        run: python -m pytest -q -p no:logging tests/security tests/test_tenant.py tests/test_admin_roles.py
+
+  api-fuzz:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Ziel prüfen (nur lokal)
+        run: .github/scan/guard.sh "$TARGET"
+      - name: Werkzeuge installieren
+        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/fuzz.txt
+      - name: Wegwerf-Instanz starten
+        run: .github/scan/instance.sh
+      - name: Schemathesis (angemeldet, alle Checks)
+        # Abmelden und Familie löschen ausgenommen, damit der Lauf angemeldet bleibt. Ausgabe nur in den Bericht.
+        # Statuscode-/Content-Type-Konformität aus: HTML-Seiten und 303-Weiterleitungen stehen nicht im Schema.
+        run: |
+          .github/scan/guard.sh "$TARGET"
+          cookie=$(cat "$RUNNER_TEMP/scan/cookie")
+          schemathesis run "$RUNNER_TEMP/scan/openapi.json" --url "$TARGET" \
+            -H "Cookie: kidctl_session=${cookie}" --checks all --max-examples 25 --max-time 1200 \
+            --exclude-checks status_code_conformance,content_type_conformance \
+            --exclude-path-regex '^/(admin/)?logout$|^/settings/delete-family$|^/api/billing/webhook$' \
+            --report junit --report-junit-path "$RUNNER_TEMP/scan/schemathesis.xml" \
+            > "$RUNNER_TEMP/scan/schemathesis.log" 2>&1 || true
+          test -s "$RUNNER_TEMP/scan/schemathesis.xml" || { echo "::error::Schemathesis lieferte keinen Bericht"; exit 1; }
+          python .github/scan/to_sarif.py schemathesis "$RUNNER_TEMP/scan/schemathesis.xml" schemathesis.sarif
+          echo "Schemathesis fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: schemathesis.sarif
+          category: schemathesis
+
+  zap-full:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Wächter-Selbsttest (Live-Ziele müssen abgewiesen werden)
+        run: |
+          for t in https://app.kidctl.de https://kids.nossco.de https://dev.kidctl.de http://127.0.0.1.nip.io; do
+            if .github/scan/guard.sh "$t" > /dev/null 2>&1; then echo "::error::Wächter lässt $t zu"; exit 1; fi
+          done
+          echo "Wächter weist Live-Ziele ab."
+      - name: Ziel prüfen (nur lokal)
+        run: .github/scan/guard.sh "$TARGET"
+      - name: Werkzeuge installieren
+        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/fuzz.txt
+      - name: Wegwerf-Instanz starten
+        run: .github/scan/instance.sh
+      - name: ZAP Full Scan (aktiv, angemeldet)
+        # Sitzung per Header (ZAP_AUTH_HEADER*); Abmelden, Familie löschen, Zugangsdaten ändern ausgeschlossen.
+        # Aktiver Scan auf 45 min (je Regel 5 min) begrenzt, damit der Bericht vor dem Job-Timeout entsteht.
+        run: |
+          .github/scan/guard.sh "$TARGET"
+          mkdir -p "$RUNNER_TEMP/scan/zap" && chmod 777 "$RUNNER_TEMP/scan/zap"
+          cookie=$(cat "$RUNNER_TEMP/scan/cookie")
+          ex='.*/(admin/)?logout.*|.*/settings/delete-family.*|.*/profile/(password|totp).*|.*/settings/import.*'
+          docker run --rm --network host -v "$RUNNER_TEMP/scan/zap:/zap/wrk:rw" \
+            -e ZAP_AUTH_HEADER=Cookie -e ZAP_AUTH_HEADER_VALUE="kidctl_session=${cookie}" \
+            -e ZAP_AUTH_HEADER_SITE=127.0.0.1 \
+            "$ZAP_IMAGE" zap-full-scan.py -t "$TARGET/" -J zap.json -m 5 -T 60 -I \
+            -z "-config globalexcludeurl.url_list.url(0).regex=${ex} -config globalexcludeurl.url_list.url(0).enabled=true \
+                -config scanner.maxScanDurationInMins=45 -config scanner.maxRuleDurationInMins=5" \
+            > "$RUNNER_TEMP/scan/zap.log" 2>&1 || true
+          test -s "$RUNNER_TEMP/scan/zap/zap.json" || { echo "::error::ZAP lieferte keinen Bericht"; exit 1; }
+          python .github/scan/to_sarif.py zap "$RUNNER_TEMP/scan/zap/zap.json" zap.sarif
+          echo "ZAP fertig."
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: zap.sarif
+          category: zap-full
+
+  result:
+    name: Abschluss
+    needs: [codeql, semgrep, bandit, zizmor, trivy, secrets, deps, tenant, api-fuzz, zap-full]
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: security
+    permissions:
+      contents: read
+      security-events: read   # Alarme zählen
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bewerten
+        id: verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          counts=$(.github/scan/alerts.sh "$GITHUB_REF" 8)
+          read -r open new <<< "$counts"
+          echo "notify=$([ "$new" -gt 0 ] || [ "$FAILED" = true ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          if [ "$open" -gt 0 ] || [ "$FAILED" = true ]; then
+            echo "bad=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Bewertung abgeschlossen."
+      - name: Benachrichtigen (ohne Details)
+        if: steps.verdict.outputs.notify == 'true'
+        env:
+          NTFY_URL: ${{ secrets.SECURITY_NTFY_URL }}
+          NTFY_TOKEN: ${{ secrets.SECURITY_NTFY_TOKEN }}
+        run: |
+          if [ -z "$NTFY_URL" ]; then echo "Kein Benachrichtigungskanal hinterlegt – übersprungen."; exit 0; fi
+          run="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          auth=()
+          [ -n "$NTFY_TOKEN" ] && auth=(-H "Authorization: Bearer ${NTFY_TOKEN}")
+          curl -fsS -o /dev/null "${auth[@]}" -H "Title: kidCTL Sicherheitsscan" -H "Priority: high" \
+            -H "Click: ${run}" -d "Der wöchentliche Sicherheitsscan braucht deine Aufmerksamkeit." "$NTFY_URL"
+          echo "Benachrichtigt."
+      - name: Ergebnis
+        if: steps.verdict.outputs.bad == 'true'
+        run: |
+          echo "::error::Offene Funde ab High oder fehlgeschlagener Prüf-Job – siehe Code Scanning (nur mit Schreibrechten)."
+          exit 1

@@ -15,6 +15,19 @@ Ist im Repository eine neuere Agent-Version als auf einem Rechner, zeigen Übers
 Geräteseite „Update: alt → neu“. Ist das Paket seit einem Tag veröffentlicht und der Rechner immer noch
 nicht aktualisiert, kommt einmalig eine Push-Nachricht.
 
+## Wie oft gibt es Updates?
+
+| Art | Was | Wann |
+|---|---|---|
+| Funktions-Release (z. B. 0.53.0) | neue Funktionen laut [Roadmap](https://kidctl.de/de/#roadmap) | einmal pro Quartal |
+| Fehlerbehebung (z. B. 0.53.1) | nur Fehlerkorrekturen | nach Bedarf, gebündelt |
+| Sicherheits-Fix | Korrektur einer Sicherheitslücke, mit Hinweis in den News | sofort |
+
+Server, Paketquellen und Windows-Updates liefern nur diese Versionen aus (stabiler Kanal). Vorab-Stände entstehen
+laufend auf einer eigenen Testinstanz und sind nur für Tests gedacht. Die geplanten Zeitpunkte sind Ziele, keine
+Zusagen; feste Daten gibt es nicht. Neue Versionen stehen in den [News](https://kidctl.de/de/news/) und im
+[Changelog](https://kidctl.de/de/changelog/).
+
 ## Update per Knopf
 
 Ab Agent 0.46.0 zeigt die Geräteseite bei verfügbarem Update einen Knopf **Update**. Damit stößt du das Update auf

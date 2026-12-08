@@ -11,11 +11,23 @@ Abweichungen nur nach Rückfrage.
 - Erst Anforderungen klären, dann umsetzen. Bei Unklarheiten fragen statt raten.
 - Minimal-invasive Änderungen: nur anfassen, was für die Aufgabe nötig ist.
 - Pragmatisch statt over-engineered.
-- **Branches:** Entwicklung landet auf `dev` (Test auf `dev.kidctl.de`), nach `main` nur mit Adrians ausdrücklichem
-  OK; Sicherheitsfixes direkt auf `main`, danach nach `dev` mergen. Ablauf: `dev/dev-instanz.md`.
+- **Branches:** Entwicklung landet auf `dev` (Test auf `dev.kidctl.de`). Nach `main` nur per **Pull Request**, den
+  Adrian merged (Ruleset: Pflicht-Checks auch für Admins, kein Force-Push); Claude öffnet den PR höchstens, merged nie.
+  Sicherheitsfixes ebenfalls per PR nach `main` (sofort gemergt), danach `main` nach `dev`. Commits werden nicht
+  signiert. Ablauf: `dev/dev-instanz.md`.
 - Skripte, die Dateien oder Systemkonfiguration ändern, laufen standardmäßig als Dry-Run;
   echte Änderungen nur mit `--apply`, vorher `.bak`-Backup.
 - Antworten und Doku auf Deutsch, knapp, Markdown (BookStack-tauglich).
+
+## Releaseplan (Details: `spec.md`, Abschnitt „Releaseplan“)
+
+- Neue Funktionen nur aus der Roadmap (`website/data/roadmap.yaml`); neue Ideen als `status: idea` eintragen, nicht
+  bauen – Priorisierung einmal pro Quartal per /grill-me.
+- Funktions-Release (Minor) nur im Quartalsfenster; Patch nur für Fehler; Sicherheits-Fix sofort.
+- Feature-Freeze 2 Wochen vor einem Funktions-Release: nur Fehler, Doku, Screenshots, Übersetzung.
+- Vor jedem Release `dev/RELEASE_CHECKLIST.md` abarbeiten.
+- Versionssprung bei jeder Server-/Client-Änderung bleibt; im stabilen Kanal veröffentlicht wird nur nach diesen Regeln.
+- Öffentlich nur Zielquartale nennen, nie feste Daten.
 
 ## Repo-Struktur (Ziel)
 
@@ -99,6 +111,8 @@ CLAUDE.md
 - **Screenshots:** Sichtbare Änderung an der Eltern-WebUI → `dev/screenshots.py` laufen lassen und die geänderten
   Bilder mit committen. Client-Screenshots nur auf Anweisung.
 - Kein Tracking, keine externen Ressourcen (Schriften/Icons lokal).
+- **Aussagen über Drittprodukte** (Website, News, Doku) nur mit Quelle: Primärquelle bevorzugen, Presse als solche
+  kennzeichnen, Abrufdatum angeben; keine Datumsangaben ohne Beleg. Nicht Belegbares weglassen.
 - Lokal prüfen: `cd website && hugo server` – vor dem Commit einmal `hugo --minify` ohne Fehler.
 - **Doku (`docs/`) und README sind zweisprachig mit exakt gleichem Inhalt.** Quelle ist Deutsch (`x.de.md`,
   `README.de.md`); Englisch (`x.md`, `README.md`) im selben Commit nachziehen. Vor dem Commit
@@ -124,6 +138,20 @@ CLAUDE.md
   übergeben; Security-News laut Website-Regel, mit Link aufs Advisory.
 - Keine Geheimnisse ins Repo (GPG-/Signaturschlüssel, Tokens, `.env`); Push Protection ist aktiv – Treffer nie
   per Ausnahme freigeben, sondern Geheimnis entfernen und ggf. austauschen.
+- **Signaturschlüssel** (GPG-Repo-Schlüssel, Ed25519-Update-Schlüssel) nie in GitHub, CI oder Secrets; signiert wird
+  nur lokal (`packaging/repo/kidctl-release.sh`). In Workflows nur das Environment `release` darf Signatur-Secrets
+  (SignPath) sehen.
+- **Workflows:** `permissions` standardmäßig nur lesend, je Job nur zusätzlich, was nötig ist; Actions per Commit-SHA,
+  Werkzeuge mit fester Version/Prüfsumme; kein `pull_request_target`, keine Secrets in Jobs, die fremden Code
+  ausführen. Neue oder geänderte Workflows müssen `zizmor` (Persona regular) ohne Fund bestehen. `.github/`,
+  `packaging/`, Update-/Signatur-Code und `SECURITY*.md` gehören Adrian (`.github/CODEOWNERS`).
+- **Tiefenscan** (`.github/workflows/security-deep.yml`, montags): Funde nur in Code Scanning, nie in Issues, Logs,
+  Job-Zusammenfassungen oder Artefakten. Aktive Scans (ZAP full, Schemathesis) nur gegen die Wegwerf-Instanz im
+  Runner (`.github/scan/guard.sh`), nie gegen `app.kidctl.de`, `dev.kidctl.de` oder `kids.nossco.de`. Falsche Treffer
+  begründet schließen (Kommentar im Alarm bzw. `# nosec`/`nosemgrep` mit Grund, gitleaks: `.gitleaksignore`).
+- **Neue Route** → in `server/tests/security/test_tenant_isolation.py` einordnen (sonst schlägt der Test fehl).
+- **Routine:** wöchentlich (montags, nach dem Tiefenscan) lokal `/security-review` in Claude Code über die Änderungen
+  der Woche auf `dev`/`main`; Funde wie Scan-Funde behandeln.
 
 ## Verwaltungsbereich (`/admin`)
 

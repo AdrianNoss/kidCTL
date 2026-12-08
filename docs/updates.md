@@ -15,6 +15,19 @@ If the repository has a newer agent version than a computer, the overview, devic
 device page show "Update: old → new". If the package has been published for a day and the computer still
 hasn't been updated, a push notification is sent once.
 
+## How often are there updates?
+
+| Kind | What | When |
+|---|---|---|
+| Feature release (e.g. 0.53.0) | new features from the [roadmap](https://kidctl.de/#roadmap) | once per quarter |
+| Bug-fix release (e.g. 0.53.1) | bug fixes only | as needed, bundled |
+| Security fix | fix for a security vulnerability, announced in the news | right away |
+
+The server, package repositories and Windows updates only ship these versions (stable channel). Pre-release builds are
+made continuously on a separate test instance and are meant for testing only. Planned timings are targets, not
+promises; there are no fixed dates. New versions are listed in the [news](https://kidctl.de/news/) and the
+[changelog](https://kidctl.de/changelog/).
+
 ## Update via button
 
 From agent 0.46.0 the device page shows an **Update** button when an update is available. It starts the update on

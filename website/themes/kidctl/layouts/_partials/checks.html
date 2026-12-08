@@ -1,15 +1,23 @@
-{{- /* Box „Automatisch geprüft“: Werte holt der Pages-Workflow (data/checks.json) – als Text, keine externen Bilder.
-       Fehlt ein Wert, steht nur der Link. Best Practices erst mit params.bestpractices_id. */ -}}
+{{- /* Box „Automatisch geprüft“: Werte holt der Pages-Workflow (data/checks.json) – Badges als Bilder aus static/badges/ (beim
+       Bauen geholt, keine externen Requests), sonst Text; fehlt ein Wert, steht nur der Link. Best Practices erst mit params.bestpractices_id. */ -}}
 {{- $c := hugo.Data.checks | default dict }}
 {{- $sc := $c.scorecard | default dict }}{{ $ob := $c.observatory | default dict }}
 <div class="card checks">
   <h3>{{ partial "icon.html" "check" }}{{ T "checks_title" }}</h3>
-  <ul class="plain">
-    <li><a href="https://scorecard.dev/viewer/?uri=github.com/AdrianNoss/kidCTL" rel="noopener">OpenSSF Scorecard</a>{{ with $sc.score }}: <strong>{{ lang.FormatNumber 1 . }}</strong>/10{{ end }}</li>
+  {{- $scUrl := "https://scorecard.dev/viewer/?uri=github.com/AdrianNoss/kidCTL" }}
+  {{- $obUrl := $ob.url | default "https://developer.mozilla.org/observatory/analyze?host=app.kidctl.de" }}
+  <ul class="plain shields">
+    <li>{{ partial "badge.html" (dict "name" "scorecard" "href" $scUrl
+          "alt" (printf "OpenSSF Scorecard%s" (cond (ne $sc.score nil) (printf ": %s/10" (lang.FormatNumber 1 ($sc.score | default 0))) ""))
+          "fallback" (printf `<a href="%s" rel="noopener">OpenSSF Scorecard</a>%s` $scUrl (cond (ne $sc.score nil) (printf ": <strong>%s</strong>/10" (lang.FormatNumber 1 ($sc.score | default 0))) ""))) }}</li>
     {{- with site.Params.bestpractices_id }}
-    <li><a href="https://www.bestpractices.dev/projects/{{ . }}" rel="noopener">OpenSSF Best Practices</a></li>
+    {{- $bpUrl := printf "https://www.bestpractices.dev/projects/%v" . }}
+    <li>{{ partial "badge.html" (dict "name" "bestpractices" "href" $bpUrl "alt" "OpenSSF Best Practices"
+          "fallback" (printf `<a href="%s" rel="noopener">OpenSSF Best Practices</a>` $bpUrl)) }}</li>
     {{- end }}
-    <li><a href="{{ $ob.url | default "https://developer.mozilla.org/observatory/analyze?host=app.kidctl.de" }}" rel="noopener">MDN HTTP Observatory</a>{{ with $ob.grade }}: <strong>{{ . }}</strong>{{ end }}</li>
+    <li>{{ partial "badge.html" (dict "name" "observatory" "href" $obUrl
+          "alt" (printf "MDN HTTP Observatory%s" (cond (ne $ob.grade nil) (printf ": %v" $ob.grade) ""))
+          "fallback" (printf `<a href="%s" rel="noopener">MDN HTTP Observatory</a>%s` ($obUrl | htmlEscape) (cond (ne $ob.grade nil) (printf ": <strong>%s</strong>" (string $ob.grade | htmlEscape)) ""))) }}</li>
   </ul>
   <p class="muted">{{ T "checks_note" }}{{ with $sc.date }} {{ T "checks_date" }} {{ time.Format ":date_medium" . }}.{{ end }}
     <a href="{{ relLangURL "docs/security/" }}">{{ T "checks_security" }}</a>

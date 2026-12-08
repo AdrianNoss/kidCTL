@@ -1,0 +1,11 @@
+# Beschreibungen (meta description, ≤ 160 Zeichen) für Wiki-Seiten, deren erster Absatz keine gute Beschreibung ist.
+# Wiki-Seiten haben kein Frontmatter; sonst nimmt das Layout den ersten Absatz (≥ 50 Zeichen) der Seite.
+child-linux:
+  de: "KidCTL auf dem Linux-Rechner des Kindes einrichten: Kinderkonten, signierte Paketquelle für Arch, Debian/Ubuntu, Fedora und openSUSE, Kopplung."
+  en: "Set up KidCTL on the child's Linux computer: child accounts, signed package repository for Arch, Debian/Ubuntu, Fedora and openSUSE, pairing."
+webui:
+  de: "Alle Einstellungen der KidCTL-Weboberfläche: Bildschirmzeit, Sperrzeiten, Spiele- und Programm-Limits, Website-Filter, Anfragen und Benachrichtigungen."
+  en: "All settings of the KidCTL web interface: screen time, blocked times, game and app limits, web filter, requests and notifications."
+retention:
+  de: "Wie lange der KidCTL-Server Protokolle, Statistik, Chat und andere Daten aufbewahrt und wann er sie automatisch löscht."
+  en: "How long the KidCTL server keeps logs, statistics, chat and other data, and when it deletes them automatically."

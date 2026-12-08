@@ -1,0 +1,13 @@
+{{- /* Badge-Bild aus static/badges/<name>.svg (holt der Pages-Workflow beim Bauen, shields.io, nicht im Repo) – so lädt
+       die Seite nichts von fremden Hosts. Fehlt die Datei (Abruf gescheitert, lokaler Build), erscheint .fallback.
+       Aufruf: partial "badge.html" (dict "name" "scorecard" "href" "https://…" "alt" "…" "fallback" "<a …>…</a>") */ -}}
+{{- $file := printf "static/badges/%s.svg" .name }}
+{{- if os.FileExists $file }}
+  {{- $svg := os.ReadFile $file }}
+  {{- $w := index (findRESubmatch `<svg[^>]*\swidth="(\d+)"` $svg 1) 0 }}
+  {{- $h := index (findRESubmatch `<svg[^>]*\sheight="(\d+)"` $svg 1) 0 }}
+  <a class="shield" href="{{ .href }}" rel="noopener"><img src="{{ relURL (printf "badges/%s.svg" .name) }}" alt="{{ .alt }}"
+    {{- with $w }} width="{{ index . 1 }}"{{ end }}{{ with $h }} height="{{ index . 1 }}"{{ end }} loading="lazy"></a>
+{{- else }}
+  {{- .fallback | safeHTML }}
+{{- end }}

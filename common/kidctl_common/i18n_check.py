@@ -38,7 +38,7 @@ def extract_python(files) -> dict[str, str | None]:
 
 def extract_jinja(template_dir) -> dict[str, str | None]:
     from jinja2 import Environment
-    env = Environment(extensions=["jinja2.ext.i18n"])
+    env = Environment(extensions=["jinja2.ext.i18n"])  # nur Texte extrahieren, kein Rendern  # nosemgrep  # nosec B701
     out: dict[str, str | None] = {}
     for f in sorted(Path(template_dir).rglob("*")):
         if f.suffix not in (".html", ".txt") or not f.is_file():

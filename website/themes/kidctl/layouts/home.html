@@ -43,6 +43,13 @@
       </div>
     {{- end }}
     </div>
+    {{- /* Hinweis Microsoft Family Safety – abschaltbar über params.notice_family_safety in hugo.toml */}}
+    {{- if site.Params.notice_family_safety }}
+    <aside class="alert alert-note notice" aria-label="{{ T "fs_label" }}">
+      <p>{{ T "fs_text" }} <a href="{{ relLangURL "docs/migrate-family-safety/" }}">{{ T "fs_link" }}</a></p>
+      <p class="muted">{{ T "fs_source" }} <a href="https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features" rel="noopener">Microsoft Learn</a></p>
+    </aside>
+    {{- end }}
   </div>
 </section>
 

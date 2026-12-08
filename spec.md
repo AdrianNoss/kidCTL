@@ -1346,6 +1346,12 @@ Anti-Ziele: Elternkonto mit einem einzelnen schwachen Faktor erreichbar; klassis
   MDN HTTP Observatory gegen `app.kidctl.de` (Login-Seite und öffentliche Seiten, ohne Anmeldung); Funde ab
   Stufe „Medium“ bzw. Note schlechter als A → GitHub-Issue (ohne Details zu Lücken öffentlich, nur „Scan-Befund,
   siehe Workflow-Lauf“). Observatory-Note mit Link in der Homepage-Box.
+- **Badges (2026-12-07):** README (DE/EN) mit einer Badge-Zeile: Version, Lizenz, Tests, Scorecard, Best Practices,
+  letzter Commit, Plattformen (statisch, verlinkt aufs Wiki „Installation“); keine Sterne-/Download-Zähler und keine
+  Behauptungs-Badges. Projektseite: der Pages-Workflow holt die Badges beim Bauen als SVG von shields.io
+  (`style=flat`: Scorecard, Best Practices, Observatory in der Box „Automatisch geprüft“, Version und Lizenz im Footer)
+  nach `website/static/badges/` (nicht im Repo) – die Seite lädt nichts von fremden Hosts; fehlt ein Bild, steht wie
+  bisher der Textlink.
 - **Später (nicht heute):** internet.nl (100 % braucht IPv6 + DNSSEC, Badge nur für exakt die getestete Domain) mit
   der Produkt-Domain; SSL-Labs-Note mit Link.
 
@@ -1833,10 +1839,11 @@ News-Bereich hat, den Claude Code pflegt.
 
 ### Roadmap
 - Quelle: `website/data/roadmap.yaml`; je Eintrag `id`, `title` und `text` je Sprache (`de`/`en`), `status`
-  (`planned` | `in_progress` | `done`), optional `version`. Keine Termine.
+  (`planned` | `in_progress` | `done` | `idea` – Kandidat, nicht angezeigt), optional `version` und `target`
+  (Zielquartal, ab 2026-12-07 laut „Releaseplan“). Keine Daten, nur Quartale.
 - Gepflegt von Claude Code, sobald in `spec.md` ein Feature entschieden, begonnen oder abgeschlossen wird. Nur
   öffentlich Sinnvolles: keine Abrechnungs-, Missbrauchs- oder Rechtsdetails.
-- **SaaS:** ein Eintrag „Gehostete Variante für Familien“ (`planned`), ohne Termine und Preise, mit dem Satz
+- **SaaS:** ein Eintrag „Gehostete Variante für Familien“ (`planned`, Ziel „nach 1.0“), ohne Quartal und Preise, mit dem Satz
   „Self-Hosting bleibt vollständig und kostenlos (AGPL-3.0)“.
 
 ### Screenshots
@@ -1991,9 +1998,113 @@ Ziel: vertraulicher, klarer Meldeweg für Sicherheitslücken statt öffentlicher
 - Dependabot-Alerts; Dependabot-Updates wöchentlich, gruppiert (ein PR je Ökosystem) für `pip`
   (`server/requirements.txt`) und `github-actions` (`.github/dependabot.yml`).
 - Secret Scanning mit Push Protection.
-- CodeQL im Standard-Setup (Python, GitHub Actions).
+- CodeQL bis 2026-12 im Standard-Setup, seitdem im Advanced Setup (`security-deep.yml`, siehe unten; Standard-Setup
+  schaltet Adrian ab).
 - Workflow `.github/workflows/audit.yml`: wöchentlich (und von Hand) `pip-audit` gegen die Pakete aus
   `packaging/windows/vendor.lock` (Dependabot kennt das Format nicht); Fund → Workflow schlägt fehl.
+
+### Wöchentlicher Sicherheits-Tiefenscan (entschieden 2026-12-07, Arbeitspaket Teil F; umgesetzt 2026-12-07)
+
+- **Workflow** `.github/workflows/security-deep.yml`, montags 02:23 UTC und von Hand; CodeQL zusätzlich bei Push/PR
+  auf `main` (Pflicht-Check). Jobs parallel: `codeql` (Python, Actions, JavaScript; `security-extended` +
+  `security-and-quality`), `semgrep` (Regeln von semgrep-rules per Commit gepinnt: Python, FastAPI, Jinja2,
+  SQLAlchemy, Kryptografie, Secrets), `bandit`, `zizmor` (Workflows, Actions, `dependabot.yml`), `trivy`
+  (Server-Image + Repo inkl. Dockerfile-Fehlkonfiguration), `secrets` (gitleaks über die ganze Historie, Werte
+  geschwärzt, geprüfte Fehltreffer in `.gitleaksignore`), `deps` (osv-scanner + pip-audit; `vendor.lock` bleibt bei
+  `audit.yml`), `tenant` (Mandantentrennung, s. u.), `api-fuzz` (Schemathesis, angemeldet, alle Checks) und
+  `zap-full` (ZAP Full Scan, aktiv, angemeldet), `Abschluss`.
+- **Aktive Scans** nur gegen eine Wegwerf-Instanz im Runner (`.github/scan/instance.sh`: Server-Image, PostgreSQL,
+  Demo-Daten, Account mit festem TOTP-Secret, alles nur auf 127.0.0.1); `.github/scan/guard.sh` bricht ab, wenn das
+  Ziel nicht `http://127.0.0.1`/`localhost` ist (Selbsttest gegen die Live-Domains in jedem Lauf). Der passive
+  Monats-Scan gegen `app.kidctl.de` bleibt (`websecurity.yml`).
+- **Vertraulichkeit:** Ergebnisse nur als SARIF in Code Scanning (nur mit Schreibrechten sichtbar). Keine Issues,
+  keine Details in Logs, Job-Zusammenfassungen oder Artefakten – das Repo ist öffentlich, Artefakte könnte jeder
+  angemeldete Nutzer laden (Abweichung vom Paket: Schemathesis/ZAP-Berichte werden in SARIF umgewandelt statt als
+  Artefakt abgelegt).
+- **Reaktion:** Offene Alarme ab „High“ auf dem Ref oder ein fehlgeschlagener Prüf-Job → `Abschluss` rot; neue
+  High-Funde (letzte 8 Tage) oder Job-Fehler → ntfy-Nachricht ohne Details (Secret `SECURITY_NTFY_URL` im
+  Environment `security`; fehlt es, wird nur übersprungen). Echte Funde wie Meldungen nach `SECURITY.md`.
+- **Release-Sperre:** `release.yml` zählt vor dem Tag/Bau offene Alarme ab „High“ auf `main` (`.github/scan/alerts.sh`)
+  und bricht ab; Ausnahme nur beim Start von Hand mit `allow_open_alerts` und Begründung (die in den Changelog).
+- **Mandantentrennung** (`server/tests/security/test_tenant_isolation.py`, läuft auch in `tests.yml`): Routenliste aus
+  der App; jede Route ist einer Art zugeordnet (öffentlich, Eltern, Betreiber, Admin, Gerät, signiert) – neue Route
+  ohne Eintrag oder mit unpassender Prüfung (z. B. Eltern-Route ohne `require_session`) → Test rot. Familie A greift
+  mit IDs aus Familie B auf jede Eltern-Route zu (erwartet 403/404, keine Daten von B, Schnappschuss aller Zeilen
+  von B unverändert); ohne Sitzung bzw. mit Geräte-Token → Login; Rolle *Support* → 403 auf Admin-Routen; Geräte-
+  Token von A erreicht über den WebSocket keine Aufgaben/Nachrichten von B.
+- **KI-Prüfung:** nicht im Workflow (`claude-code-security-review` läuft nur bei Pull Requests und schreibt Funde in
+  PR-Kommentare/Log), sondern wöchentlich lokal `/security-review` in Claude Code (Routine in `CLAUDE.md`).
+
+### Schutz vor Übernahme (entschieden 2026-12-07, Arbeitspaket Teil F3 mit Abweichungen)
+
+- `.github/CODEOWNERS`: `.github/`, `packaging/`, Update-/Signatur-Code, `SECURITY*.md` → Adrian.
+- Ruleset `main`: nur per Pull Request, den Adrian merged; Pflicht-Checks (Tests, CodeQL) auch für Admins; kein
+  Force-Push/Löschen; **keine** Pflicht zu signierten Commits. Tags `v*` nicht verschieb-/löschbar.
+- Environment `release` (Freigabe durch Adrian, SignPath-Secret nur dort; Windows-Job in `release.yml`), Environment
+  `security` (Benachrichtigungs-Secret). Signaturschlüssel nie in GitHub, Signatur nur lokal.
+- Workflows: Standard-Rechte nur lesend, Actions per SHA, kein `pull_request_target`, zizmor ohne Fund; Dependabot
+  mit 7 Tagen Wartezeit für neue Versionen.
+- Einstellungen in GitHub setzt Adrian nach der Checkliste `dev/repo-haertung.md`.
+
+## Releaseplan (entschieden 2026-12-07, Arbeitspaket Teil G; Versionen laut Adrian um eins verschoben)
+
+### Ausgangslage und Ziel
+
+- Bis 0.52 erschien fast jede Woche mehrmals eine Minor-Version (51 Minor-Versionen in ~7 Wochen). Jeder
+  Windows-Rechner lädt bei jedem Release den ganzen Installer, und Funktionen kamen schneller als Praxiserfahrung.
+- **0.52.0 (2026-12-07) ist das letzte Release im alten Rhythmus.** Danach gilt ein ruhiger, planbarer Rhythmus, der
+  neben Vollzeitjob und Familie dauerhaft hält.
+- **Gehostete Variante für fremde Familien erst nach UG-Gründung (im Lauf von 2027) und nach 1.0.** Bis dahin nur
+  bekannte Testfamilien (Freunde/Verwandte), Einladungscodes wie bisher.
+
+### Release-Regeln
+
+| Art | Inhalt | Rhythmus | Version |
+|---|---|---|---|
+| Funktions-Release | neue Funktionen laut Roadmap | 1 × pro Quartal, Ziel: Mitte des letzten Quartalsmonats | Minor (`0.53.0`, ab 1.0: `1.1.0`) |
+| Fehlerbehebung | Bugfixes, keine neuen Funktionen | nach Bedarf, gebündelt, höchstens alle 2 Wochen | Patch (`0.53.1`) |
+| Sicherheits-Fix | Lücke laut `SECURITY.md` | sofort, außerhalb jedes Rhythmus | Patch + Advisory + Security-News |
+| Vorab (dev) | jeder Stand von `dev` | laufend (`prerelease.yml`, Branch `dev`, Testinstanz `dev.kidctl.de`) | `x.y.zdev…` |
+
+- **Stabiler Kanal** = nur Funktions-, Fix- und Sicherheits-Releases (Tags `v*`, Paketquellen auf `kidctl.de`,
+  Windows-Update-Manifest). „dev“ nur für Adrian und Testfamilien, die zustimmen. Stand 2026-12-07: Eine Kanalwahl je
+  Gerät gibt es nicht – den Vorab-Stand bekommt nur, wer mit der Testinstanz `dev.kidctl.de` gekoppelt ist (eigenes
+  Paket-Repo, gleicher Schlüssel). Kanal „stabil/dev“ je Gerät an einem Server ist Aufgabe für Q1 2027.
+- **Feature-Freeze** 2 Wochen vor jedem Funktions-Release: nur noch Fehler, Doku, Screenshots, Übersetzung. Release
+  erst nach 1 Woche Testfamilien auf dem Vorab-Stand ohne offenen schweren Fehler.
+- **Release-Checkliste** `dev/RELEASE_CHECKLIST.md` vor jedem Release abarbeiten.
+- **Versionsnummern bis 1.0:** Quartals-Releases zählen weiter (`0.53`, `0.54`, …), Patch-Releases dazwischen. Ab 1.0
+  semantisch: `1.x` neue Funktionen ohne Bruch, `2.0` nur bei bewusstem Bruch.
+- **Neue Funktionen nur noch aus der Roadmap.** Neue Ideen landen als Roadmap-Kandidat (`status: idea` in
+  `website/data/roadmap.yaml`, nicht angezeigt) und werden einmal pro Quartal per /grill-me priorisiert.
+- Öffentlich nur Zielquartale („Ziel: Q1 2027“, mit dem Hinweis „Ziele, keine Zusagen“), nie feste Daten.
+
+### Fahrplan (Zielquartale, Verschiebung erlaubt)
+
+| Zeitraum | Phase | Inhalt | Ergebnis |
+|---|---|---|---|
+| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; Roadmap und Releaseplan öffentlich |
+| Q1 2027 | Härtung + Funktions-Release 0.53 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.53 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.53 (Ende Q1) |
+| Q2 2027 | Praxis + Funktions-Release 0.54 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.54 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.54 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
+| Q3 2027 | Stabilisierung → 1.0 | keine neuen Funktionen; 1.0-Kriterien abarbeiten; Doku/Wiki vollständig; externe Prüfung (Pentest), falls Budget | 1.0 RC (Mitte Q3), 1.0 (Ende Q3) |
+| Q4 2027 | Gehostete Variante (wenn UG steht) + 1.1 | Öffnung für fremde Familien nur bei erfüllten Voraussetzungen (Recht, Steuern, Versicherung, Kapazität); danach wieder 1 Funktions-Release pro Quartal | 1.1 (Ende Q4) |
+| ab 2028 | Regelbetrieb | 1 Funktions-Release pro Quartal, Fixes nach Bedarf | 1.2, 1.3, … |
+
+Laut Presseberichten soll die Family-Safety-App für Windows Ende 2027 entfallen; Microsoft selbst nennt nur „future OS
+release“ (siehe Wiki „Umstieg von Microsoft Family Safety“). Ein stabiles 1.0 in Q3 2027 passt zeitlich für Umsteiger.
+
+### Kriterien für 1.0
+
+- [ ] Sicherheits-Tiefenscan (`security-deep`) seit ≥ 4 Wochen ohne offene Funde ≥ Medium; Audit-Funde ≥ Medium
+      behoben.
+- [ ] Mandanten-Test deckt 100 % der Routen ab; Bedrohungsmodell „Server übernommen“ dokumentiert und getestet.
+- [ ] ≥ 3 Testfamilien ≥ 8 Wochen im Einsatz ohne offenen schweren Fehler; jede unterstützte Plattform mindestens
+      einmal auf echter Hardware.
+- [ ] Wiederherstellungstest seit ≥ 3 Monaten monatlich grün.
+- [ ] Upgrade-Pfad von jeder 0.5x-Version getestet.
+- [ ] Wiki vollständig (DE/EN), Restlücken aktuell, `SECURITY.md` aktuell.
+- Für die gehostete Variante zusätzlich (nicht für 1.0 selbst): Rechtliches, Steuern, Versicherung und Kapazität
+  geklärt (Adrians Aufgabenliste im Arbeitspaket 2026-12-07, Block 4).
 
 ## Geplante Funktionen (entschieden 2026-11-21, Planungssitzung; noch nicht umgesetzt; Zielversionen am 2026-11-22 um eins verschoben, weil 0.46 Update-Knopf und Info-Seite bringt)
 
@@ -2031,7 +2142,29 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Einstellungen neu ordnen** (Roadmap `settings-layout`): entschieden 2026-12-01, siehe „Einstellungen neu
   ordnen“ (Ziel 0.51).
 
-**Ideen ohne Termin (nicht auf der Roadmap):** Lernmodus auf Knopfdruck, lokale API für Home Assistant, eigene
+**Etappe 0.53 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
+Teil B; Details je Funktion per /grill-me vor dem Bau):**
+- **Familienpause** (Roadmap `family-pause`): „Jetzt sperren“ für alle Kinder gleichzeitig, mit Dauer (30 min, 1 h,
+  bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf.
+- **KI-Dienste als Kategorie** (Roadmap `ai-bundle`): Dienst-Bundle „KI-Chatbots“ (ChatGPT, Gemini, Claude, Copilot,
+  Character.AI …) im Website-Filter und Programmkategorie „KI“ – sperren, erlauben oder mit eigenem Tageslimit.
+- **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
+  Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
+
+**Etappe 0.54 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
+/grill-me vor dem Bau):**
+- **Lernzeit** (Roadmap `study-time`): planbare Zeiten (z. B. Mo–Fr 15–16 Uhr), in denen nur Lernprogramme und
+  Lern-Websites laufen; berücksichtigt Ferien/Feiertage. Ersetzt die Idee „Lernmodus auf Knopfdruck“.
+- **Alarm bei Admin-Anmeldung** (Roadmap `admin-alert`): Push an die Eltern, wenn am Kinderrechner
+  Administratorrechte genutzt werden (UAC/`sudo`) oder sich ein Admin anmeldet – ergänzt die Manipulationsalarme.
+- **Aktion bei Zeitende wählbar** (Roadmap `end-action`): „Sperren“ statt „Abmelden“ als Option, damit Ungespeichertes
+  erhalten bleibt (Restlücken prüfen: laufende Prozesse/Downloads im gesperrten Zustand).
+
+Herkunft der Ideen (Recherche 2026-12-07): Familienpause und KI-Kategorie nach Qustodio, Lernzeit nach Google Family
+Link („School time“), Altersvorlagen und Admin-Hinweis nach Apple Screen Time, Ende-Aktion nach Timekpr-nExT. Die
+Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint.
+
+**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.54), lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
 
 ## „Zählt nicht“-Programme (entschieden 2026-11-25, umgesetzt 2026-11-25)
@@ -4594,3 +4727,81 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Befunde behoben: SELinux (Kontext `kidctl_run_t`, unbound `nnp_transition`), DNS REFUSED unter openSUSE, KDE-PIM/
   `plasma-welcome`/`/usr/lib64`/`alts`/`cc1` fälschlich gesperrt, Modulformat für Leap, `dbus_fast`, `/var/tmp`
   und noexec-Home beim Entfernen belegt (lazy umount), `__pycache__`-Reste. Agent-Tests grün.
+- 2026-12-07: Badges (Arbeitspaket Teil A). README DE/EN: eine Badge-Zeile (Version, Lizenz, Tests, OpenSSF
+  Scorecard, OpenSSF Best Practices, letzter Commit, Plattformen inkl. Fedora/openSUSE) statt der zwei
+  OpenSSF-Zeilen. Projektseite: Pages-Workflow holt shields.io-Badges (Scorecard über den shields-Badge
+  `ossf-scorecard`, Best Practices über `cii/level`, Observatory, Version, Lizenz) nach `website/static/badges/`;
+  Partial `badge.html` bindet sie mit `width`/`height`/`loading="lazy"` ein, sonst Textlink; im dunklen Schema helle
+  Unterlage. Getestet: Abrufschritt lokal ausgeführt (5 SVGs), `hugo --minify --panicOnWarning` ohne Warnungen,
+  `public/` ohne Requests an fremde Hosts und ohne tote interne Links, Ausfall simuliert (Verzeichnis entfernt →
+  Textlinks), Paritäts-Check grün.
+- 2026-12-07: Ausblick 0.53/0.54 (Arbeitspaket Teil B, Versionen laut Adrian um eins verschoben). Spec „Geplante
+  Funktionen“: Etappen 0.53 (Familienpause, KI-Dienste als Kategorie, Altersvorlagen) und 0.54 (Lernzeit, Alarm bei
+  Admin-Anmeldung, Aktion bei Zeitende), Idee „Lernmodus auf Knopfdruck“ als ersetzt markiert. Roadmap: sechs
+  Einträge `planned` mit Version; geplante Einträge auf der Startseite nach Zielversion sortiert, solche ohne Version
+  danach. Meilenstein-News „Ausblick auf 0.53 und 0.54“ (DE/EN) auf Adrians Wunsch. Getestet: `hugo --minify
+  --panicOnWarning`, Reihenfolge der Roadmap auf der Startseite DE/EN, News-Seiten gebaut.
+- 2026-12-07: Releaseplan bis 1.0 (Arbeitspaket Teil G, Versionen um eins verschoben). Neuer Spec-Abschnitt
+  „Releaseplan“ (Regeln, Fahrplan, 1.0-Kriterien als Checkliste), Kurzregeln in `CLAUDE.md` (Abschnitt
+  „Releaseplan“), `dev/RELEASE_CHECKLIST.md`. Roadmap: Feld `target` (Zielquartal) für die sechs Funktionen,
+  Phasen „Härtung“ (Q1), „Praxistest mit Familien“ (Q2), „Version 1.0“ (Q3), „Gehostete Variante“ wieder `planned`
+  mit Ziel „nach 1.0“; Status `idea` für Kandidaten (nicht angezeigt); Startseite zeigt „Ziel: …“ und „Ziele, keine
+  Zusagen“. Wiki „Updates“: Abschnitt „Wie oft gibt es Updates?“ (DE/EN). Befund: Kanalwahl stabil/dev je Gerät gibt
+  es noch nicht (nur über die Testinstanz) → Aufgabe Q1 2027. Getestet: `hugo --minify --panicOnWarning`, Roadmap
+  DE/EN auf der Startseite (Reihenfolge, Zielquartale), Paritäts-Check.
+- 2026-12-07: Microsoft Family Safety (Arbeitspaket Teil C). Quellen am 2026-12-07 selbst abgerufen: Microsoft Learn
+  „Deprecated features for Windows client“ (Eintrag „Family Safety app“: abgekündigt November 2026, Entfernung „in a
+  future OS release“, Dienst weiter über Mobile-App und Webportal), Microsofts Produktseite Family Safety
+  (Funktionsumfang), gHacks und TechRepublic (25.11.2026), TechJournal (aktualisiert 26.11.2026). „Ende 2027“ nur als
+  Pressebericht gekennzeichnet (Microsoft nennt kein Datum). Nicht belegt und daher weggelassen: Kaufgenehmigungen und
+  Zeitpläne als Family-Safety-Funktion (stehen nicht auf Microsofts Produktseite), genaue Menüpfade zum Abschalten in
+  Family Safety (keine Hilfeseite erreichbar – allgemein beschrieben mit Link aufs Webportal). Neu: Wiki-Seite
+  `docs/migrate-family-safety(.de).md` (Gruppe „Erste Schritte“ nach `child-windows`; Microsoft-Konto ehrlich als
+  „nur in Test-VMs geprüft“), News `2026-12-07-microsoft-family-safety-windows-app` (DE/EN) mit Quellenabschnitt,
+  Hinweisbox auf der Startseite unter „Plattformen“ (Schalter `params.notice_family_safety` in `hugo.toml`). Getestet:
+  Paritäts-Check, `hugo --minify --panicOnWarning`, Box an/aus per Config-Override, interne Links und Anker in
+  `public/` vorhanden, keine externen Requests.
+- 2026-12-07: Auffindbarkeit bei Suchmaschinen (Arbeitspaket Teil E). `baseof.html`: `hreflang="x-default"` auf die
+  englische Fassung; Beschreibung aus Frontmatter, für Wiki-Seiten aus `data/docdesc.yaml` (child-linux, webui,
+  retention) oder dem ersten Absatz ≥ 50 Zeichen, sonst Zusammenfassung, gekürzt auf ≤ 160 Zeichen; `og:description`,
+  `og:image` (1200×630 je Sprache, `static/img/og-de.png`/`og-en.png` aus dem Banner), `og:image:alt`, `og:locale`
+  (+ `alternate`), `og:site_name`, `twitter:card=summary_large_image`, News mit `og:type=article` und
+  `article:published_time`; `noindex` für Suche und 404; Startseitentitel mit Suchbegriffen (`home_title`).
+  JSON-LD `SoftwareApplication` (Partial `jsonld.html`) auf Startseite und Releases, `softwareVersion` aus
+  `releases.json`, ohne Bewertungen. `robots.txt` mit Sitemap-Verweis (Sitemap-Index mit `en`/`de` vorhanden,
+  Suche nicht darin). Neue Wiki-Gruppe „Ratgeber“ (`guides`, Link im Footer auf `/docs/#guides`): Kindersicherung
+  unter Linux, Bildschirmzeit am Windows-PC ohne Microsoft-Konto, Spielzeit für Steam begrenzen, Kindersicherung
+  selbst hosten (Docker); „Alternative zu Microsoft Family Safety“ = Wiki-Seite aus Teil C (Einleitung darauf
+  ausgerichtet). Getestet: `hugo --minify --panicOnWarning`, Kopf von Startseite/Wiki/News DE und EN auf alle Tags,
+  JSON-LD im Schema Markup Validator (validator.schema.org): 0 Fehler, 0 Warnungen (Google zeigt ohne Bewertungen
+  kein Rich Result – bewusst so), Version mit Test-`releases.json`, alle Wiki-/News-Beschreibungen 70–160 Zeichen,
+  Paritäts-Check, keine externen Requests, interne Links in `public/` vorhanden.
+- 2026-12-07: Abschluss Arbeitspaket Website/Roadmap (Teil D). `CLAUDE.md`, Abschnitt „Website“: Aussagen über
+  Drittprodukte nur mit Quelle (Primärquelle bevorzugt, Presse gekennzeichnet, Abrufdatum, keine Daten ohne Beleg).
+  Gesamttest: Paritäts-Check (26 Paare), `hugo --minify --gc --panicOnWarning` ohne Warnungen, Pagefind-Index lokal
+  (1.6.0) – Suche nach „Family Safety“ findet DE und EN je 4 Treffer (Wiki-Seite, News, Ratgeber Windows,
+  Startseite), `public/` ohne Requests an fremde Hosts und ohne tote interne Links, externe Quellenlinks im Browser
+  bzw. per Abruf erreichbar (Microsoft Learn, Microsoft Family Safety, gHacks, TechRepublic, TechJournal), Startseite
+  im dunklen Schema angesehen (Hinweisbox, Roadmap mit Zielquartalen, Footer-Badges). Teil F (Sicherheits-Tiefenscan)
+  läuft getrennt.
+- 2026-12-07: Startseite „Zuletzt fertig“ zeigt die vier Einträge mit der höchsten Version (numerisch verglichen,
+  Einträge ohne Version danach) statt der letzten vier in Dateireihenfolge – jetzt erscheinen die 0.52-Funktionen.
+  README-Banner (`dev/banner.py`) nennt Fedora und openSUSE im Plattform-Chip; Banner DE/EN hell/dunkel und
+  Vorschaubilder `og-de.png`/`og-en.png` neu erzeugt. Getestet: `hugo --minify --panicOnWarning`, Reihenfolge DE
+  geprüft (Changelog, Fedora/openSUSE, Benachrichtigungskanäle, Aufgaben), Banner und Vorschaubild angesehen.
+- 2026-12-07: Wiki „Installation“ (DE/EN): Voraussetzungen je Kinderrechner-Plattform in eigenen Zeilen – Linux
+  (Arch, Debian/Ubuntu), neu Fedora 44/45 und openSUSE Tumbleweed/Leap 16 (SELinux aktiv, nur in Test-VMs geprüft),
+  Windows (x64, kein ARM); Bau-Rechner mit `rpm-tools`/`createrepo_c` für RPM, Paket-Repository nennt RPM. Getestet:
+  Paritäts-Check, `hugo --minify --panicOnWarning`, Links in `public/`.
+- 2026-12-07: Sicherheits-Tiefenscan und Schutz vor Übernahme (Arbeitspaket Teil F, siehe „Sicherheitsrichtlinie →
+  Wöchentlicher Sicherheits-Tiefenscan“ und „Schutz vor Übernahme“): `security-deep.yml` (CodeQL Advanced Setup,
+  Semgrep, Bandit, zizmor, Trivy, gitleaks, osv-scanner/pip-audit, Mandantentrennung, Schemathesis, ZAP Full Scan gegen
+  eine Wegwerf-Instanz im Runner), Hilfsskripte `.github/scan/`, Release-Sperre in `release.yml`, Windows-Bau im
+  Environment `release`, `.github/CODEOWNERS`, Dependabot-Cooldown 7 Tage, `.gitleaksignore`, Regeln in `CLAUDE.md`,
+  Ablauf `dev` → `main` per PR (`dev/dev-instanz.md`), Checkliste `dev/repo-haertung.md`, Erstlauf
+  `dev/audit/2026-12-tiefenscan-erstlauf.md`. Abweichungen: Rechte `contents: read` statt `read-all` (zizmor),
+  Schemathesis/ZAP als SARIF statt Artefakt (öffentliches Repo), KI-Prüfung lokal per `/security-review` statt Action
+  (die läuft nur bei PRs und schreibt öffentlich). Getestet: Mandanten-Test (14 Tests, Gegenprobe mit eigenen IDs)
+  und volle Server-Suite (584) gegen PostgreSQL, `dev/tests/test_scan_scripts.py` (Wächter, Release-Sperre mit
+  simuliertem High-Alarm, SARIF-Umwandlung), zizmor und actionlint ohne Fund; Erkennung absichtlicher Testfunde
+  (eval/shell, Fake-Secrets, Template-Injection, Route ohne Familienprüfung) lokal in einer Wegwerf-Kopie.

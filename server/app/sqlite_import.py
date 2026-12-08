@@ -73,6 +73,7 @@ COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
 
 
 def _columns(conn, table: str) -> list[str]:
+    # nosemgrep: avoid-sqlalchemy-text – Tabellenname aus dem eigenen Schema, keine Eingabe
     return [row[1] for row in conn.execute(text(f'PRAGMA table_info("{table}")'))]
 
 
@@ -88,6 +89,7 @@ def ensure_column(engine: Engine, table: str, column: str, ddl: str) -> bool:
 
     log.warning("migrate: DB=%s Tabelle=%s Spalten vorher=%s", engine.url.database, table, before)
     with engine.begin() as conn:
+        # nosemgrep: avoid-sqlalchemy-text – Tabelle/Spalte/DDL aus dem Code (Migrationsliste)
         conn.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{column}" {ddl}'))
     with engine.connect() as conn:
         after = _columns(conn, table)
@@ -208,6 +210,7 @@ def import_sqlite(path: str, target: Engine, apply: bool = False) -> dict[str, i
                 for i in range(0, len(rows), 1000):
                     conn.execute(insert(table), rows[i:i + 1000])
             if "id" in table.c and rows and isinstance(table.c.id.type, Integer):   # Text-Schlüssel: keine Folge
+                # nosemgrep: avoid-sqlalchemy-text – Tabellenname aus den Metadaten, keine Eingabe
                 conn.execute(text(f"SELECT setval(pg_get_serial_sequence('\"{table.name}\"', 'id'), "
                                   f"(SELECT max(id) FROM \"{table.name}\"))"))
     log.warning("SQLite-Übernahme aus %s: %d Zeilen in %d Tabellen", src_file, sum(counts.values()), len(counts))

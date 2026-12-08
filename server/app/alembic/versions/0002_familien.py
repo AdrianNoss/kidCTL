@@ -55,6 +55,7 @@ def upgrade() -> None:
     for table in SCOPED:
         op.add_column(table, sa.Column("family_id", sa.Integer(), nullable=True))
         if has_data:
+            # nosemgrep: avoid-sqlalchemy-text – Tabellenname aus SCOPED (Code), keine Eingabe
             conn.execute(sa.text(f'UPDATE "{table}" SET family_id = 1'))
         op.alter_column(table, "family_id", nullable=False)
         op.create_foreign_key(f"fk_{table}_family_id", table, "family", ["family_id"], ["id"], ondelete="CASCADE")

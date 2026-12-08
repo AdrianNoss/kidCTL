@@ -1,0 +1,20 @@
+{{- /* JSON-LD SoftwareApplication (Startseite, Releases). Nur Angaben, die auch auf der Seite stehen; keine
+       Bewertungen. Version: neuestes veröffentlichtes Release aus data/releases.json (Pages-Workflow). */ -}}
+{{- $version := "" }}
+{{- range hugo.Data.releases | default slice }}{{ if and (not $version) (not .draft) (not .prerelease) }}{{ $version = strings.TrimPrefix "v" .tag_name }}{{ end }}{{ end }}
+{{- $d := dict
+  "@context" "https://schema.org"
+  "@type" "SoftwareApplication"
+  "name" site.Title
+  "description" (T "meta_description")
+  "url" site.Home.Permalink
+  "image" (printf "img/og-%s.png" site.Language.Lang | absURL)
+  "operatingSystem" "Windows 10, Windows 11, Arch Linux, Debian, Ubuntu, Fedora, openSUSE"
+  "applicationCategory" "UtilitiesApplication"
+  "offers" (dict "@type" "Offer" "price" "0" "priceCurrency" "EUR")
+  "license" "https://www.gnu.org/licenses/agpl-3.0.html"
+  "sameAs" (slice site.Params.github)
+  "inLanguage" (slice "de" "en")
+}}
+{{- with $version }}{{ $d = merge $d (dict "softwareVersion" .) }}{{ end }}
+<script type="application/ld+json">{{ $d | jsonify | safeJS }}</script>

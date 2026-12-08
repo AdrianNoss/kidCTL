@@ -5,7 +5,23 @@
 {{- range slice "in_progress" "planned" "done" }}
   {{- $status := . }}
   {{- $list := where $items "status" $status }}
-  {{- if eq $status "done" }}{{ $list = first $limit ($list | collections.Reverse) }}{{ end }}
+  {{- /* Fertiges nach Version absteigend (Versionen numerisch verglichen), Einträge ohne Version danach (neueste in der
+         Datei zuerst); die Startseite zeigt davon die ersten doneLimit */}}
+  {{- if eq $status "done" }}
+    {{- $withV := slice }}
+    {{- range where $list "version" "!=" nil }}
+      {{- $p := split .version "." }}
+      {{- $key := printf "%04d.%04d" (int (index $p 0)) (int (index $p 1)) }}
+      {{- $withV = $withV | append (dict "k" $key "item" .) }}
+    {{- end }}
+    {{- $sorted := slice }}
+    {{- range sort $withV "k" "desc" }}{{ $sorted = $sorted | append .item }}{{ end }}
+    {{- $list = first $limit ($sorted | append ((where $list "version" "==" nil) | collections.Reverse)) }}
+  {{- end }}
+  {{- /* Geplantes nach Zielversion (aufsteigend), Einträge ohne Version danach in Dateireihenfolge */}}
+  {{- if eq $status "planned" }}
+    {{- $list = (sort (where $list "version" "!=" nil) "version") | append (where $list "version" "==" nil) }}
+  {{- end }}
   <div class="status-{{ $status }}">
     <h3><span class="status-dot" aria-hidden="true"></span>{{ T (printf "roadmap_%s" $status) }}</h3>
     <ul>
@@ -13,6 +29,7 @@
       <li>
         <strong>{{ partial "tr.html" .title }}{{ with .version }} <span class="chip">{{ . }}</span>{{ end }}</strong>
         {{- with .text }}<p>{{ partial "tr.html" . | markdownify }}</p>{{ end }}
+        {{- with .target }}<p class="target">{{ T "roadmap_target" }} {{ partial "tr.html" . }}</p>{{ end }}
       </li>
     {{- else }}
       <li class="muted">–</li>

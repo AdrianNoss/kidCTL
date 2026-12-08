@@ -1,7 +1,9 @@
 # Roadmap der Projektseite. Pflege: Claude Code, sobald in spec.md ein Feature entschieden (planned), begonnen
-# (in_progress) oder abgeschlossen (done) wird. Keine Termine, keine Abrechnungs-, Missbrauchs- oder Rechtsdetails.
-# Felder: id, status (planned | in_progress | done), optional version, title/text je Sprache (de/en).
-# Reihenfolge: älteste zuerst; die Startseite zeigt von „done“ die letzten vier.
+# (in_progress) oder abgeschlossen (done) wird. Keine Abrechnungs-, Missbrauchs- oder Rechtsdetails.
+# Felder: id, status (planned | in_progress | done | idea), optional version, optional target (Zielquartal, z. B.
+# "Q1 2027", oder je Sprache {de, en}; nie ein Datum – Releaseplan in spec.md), title/text je Sprache (de/en).
+# status idea = Roadmap-Kandidat, wird nicht angezeigt (Priorisierung einmal pro Quartal per /grill-me).
+# Reihenfolge: älteste zuerst; die Startseite zeigt von „done“ die vier mit der höchsten Version, „planned“ nach Version sortiert.
 
 - id: linux-plasma
   status: done
@@ -57,11 +59,12 @@
     de: "Alle Anleitungen als durchsuchbares Wiki auf dieser Seite, mit Screenshots und Sicherheitsrichtlinie."
     en: "All guides as a searchable wiki on this site, with screenshots and a security policy."
 - id: saas
-  status: done
+  status: planned
+  target: { de: "nach 1.0", en: "after 1.0" }
   title: { de: "Gehostete Variante für Familien", en: "Hosted version for families" }
   text:
-    de: "KidCTL nutzen, ohne einen eigenen Server zu betreiben. Self-Hosting bleibt vollständig und kostenlos (AGPL-3.0)."
-    en: "Use KidCTL without running your own server. Self-hosting stays complete and free of charge (AGPL-3.0)."
+    de: "KidCTL nutzen, ohne einen eigenen Server zu betreiben – technisch vorbereitet, offen für weitere Familien nach 1.0. Self-Hosting bleibt vollständig und kostenlos (AGPL-3.0)."
+    en: "Use KidCTL without running your own server – technically prepared, open to more families after 1.0. Self-hosting stays complete and free of charge (AGPL-3.0)."
 - id: whitelabel
   status: done
   version: "0.35"
@@ -261,3 +264,75 @@
   text:
     de: "Die Einstellungen der Weboberfläche werden neu geordnet, damit Eltern schneller finden, was sie suchen."
     en: "The settings of the web interface get reorganised so parents find what they are looking for faster."
+- id: family-pause
+  status: planned
+  version: "0.53"
+  target: "Q1 2027"
+  title: { de: "Familienpause", en: "Family pause" }
+  text:
+    de: "Alle Kinder mit einem Knopf gleichzeitig sperren – für 30 Minuten, eine Stunde oder bis zur Freigabe; Lernprogramme können erlaubt bleiben."
+    en: "Lock all children at once with one button – for 30 minutes, an hour or until you unlock; learning apps can stay allowed."
+- id: ai-bundle
+  status: planned
+  version: "0.53"
+  target: "Q1 2027"
+  title: { de: "KI-Dienste als Kategorie", en: "AI services as a category" }
+  text:
+    de: "KI-Chatbots wie ChatGPT, Gemini oder Copilot gesammelt sperren, erlauben oder mit eigenem Tageslimit versehen."
+    en: "Block, allow or give AI chatbots such as ChatGPT, Gemini or Copilot their own daily limit – all in one place."
+- id: age-templates
+  status: planned
+  version: "0.53"
+  target: "Q1 2027"
+  title: { de: "Altersvorlagen", en: "Age presets" }
+  text:
+    de: "Passende Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+), danach frei änderbar."
+    en: "Sensible starting values when adding a child (6–9, 10–12, 13–15, 16+), freely adjustable afterwards."
+- id: study-time
+  status: planned
+  version: "0.54"
+  target: "Q2 2027"
+  title: { de: "Lernzeit", en: "Study time" }
+  text:
+    de: "Feste Zeiten, etwa Mo–Fr 15–16 Uhr, in denen nur Lernprogramme und Lern-Websites laufen – Ferien und Feiertage werden berücksichtigt."
+    en: "Set times, such as Mon–Fri 3–4 pm, when only learning apps and learning websites work – school holidays and public holidays are taken into account."
+- id: admin-alert
+  status: planned
+  version: "0.54"
+  target: "Q2 2027"
+  title: { de: "Alarm bei Admin-Anmeldung", en: "Alert on admin sign-in" }
+  text:
+    de: "Eltern bekommen eine Nachricht, wenn am Kinderrechner Administratorrechte genutzt werden oder sich ein Admin anmeldet."
+    en: "Parents get a message when administrator rights are used on the child's computer or an admin signs in."
+- id: end-action
+  status: planned
+  version: "0.54"
+  target: "Q2 2027"
+  title: { de: "Sperren statt Abmelden", en: "Lock instead of sign out" }
+  text:
+    de: "Bei Zeitende wahlweise den Bildschirm sperren statt abzumelden, damit nichts Ungespeichertes verloren geht."
+    en: "When time is up, optionally lock the screen instead of signing out, so nothing unsaved gets lost."
+- id: hardening
+  status: planned
+  version: "0.53"
+  target: "Q1 2027"
+  title: { de: "Härtung", en: "Hardening" }
+  text:
+    de: "Wöchentliche tiefe Sicherheitsprüfung, Tests zur Trennung der Familien und regelmäßige Wiederherstellungstests."
+    en: "A weekly in-depth security check, tests that keep families apart and regular restore tests."
+- id: field-test
+  status: planned
+  version: "0.54"
+  target: "Q2 2027"
+  title: { de: "Praxistest mit Familien", en: "Field test with families" }
+  text:
+    de: "Testfamilien nutzen KidCTL auf echter Hardware mit Windows und Linux; ihre Rückmeldungen fließen direkt ein."
+    en: "Test families use KidCTL on real hardware with Windows and Linux; their feedback goes straight into the next versions."
+- id: v1
+  status: planned
+  version: "1.0"
+  target: "Q3 2027"
+  title: { de: "Version 1.0", en: "Version 1.0" }
+  text:
+    de: "Keine neuen Funktionen, nur Stabilität: Fehler beheben, Anleitungen vervollständigen, Upgrade von jeder 0.5x-Version prüfen."
+    en: "No new features, just stability: fix bugs, complete the guides, check upgrades from every 0.5x version."
