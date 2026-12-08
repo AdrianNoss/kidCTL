@@ -6,6 +6,10 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+### Fixes
+
+- **Server:** The Docker image now applies current Debian security updates at build time (e.g. OpenSSL), even before the Python base image includes them.
+
 ## 0.52.0 – 2026-12-07
 
 ### Features

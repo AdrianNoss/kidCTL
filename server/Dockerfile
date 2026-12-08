@@ -1,12 +1,14 @@
 # Build-Kontext: Repo-Wurzel (wegen common/)
-# Basis-Image per Digest festgelegt (Dependabot aktualisiert ihn, .github/dependabot.yml)
+# Basis-Image per Digest festgelegt (Dependabot aktualisiert ihn, .github/dependabot.yml); Debian-Sicherheitsupdates,
+# die noch nicht im Basis-Image sind, spielt „apt-get upgrade“ beim Bauen ein (Trivy-Image-Scan im Tiefenscan)
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PYTHONPATH=/srv/server:/srv/common KIDCTL_DATA_DIR=/data
 
 # pg_dump/pg_restore passend zur Server-Version 17 (Backups), aus dem offiziellen PostgreSQL-Repo (PGDG)
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+RUN apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
  && . /etc/os-release \

@@ -6,6 +6,10 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+### Fixes
+
+- **Server:** Das Docker-Image spielt beim Bauen aktuelle Debian-Sicherheitsupdates ein (z. B. OpenSSL), auch wenn das Python-Basis-Image sie noch nicht enthält.
+
 ## 0.52.0 – 2026-12-07
 
 ### Features
