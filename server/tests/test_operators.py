@@ -81,7 +81,7 @@ def test_signup_codes(client, operator):
         db.commit()
         assert operators.find_code(db, code) is None                       # einmalig
     assert client.post(f"/admin/codes/{stored.id}/delete", data={"csrf_token": tok}).status_code == 400
-    page = client.post("/admin/codes", data={"csrf_token": tok, "note": "x"}).text
+    client.post("/admin/codes", data={"csrf_token": tok, "note": "x"})
     with platform_db() as db:
         other = db.query(SignupCode).filter(SignupCode.used_at.is_(None)).one()
     assert client.post(f"/admin/codes/{other.id}/delete", data={"csrf_token": tok},

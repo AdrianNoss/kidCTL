@@ -206,7 +206,7 @@ def test_control_writes_only_on_change_and_follows_lock(client, parent, monkeypa
 
 
 def test_write_errors_shown_and_auth_error_reauth(client, parent, monkeypatch, writes):
-    cid, tok = _setup(client, parent, monkeypatch)
+    _setup(client, parent, monkeypatch)
     with SessionLocal() as db:
         nintendo.enable_control(db, db.scalar(select(NintendoConsole.id)))
         db.commit()
@@ -289,7 +289,7 @@ def test_shared_console_is_not_controlled(client, parent, monkeypatch, writes):
 
 def test_paused_family_lifts_switch_limit(client, parent, monkeypatch, writes):
     from app.models import Family
-    cid, tok = _setup(client, parent, monkeypatch)
+    _setup(client, parent, monkeypatch)
     with SessionLocal() as db:
         nintendo.enable_control(db, db.scalar(select(NintendoConsole.id)))
         db.get(Family, TEST_FAMILY).paused_at = nintendo.utcnow() - timedelta(minutes=1)

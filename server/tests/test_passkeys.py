@@ -151,7 +151,7 @@ def test_recovery_removes_passkeys(client, parent, outbox):  # noqa: F811
 def test_password_reset_removes_passkeys(client, parent, outbox):  # noqa: F811
     _set(parent, email="mama@example.org", email_verified_at=utcnow())
     _setup(client, parent)
-    tok = csrf_from(client.get("/reset").text)
+    client.get("/reset")
     from app import accounts
     with platform_db() as db:
         accounts.start_password_reset(db, "mama@example.org")
