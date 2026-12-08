@@ -8,7 +8,7 @@
 # .github/scan/guard.sh bricht ab, wenn das Ziel nicht http://127.0.0.1 ist. Der passive Monats-Scan gegen
 # app.kidctl.de bleibt in websecurity.yml.
 # Werkzeuge mit fester Version: Actions per Commit-SHA, Binärdateien per SHA-256, Python-Pakete per Hash
-# (.github/requirements/scan.txt, fuzz.txt), Semgrep-Regeln per Commit.
+# (.github/requirements/scan.txt, fuzz.txt), Semgrep als Image per Digest (.github/scan/semgrep/), Regeln per Commit.
 # KI-Prüfung: nicht hier (anthropics/claude-code-security-review läuft nur bei Pull Requests und schreibt Funde in
 # PR-Kommentare bzw. das Log), sondern wöchentlich lokal mit /security-review in Claude Code (CLAUDE.md).
 
@@ -78,11 +78,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Werkzeuge installieren
-        run: python -m pip install -q --require-hashes --no-deps -r .github/requirements/scan.txt
       - name: Regeln holen (gepinnter Commit)
         run: |
           mkdir -p "$RUNNER_TEMP/rules"
@@ -90,15 +85,19 @@ jobs:
             | tar xz -C "$RUNNER_TEMP/rules" --strip-components=1
       - name: Semgrep (Sicherheitsregeln Python, FastAPI, Jinja, SQLAlchemy, Krypto, Secrets)
         run: |
-          R="$RUNNER_TEMP/rules"
-          semgrep scan --metrics=off --quiet --disable-version-check --sarif --output "$RUNNER_TEMP/semgrep.sarif" \
+          # Image samt Digest aus .github/scan/semgrep/Dockerfile (Dependabot hält es aktuell)
+          img=$(sed -n 's/^FROM //p' .github/scan/semgrep/Dockerfile)
+          R=/rules
+          docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -v "$PWD:/src" -v "$RUNNER_TEMP/rules:/rules:ro" -v "$RUNNER_TEMP:/out" -w /src "$img" \
+            semgrep scan --metrics=off --quiet --disable-version-check --sarif --output /out/semgrep.sarif \
             --config "$R/python/lang/security" --config "$R/python/fastapi/security" \
             --config "$R/python/jinja2/security" --config "$R/python/sqlalchemy/security" \
             --config "$R/python/cryptography/security" --config "$R/python/requests/security" \
             --config "$R/python/jwt/security" --config "$R/generic/secrets" \
             --exclude "*/tests/*" --exclude "website" --exclude "docs" \
             server agent tray common tools packaging dev
-          python .github/scan/to_sarif.py semgrep "$RUNNER_TEMP/semgrep.sarif" semgrep.sarif
+          python3 .github/scan/to_sarif.py semgrep "$RUNNER_TEMP/semgrep.sarif" semgrep.sarif
           echo "Semgrep fertig."
       - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
         with:
@@ -261,16 +260,9 @@ jobs:
       - name: pip-audit (Server, CI, Feature-Inbox)
         # Nur Dateinamen im Log; welche Pakete betroffen sind, zeigt osv-scanner in Code Scanning.
         run: |
-          # scan.txt: semgrep pinnt mcp==1.29.0 und wcmatch~=8.3 fest; beide laufen nur hier im Runner gegen das
-          # eigene Repo (der MCP-Server von semgrep wird nicht gestartet). Ausnahmen entfernen, sobald semgrep nachzieht.
-          scan_ignore="CVE-2026-59951 CVE-2026-116684 CVE-2026-116685 CVE-2026-116686 CVE-2026-115563 CVE-2026-132276"
           bad=0
           for f in server/requirements.txt .github/requirements/*.txt tools/feature-inbox/requirements.txt; do
-            ign=()
-            if [ "$f" = .github/requirements/scan.txt ]; then
-              for v in $scan_ignore; do ign+=(--ignore-vuln "$v"); done
-            fi
-            if pip-audit -r "$f" --require-hashes --disable-pip --progress-spinner off "${ign[@]}" \
+            if pip-audit -r "$f" --require-hashes --disable-pip --progress-spinner off \
                  -f json -o "$RUNNER_TEMP/pip-audit.json" > /dev/null 2>&1; then
               echo "ok: $f"
             else

@@ -42,6 +42,14 @@ updates:
     ignore:
       - dependency-name: python   # nur neue Digests derselben Version, keinen Sprung auf 3.13+
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: docker   # Semgrep-Image für den Tiefenscan (.github/scan/semgrep/Dockerfile, Digest)
+    directory: /.github/scan/semgrep
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7   # neue Versionen erst nach einer Woche (Lieferkette); Sicherheitsupdates sofort
+    open-pull-requests-limit: 2
   - package-ecosystem: pip   # Feature-Inbox (tools/feature-inbox/requirements.txt, mit Hashes)
     directory: /tools/feature-inbox
     schedule:
