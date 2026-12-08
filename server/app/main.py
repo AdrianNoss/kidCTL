@@ -8,6 +8,8 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from psycopg.errors import NumericValueOutOfRange
+from sqlalchemy.exc import DataError
 
 from . import about, alarms, backup, billing, chores, tickets, i18n, nintendo, policy, report, versions, webfilter, retention, vacations
 from .config import settings
@@ -106,6 +108,14 @@ async def _login_required(_request: Request, _exc: LoginRequired):
 @app.exception_handler(FamilyPaused)
 async def _family_paused(_request: Request, _exc: FamilyPaused):
     return RedirectResponse("/settings/konto#abo", status_code=303)
+
+
+@app.exception_handler(DataError)
+async def _data_error(request: Request, exc: DataError):
+    """Zu große Zahl in der URL (z. B. /children/99999999999999999999) passt in keine Spalte: 404 statt 500."""
+    if isinstance(exc.orig, NumericValueOutOfRange):
+        return HTMLResponse("Nicht gefunden", status_code=404)
+    raise exc
 
 
 @app.get("/healthz")

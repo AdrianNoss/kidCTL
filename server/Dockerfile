@@ -20,7 +20,9 @@ RUN apt-get update && apt-get upgrade -y \
 WORKDIR /srv/server
 COPY server/requirements.txt /srv/server/requirements.txt
 # requirements.txt ist aus requirements.in erzeugt (pip-compile --generate-hashes): nur geprüfte Pakete
-RUN pip install --no-cache-dir --require-hashes --no-deps -r requirements.txt
+# pip danach entfernen: wird zur Laufzeit nicht gebraucht (und brachte eigene CVEs ins Image)
+RUN pip install --no-cache-dir --require-hashes --no-deps -r requirements.txt \
+ && pip uninstall -y -q pip
 
 COPY common/kidctl_common /srv/common/kidctl_common
 COPY server/app /srv/server/app

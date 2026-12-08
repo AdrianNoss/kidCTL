@@ -193,3 +193,12 @@ def test_versioned_static_files_cached_long(client):
     assert "immutable" not in client.get("/static/app.js").headers.get("cache-control", "")
     assert "immutable" not in client.get("/static/fehlt.js?v=1").headers.get("cache-control", "")
     assert "immutable" not in client.get("/login").headers.get("cache-control", "")
+
+
+def test_huge_id_in_path_is_404_not_500(client, parent):
+    """Tiefenscan (Schemathesis ST101): IDs außerhalb des Spaltenbereichs ergaben einen Serverfehler."""
+    from conftest import login
+    login(client, parent)
+    for path in ("/children/99999999999999999999", "/devices/99999999999999999999",
+                 "/settings/invoices/99999999999999999999.pdf"):
+        assert client.get(path).status_code == 404, path
