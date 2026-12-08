@@ -18,6 +18,7 @@ stehen in der Meldung. ``security-severity`` steuert die Einstufung in Code Scan
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET  # nosec B405 – eigener, lokal erzeugter Bericht
 
@@ -40,7 +41,7 @@ def _sarif(tool: str, rules: dict, results: list) -> dict:
 
 
 def zap(path: str) -> dict:
-    data = json.load(open(path, encoding="utf-8"))
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
     rules, results = {}, []
     for site in data.get("site", []):
         for alert in site.get("alerts", []):
@@ -88,7 +89,7 @@ def _score(severity: str, confidence: str) -> float:
 
 
 def semgrep(path: str) -> dict:
-    doc = json.load(open(path, encoding="utf-8"))
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
     level_to_sev = {"error": "HIGH", "warning": "MEDIUM"}
     for run in doc["runs"]:
         for rule in run["tool"]["driver"].get("rules", []):
@@ -100,7 +101,7 @@ def semgrep(path: str) -> dict:
 
 
 def bandit(path: str) -> dict:
-    doc = json.load(open(path, encoding="utf-8"))
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
     for run in doc["runs"]:
         run["results"] = [r for r in run.get("results", []) if not r.get("suppressions")]
         worst: dict[str, float] = {}
@@ -116,7 +117,7 @@ def bandit(path: str) -> dict:
 def main() -> int:
     kind, src, dst = sys.argv[1:4]
     doc = {"zap": zap, "schemathesis": schemathesis, "semgrep": semgrep, "bandit": bandit}[kind](src)
-    json.dump(doc, open(dst, "w", encoding="utf-8"))
+    Path(dst).write_text(json.dumps(doc), encoding="utf-8")
     return 0
 
 
