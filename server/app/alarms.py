@@ -74,29 +74,28 @@ def check_once() -> int:
 
 
 def _check_family(db: Session) -> int:
-    if True:
-        for dev, version in due_update_alarms(db):
-            log.warning("Agent auf Gerät %s (%s) veraltet: %s, verfügbar %s", dev.id, dev.name, dev.agent_version,
-                        version)
-            push.send_to_parents_sync(
-                lambda name=dev.name: _("Update für „{name}“ verfügbar").format(name=name),
-                (lambda old=dev.agent_version, new=version: _(
-                    "Agent {old} ist veraltet, verfügbar ist {new}. Das automatische Update hat nicht geklappt – "
-                    "den Installer auf dem Rechner erneut ausführen.").format(old=old, new=new))
-                if dev.platform == "windows" else
-                (lambda old=dev.agent_version, new=version: _(
-                    "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update).").format(
-                    old=old, new=new)),
-                url=f"/devices/{dev.id}", tag=f"update-{dev.id}", family_id=dev.family_id)
-            channels.notify(dev.family_id, "update", f"/devices/{dev.id}")
-        db.commit()
-        due = due_offline_alarms(db)
-        for dev, hours in due:
-            log.warning("Offline-Alarm: Gerät %s (%s) seit %d h ohne Meldung", dev.id, dev.name, hours)
-            push.send_to_parents_sync(lambda name=dev.name: _("Gerät „{name}“ offline").format(name=name),
-                                      lambda h=hours: _("Seit {hours} Stunden keine Meldung.").format(hours=h),
-                                      url=f"/devices/{dev.id}", tag=f"offline-{dev.id}", family_id=dev.family_id)
-            channels.notify(dev.family_id, "offline", f"/devices/{dev.id}")
+    for dev, version in due_update_alarms(db):
+        log.warning("Agent auf Gerät %s (%s) veraltet: %s, verfügbar %s", dev.id, dev.name, dev.agent_version,
+                    version)
+        push.send_to_parents_sync(
+            lambda name=dev.name: _("Update für „{name}“ verfügbar").format(name=name),
+            (lambda old=dev.agent_version, new=version: _(
+                "Agent {old} ist veraltet, verfügbar ist {new}. Das automatische Update hat nicht geklappt – "
+                "den Installer auf dem Rechner erneut ausführen.").format(old=old, new=new))
+            if dev.platform == "windows" else
+            (lambda old=dev.agent_version, new=version: _(
+                "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update).").format(
+                old=old, new=new)),
+            url=f"/devices/{dev.id}", tag=f"update-{dev.id}", family_id=dev.family_id)
+        channels.notify(dev.family_id, "update", f"/devices/{dev.id}")
+    db.commit()
+    due = due_offline_alarms(db)
+    for dev, hours in due:
+        log.warning("Offline-Alarm: Gerät %s (%s) seit %d h ohne Meldung", dev.id, dev.name, hours)
+        push.send_to_parents_sync(lambda name=dev.name: _("Gerät „{name}“ offline").format(name=name),
+                                  lambda h=hours: _("Seit {hours} Stunden keine Meldung.").format(hours=h),
+                                  url=f"/devices/{dev.id}", tag=f"offline-{dev.id}", family_id=dev.family_id)
+        channels.notify(dev.family_id, "offline", f"/devices/{dev.id}")
     return len(due)
 
 

@@ -6,6 +6,18 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.52.1",
+        "date": "2026-12-09",
+        "de": [
+            "Der Server ist besser abgesichert: aktuelle Sicherheitsupdates im Docker-Image, zusätzlicher Schutz-Header.",
+            "Ungültige Adressen zeigen „Nicht gefunden“ statt einer Fehlerseite.",
+        ],
+        "en": [
+            "Better-protected server: current security updates in the Docker image, an additional protective header.",
+            "Invalid addresses show “Not found” instead of an error page.",
+        ],
+    },
+    {
         "version": "0.52.0",
         "date": "2026-12-07",
         "de": [

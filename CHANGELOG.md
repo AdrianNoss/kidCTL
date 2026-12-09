@@ -6,6 +6,14 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.52.1 – 2026-12-09
+
+### Fixes
+
+- **Server:** The Docker image now applies current Debian security updates at build time (e.g. OpenSSL), even before the Python base image includes them.
+- **Server:** Pages with oversized numbers in the address (e.g. `/children/99999999999999999999`) now answer “Not found” instead of a server error.
+- **Server:** The Docker image no longer contains pip (not needed at runtime), and all responses carry the protective header `X-Content-Type-Options: nosniff`.
+
 ## 0.52.0 – 2026-12-07
 
 ### Features

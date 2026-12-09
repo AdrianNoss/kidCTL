@@ -1,4 +1,3 @@
-# CI: statische Sicherheitsprüfung (security-deep.yml, Jobs semgrep, bandit, deps). Erzeugen: siehe README.md.
+# CI: statische Sicherheitsprüfung (security-deep.yml, Jobs bandit, deps; semgrep läuft als Container). Erzeugen: siehe README.md.
 bandit[sarif]==1.9.4
 pip-audit==2.10.1
-semgrep==1.188.0

@@ -80,7 +80,8 @@ def enroll(req: p.EnrollRequest, request: Request, db: Session = Depends(get_pla
     db.flush()
     pc.device_id = device.id
     db.commit()
-    log.info("Gerät %s (%s) gekoppelt", device.id, req.hostname)
+    log.info("Gerät %s (%s) gekoppelt", device.id,   # Hostname kommt vom Gerät: keine Zeilen ins Log schmuggeln
+             req.hostname.replace("\r", " ").replace("\n", " "))
     return p.EnrollResponse(device_id=device.id, token=token)
 
 

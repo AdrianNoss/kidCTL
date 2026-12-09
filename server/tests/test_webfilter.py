@@ -62,8 +62,8 @@ def test_settings_to_policy(client, parent, monkeypatch):
         assert {"schule.de", "lernen.example.org", "wikipedia.org", "googlevideo.com"} <= set(web.allow)
         assert web.deny == [] and web.lists == []
 
-        r = _save(client, cid, tok, web_mode="blacklist", list=["hagezi-multi", "hagezi-nsfw", "boese"],
-                  deny="tiktok.com", allow="ausnahme.de")
+        _save(client, cid, tok, web_mode="blacklist", list=["hagezi-multi", "hagezi-nsfw", "boese"],
+              deny="tiktok.com", allow="ausnahme.de")
         web = _policy(ws).children[0].web
         assert web.mode == "blacklist" and web.safesearch is False
         assert web.deny == ["tiktok.com"] and web.allow == ["ausnahme.de"]
