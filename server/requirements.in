@@ -14,7 +14,7 @@ qrcode==8.2
 pydantic==2.14.4
 pywebpush==2.5.0
 # Verschlüsselung je Familie (AES-GCM, AES-SIV, HKDF); ohnehin Abhängigkeit von pywebpush
-cryptography==50.0.2
+cryptography==51.0.0
 httpx==0.29.0
 # Rechnungs-PDFs (reines Python, keine Systembibliotheken im Image)
 reportlab==5.1.3
