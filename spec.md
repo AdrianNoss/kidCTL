@@ -4805,3 +4805,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   und volle Server-Suite (584) gegen PostgreSQL, `dev/tests/test_scan_scripts.py` (Wächter, Release-Sperre mit
   simuliertem High-Alarm, SARIF-Umwandlung), zizmor und actionlint ohne Fund; Erkennung absichtlicher Testfunde
   (eval/shell, Fake-Secrets, Template-Injection, Route ohne Familienprüfung) lokal in einer Wegwerf-Kopie.
+- 2026-12-09: `kidctl-repo-publish.sh` (auch Schritt „Veröffentlichen“ von `kidctl-release.sh`/`kidctl-dev-release.sh`): Scheitert
+  rsync (z. B. SSH-Passphrase zu spät eingegeben, Server bricht die Anmeldung ab), fragt das Skript „Erneut versuchen?“ statt
+  abzubrechen – vorher musste das Release alles neu holen und signieren. Eine SSH-Verbindung (ControlMaster, 5 min) für alle
+  Versuche, die Passphrase also nur einmal. Ohne Terminal: Abbruch mit Hinweis auf den Befehl. Getestet: mit SSH-Attrappe,
+  die beim ersten Aufruf scheitert (Nachfrage, zweiter Versuch überträgt), und ohne Terminal (Abbruch mit Hinweis).
