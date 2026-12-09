@@ -4810,3 +4810,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   abzubrechen – vorher musste das Release alles neu holen und signieren. Eine SSH-Verbindung (ControlMaster, 5 min) für alle
   Versuche, die Passphrase also nur einmal. Ohne Terminal: Abbruch mit Hinweis auf den Befehl. Getestet: mit SSH-Attrappe,
   die beim ersten Aufruf scheitert (Nachfrage, zweiter Versuch überträgt), und ohne Terminal (Abbruch mit Hinweis).
+- 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
+  externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
+  Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
