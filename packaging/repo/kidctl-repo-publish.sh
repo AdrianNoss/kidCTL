@@ -25,5 +25,16 @@ fi
 [[ -f "$REPO_DIR/$REPO_NAME.db.tar.zst" ]] || die "kein Repo in $REPO_DIR – erst kidctl-repo-build.sh --apply"
 opts=(-av --delete --links)
 (( APPLY )) || opts+=(--dry-run)
-rsync "${opts[@]}" "$REPO_DIR/" "$target"
+# Eine SSH-Verbindung für alle Versuche (ControlMaster): Nach einmal eingegebener Passphrase fragt ein
+# weiterer Versuch nicht erneut. Schlägt die Übertragung fehl (z. B. Passphrase zu spät eingegeben, der Server
+# hat die Anmeldung abgebrochen), fragt das Skript nach, statt abzubrechen – sonst müsste kidctl-release.sh
+# alles noch einmal holen und signieren. rsync überträgt beim nächsten Versuch nur, was noch fehlt.
+ctl="${XDG_RUNTIME_DIR:-/tmp}/kidctl-publish-%C"
+opts+=(-e "ssh -o ControlMaster=auto -o ControlPath=$ctl -o ControlPersist=5m -o ServerAliveInterval=30")
+again="kidctl-repo-publish.sh"; [[ "$CHANNEL" == dev ]] && again+=" --dev"; (( APPLY )) && again+=" --apply"
+until rsync "${opts[@]}" "$REPO_DIR/" "$target"; do
+  [[ -t 0 ]] || die "Übertragung nach $target fehlgeschlagen – später erneut: $again"
+  read -rp "Übertragung nach $target fehlgeschlagen (Passphrase zu spät eingegeben?). Erneut versuchen? [J/n] " ans
+  [[ "${ans,,}" == n* ]] && die "abgebrochen – später erneut: $again"
+done
 (( APPLY )) || echo "[dry-run] mit --apply übertragen."
