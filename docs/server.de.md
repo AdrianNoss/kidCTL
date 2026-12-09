@@ -72,6 +72,42 @@ docker compose logs -f kidctl      # „Application startup complete“
 Test: `https://kids.example.org` zeigt die Anmeldeseite. Unter `https://kids.example.org/.well-known/security.txt`
 liefert der Server die Sicherheitskontakte (RFC 9116, siehe [Sicherheitsrichtlinie](../SECURITY.de.md)).
 
+## Fertiges Image (GHCR)
+
+Wer den Server nicht selbst bauen will – etwa für Kubernetes –, bekommt bei jedem Release ein fertiges
+Container-Image für `linux/amd64` und `linux/arm64`:
+
+| Tag | Bedeutung |
+|---|---|
+| `ghcr.io/adriannoss/kidctl:X.Y.Z` | feste Version (für den Betrieb empfohlen) |
+| `ghcr.io/adriannoss/kidctl:X.Y` | letzter Patch dieser Minor-Version |
+| `ghcr.io/adriannoss/kidctl:latest` | neuestes Release |
+
+Das Image ist öffentlich, sobald das Release veröffentlicht ist; ein Login bei GHCR ist dann nicht nötig:
+
+```bash
+docker pull ghcr.io/adriannoss/kidctl:latest
+```
+
+Standardmäßig baut `docker-compose.yml` weiterhin lokal. Für das veröffentlichte Image die Zusatzdatei
+`docker-compose.image.yml` einbinden und die gewünschte Version in `.env` setzen:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+```
+
+Dann das Image ziehen und starten – ohne `--build`:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+In einem Fork veröffentlicht derselbe Workflow unter `ghcr.io/<euer-konto>/kidctl`; `KIDCTL_IMAGE` entsprechend
+setzen. Für Kubernetes genügt dasselbe Image; `DATABASE_URL`, `SECRET_KEY` und `KIDCTL_MASTER_KEY` kommen aus der
+Umgebung, und der Ordner `/data` (Backups, Sperrlisten, Paket-Repository) muss dauerhaft erhalten bleiben.
+
 ## Adresse wechseln
 
 So zieht ein Server auf eine neue Adresse um (gleicher Server, gleiche Datenbank, z. B. `kids.example.org` →

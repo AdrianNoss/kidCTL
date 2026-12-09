@@ -6,6 +6,11 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+### Features
+
+- **Server:** Veröffentlichtes Container-Image für `linux/amd64` und `linux/arm64` bei jedem Release
+  (`ghcr.io/adriannoss/kidctl`); Docker Compose kann es über `docker-compose.image.yml` statt selbst zu bauen ziehen.
+
 ## 0.52.1 – 2026-12-09
 
 ### Fixes

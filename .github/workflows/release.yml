@@ -1,6 +1,7 @@
-# Pakete in GitHub Actions bauen: Windows-Installer (optional über SignPath signiert) und Linux-Pakete
-# (Arch .pkg.tar.zst, Debian/Ubuntu .deb, Fedora/openSUSE .rpm im Fedora-Container). Keine Schlüssel in GitHub –
-# signiert und veröffentlicht wird danach lokal mit einem Befehl: packaging/repo/kidctl-release.sh --apply
+# Pakete in GitHub Actions bauen: Windows-Installer (optional über SignPath signiert), Linux-Pakete
+# (Arch .pkg.tar.zst, Debian/Ubuntu .deb, Fedora/openSUSE .rpm im Fedora-Container) und das Server-Image für
+# ghcr.io (linux/amd64 und linux/arm64). Keine Schlüssel in GitHub – signiert und veröffentlicht wird danach lokal
+# mit einem Befehl: packaging/repo/kidctl-release.sh --apply
 #
 # Auslöser:
 # - Push auf main, der die Version ändert (agent/kidctl_agent/__init__.py, PKGBUILD): Job „version“ legt das
@@ -41,6 +42,7 @@ jobs:
       security-events: read    # Release-Sperre: offene Alarme zählen
     outputs:
       build: ${{ steps.v.outputs.build }}
+      version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
@@ -70,6 +72,7 @@ jobs:
           ver=$(sed -n 's/^pkgver=\([^ ]*\).*/\1/p' packaging/arch/PKGBUILD)
           agent=$(python3 -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"', open('agent/kidctl_agent/__init__.py').read()).group(1))")
           test "$ver" = "$agent" || { echo "::error::PKGBUILD $ver passt nicht zum Agenten $agent"; exit 1; }
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/* ]]; then
             if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$ver" > /dev/null 2>&1; then
               echo "Tag v$ver gibt es schon – Version unverändert, kein Bau."
@@ -80,6 +83,77 @@ jobs:
             echo "Tag v$ver auf $GITHUB_SHA angelegt."
           fi
           echo "build=true" >> "$GITHUB_OUTPUT"
+
+  # Server-Image für GHCR, dasselbe Release wie die Pakete: linux/amd64 und linux/arm64 (arm64 über QEMU; die
+  # Python-Räder und postgresql-client-17 aus dem PGDG-Repo gibt es für beide Architekturen). Läuft erst nach der
+  # Release-Sperre im Job „version“ und der Freigabe des Environments `release`. Kein GHA-Cache: ein Cache in einem
+  # veröffentlichenden Workflow wäre ein Cache-Poisoning-Pfad, und Releases sind selten. Die Sichtbarkeit stellt
+  # GitHub nicht automatisch ein: nach dem ersten Push das Paket einmalig auf „public“ stellen, damit Self-Hoster
+  # ohne Login ziehen können.
+  image:
+    name: Container-Image (amd64, arm64)
+    needs: version
+    # nur main und Release-Tags: ein Start von Hand auf einem anderen Branch darf keine Release-Tags überschreiben
+    if: needs.version.outputs.build == 'true' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: release   # Freigabe durch Adrian, wie beim Windows-Bau
+    permissions:
+      contents: read
+      packages: write   # Push nach ghcr.io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Image-Name und Minor-Version
+        id: img
+        env:
+          REPO: ${{ github.repository }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          # GHCR verlangt Kleinbuchstaben (AdrianNoss/kidCTL → adriannoss/kidctl)
+          echo "name=ghcr.io/${REPO,,}" >> "$GITHUB_OUTPUT"
+          echo "minor=${VERSION%.*}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1   # v4.4.0
+        with:
+          platforms: arm64   # nur arm64 emulieren, der Runner ist amd64
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069   # v4.4.1
+
+      - name: Bei GHCR anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550   # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags und Labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302   # v6.2.0
+        with:
+          images: ${{ steps.img.outputs.name }}
+          tags: |
+            type=raw,value=${{ needs.version.outputs.version }}
+            type=raw,value=${{ steps.img.outputs.minor }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=KidCTL
+            org.opencontainers.image.description=KidCTL server (parental control for Linux and Windows)
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+
+      - name: Image bauen und pushen
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc   # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
 
   windows:
     needs: version

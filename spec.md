@@ -29,6 +29,9 @@ Verlängerungsanfragen.
 ### Server
 - Python/FastAPI, SQLite, Jinja2 (serverseitig gerendert), etwas JavaScript für Live-Chat/Push.
 - Docker Compose hinter dem bestehenden Traefik, öffentlich per HTTPS.
+- Bei jedem Release zusätzlich ein veröffentlichtes Container-Image für `linux/amd64` und `linux/arm64`
+  (GitHub Container Registry, `ghcr.io/<owner>/kidctl`); `docker-compose.image.yml` bindet es optional über
+  `KIDCTL_IMAGE` ein, `docker-compose.yml` baut standardmäßig lokal (`docs/server.md`).
 - PWA: Web-App-Manifest + Service Worker, Web Push (`pywebpush`, VAPID).
   - VAPID-Schlüssel aus `.env` (`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`),
     erzeugt per `python -m app.cli vapid-keys`. Ohne Schlüssel ist Push deaktiviert (Hinweis im WebUI).
@@ -4810,3 +4813,14 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   abzubrechen – vorher musste das Release alles neu holen und signieren. Eine SSH-Verbindung (ControlMaster, 5 min) für alle
   Versuche, die Passphrase also nur einmal. Ohne Terminal: Abbruch mit Hinweis auf den Befehl. Getestet: mit SSH-Attrappe,
   die beim ersten Aufruf scheitert (Nachfrage, zweiter Versuch überträgt), und ohne Terminal (Abbruch mit Hinweis).
+- 2026-12-09: Server-Image für GHCR im Release-Workflow `release.yml` (Job „image“): bei jedem Release (Tag oder
+  main mit neuer Version; ein Start von Hand nur auf `main` oder einem Release-Tag, erst nach der Release-Sperre und
+  der Freigabe des Environments `release`) ein Image für `linux/amd64` und `linux/arm64` (QEMU/Buildx, ohne
+  GHA-Cache) nach `ghcr.io/<owner>/kidctl`, Tags `<Version>`, `<Minor>` und `latest`, mit OCI-Labels und
+  Build-Provenienz. Das veröffentlichte Image ist optional: `docker-compose.yml` baut standardmäßig lokal, die
+  Zusatzdatei `docker-compose.image.yml` bindet es über `KIDCTL_IMAGE` ein (Standard `latest`); `docs/server.md`
+  (DE/EN) und Changelog ergänzt. Die Sichtbarkeit des GHCR-Pakets stellt GitHub nicht automatisch ein – nach dem
+  ersten Push einmalig von Hand auf „public“. Getestet: Image-Bau amd64 lokal; für arm64 Basis-Image-Manifest,
+  PGDG-`postgresql-client-17` und aarch64-Räder aller Pakete geprüft (nur `http-ece` aus Quelltext, reines Python);
+  der arm64-Bau selbst ist lokal nicht gelaufen (kein QEMU). Dazu actionlint und zizmor ohne Fund,
+  `docker compose config` mit und ohne Zusatzdatei, Doku-Parität.
