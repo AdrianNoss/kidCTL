@@ -6,6 +6,8 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.53.0 – 2026-12-10
+
 ### Features
 
 - **Server:** Prebuilt server image for `linux/amd64` and `linux/arm64` with every release (`ghcr.io/adriannoss/kidctl`),

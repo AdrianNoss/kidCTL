@@ -2118,15 +2118,18 @@ Ziel: vertraulicher, klarer Meldeweg für Sicherheitslücken statt öffentlicher
   semantisch: `1.x` neue Funktionen ohne Bruch, `2.0` nur bei bewusstem Bruch.
 - **Neue Funktionen nur noch aus der Roadmap.** Neue Ideen landen als Roadmap-Kandidat (`status: idea` in
   `website/data/roadmap.yaml`, nicht angezeigt) und werden einmal pro Quartal per /grill-me priorisiert.
+- **Ausnahme 0.53 (2026-12-10, Entscheidung Adrian):** Das Server-Image (Roadmap `server-image`) erscheint als
+  Funktions-Release 0.53.0 außerhalb des Quartalsfensters und ohne zweiwöchigen Feature-Freeze; die Quartals-Releases
+  rücken um eine Nummer weiter (Q1 2027 → 0.54, Q2 2027 → 0.55).
 - Öffentlich nur Zielquartale („Ziel: Q1 2027“, mit dem Hinweis „Ziele, keine Zusagen“), nie feste Daten.
 
 ### Fahrplan (Zielquartale, Verschiebung erlaubt)
 
 | Zeitraum | Phase | Inhalt | Ergebnis |
 |---|---|---|---|
-| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; Roadmap und Releaseplan öffentlich |
-| Q1 2027 | Härtung + Funktions-Release 0.53 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.53 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.53 (Ende Q1) |
-| Q2 2027 | Praxis + Funktions-Release 0.54 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.54 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.54 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
+| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; 0.53 (Server-Image, Ausnahme, s. u.); Roadmap und Releaseplan öffentlich |
+| Q1 2027 | Härtung + Funktions-Release 0.54 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.54 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.54 (Ende Q1) |
+| Q2 2027 | Praxis + Funktions-Release 0.55 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.55 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.55 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
 | Q3 2027 | Stabilisierung → 1.0 | keine neuen Funktionen; 1.0-Kriterien abarbeiten; Doku/Wiki vollständig; externe Prüfung (Pentest), falls Budget | 1.0 RC (Mitte Q3), 1.0 (Ende Q3) |
 | Q4 2027 | Gehostete Variante (wenn UG steht) + 1.1 | Öffnung für fremde Familien nur bei erfüllten Voraussetzungen (Recht, Steuern, Versicherung, Kapazität); danach wieder 1 Funktions-Release pro Quartal | 1.1 (Ende Q4) |
 | ab 2028 | Regelbetrieb | 1 Funktions-Release pro Quartal, Fixes nach Bedarf | 1.2, 1.3, … |
@@ -2183,7 +2186,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Einstellungen neu ordnen** (Roadmap `settings-layout`): entschieden 2026-12-01, siehe „Einstellungen neu
   ordnen“ (Ziel 0.51).
 
-**Etappe 0.53 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
+**Etappe 0.54 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
 Teil B; Details je Funktion per /grill-me vor dem Bau):**
 - **Familienpause** (Roadmap `family-pause`): „Jetzt sperren“ für alle Kinder gleichzeitig, mit Dauer (30 min, 1 h,
   bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf.
@@ -2192,7 +2195,7 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
 - **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
   Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
 
-**Etappe 0.54 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
+**Etappe 0.55 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
 /grill-me vor dem Bau):**
 - **Lernzeit** (Roadmap `study-time`): planbare Zeiten (z. B. Mo–Fr 15–16 Uhr), in denen nur Lernprogramme und
   Lern-Websites laufen; berücksichtigt Ferien/Feiertage. Ersetzt die Idee „Lernmodus auf Knopfdruck“.
@@ -2203,9 +2206,10 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
 
 Herkunft der Ideen (Recherche 2026-12-07): Familienpause und KI-Kategorie nach Qustodio, Lernzeit nach Google Family
 Link („School time“), Altersvorlagen und Admin-Hinweis nach Apple Screen Time, Ende-Aktion nach Timekpr-nExT. Die
-Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint.
+Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint, und seit
+2026-12-10 um ein weiteres, weil das Server-Image als 0.53 vorgezogen wurde.
 
-**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.54), lokale API für Home Assistant, eigene
+**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.55), lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
 
 ## „Zählt nicht“-Programme (entschieden 2026-11-25, umgesetzt 2026-11-25)
@@ -4951,3 +4955,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   „Docker“ (9), „Image“ (14), „Quick start“ (5, Installation zuerst); Anker aller neuen Links im gebauten Wiki
   vorhanden; Startseite DE/EN bei 375 px ohne Überlauf; `dev/screenshots.py --only pair` mit
   `KIDCTL_IMAGE_REPO` auf einem Ordner mit `packaging/repo/kidctl-repo.asc` zeigt den echten Fingerabdruck.
+- 2026-12-10: Version 0.53.0 (Release-PR dev → main): Server-Image als Funktions-Release außerhalb des
+  Quartalsfensters (Ausnahme laut Adrian, im Releaseplan vermerkt). Roadmap `server-image` → Version 0.53; geplante
+  Etappen um eins verschoben (Familienpause/KI/Altersvorlagen/Härtung → 0.54, Lernzeit/Admin-Alarm/Ende-Aktion/
+  Praxistest → 0.55), Fahrplan und Ausblick-News angepasst. CHANGELOG `0.53.0 – 2026-12-10`, Release Notes, News
+  „Version 0.53“ (DE/EN) veröffentlicht. Getestet: Versions-/Release-Notes-Tests, Doku-Parität, `hugo --minify`.

@@ -6,6 +6,8 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.0 – 2026-12-10
+
 ### Features
 
 - **Server:** Fertiges Server-Image für `linux/amd64` und `linux/arm64` zu jedem Release (`ghcr.io/adriannoss/kidctl`),

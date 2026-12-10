@@ -6,6 +6,22 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.53.0",
+        "date": "2026-12-10",
+        "de": [
+            "Fertiges Server-Image: kidCTL startet mit docker compose pull und up -d, Updates genauso.",
+            "Die signierten Pakete für alle Kinderrechner (Linux und Windows) sind im Image enthalten – euer Server "
+            "liefert sie direkt aus, ein eigener Bau-Rechner ist nicht mehr nötig.",
+            "Unter Geräte hinzufügen steht jetzt, wer die Pakete signiert hat, samt Fingerabdruck.",
+        ],
+        "en": [
+            "Prebuilt server image: kidCTL starts with docker compose pull and up -d, updates work the same way.",
+            "The signed packages for all children's computers (Linux and Windows) are included in the image – your "
+            "server delivers them directly, no build computer of your own needed.",
+            "Add device now shows who signed the packages, including the fingerprint.",
+        ],
+    },
+    {
         "version": "0.52.1",
         "date": "2026-12-09",
         "de": [
