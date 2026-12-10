@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import operators as opr
-from .. import audit, backup, billing, invoices, support, tickets
+from .. import audit, backup, billing, invoices, support, tickets, versions
 from ..config import settings
 from ..db import get_platform_db
 from ..i18n import _
@@ -63,7 +63,7 @@ def overview(request: Request, q: str = "", status: str = "", plan: str = "", is
                    sort_url=sort_url, sort=sort, f={"q": q.strip(), "status": status, "plan": plan, "issue": issue,
                                                     "since": since, "until": until, "idle": idle},
                    parse_day=opr.parse_day, backups=backups, backup_error=backup.last_error(), plans=billing.PLANS, statuses=billing.STATUSES,
-                   granted=support.granted_families(db))
+                   granted=support.granted_families(db), repo_source=versions.source())
 
 
 # ---------- Abo einer Familie ----------

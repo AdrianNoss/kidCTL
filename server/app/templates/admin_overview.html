@@ -18,6 +18,10 @@
     <div class="tile-label">{{ _("Letztes Backup") }}</div>
     <div class="tile-value tile-small">{{ fmt_relative(backups[0].at) if backups else _("keins") }}</div>
   </div>
+  <div class="tile"{% if repo_source.fingerprint %} title="{{ repo_source.fingerprint }}"{% endif %}>
+    <div class="tile-label">{{ _("Paketquelle") }}</div>
+    <div class="tile-value tile-small">{% if repo_source.image %}{{ _("Image (Version {version})").format(version=repo_source.version or "?") }}{% elif repo_source.fingerprint %}{{ _("eigenes Repository") }}{% else %}{{ _("keine") }}{% endif %}</div>
+  </div>
 </nav>
 
 {% set filter_options = {

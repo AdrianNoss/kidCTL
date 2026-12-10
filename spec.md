@@ -4813,3 +4813,17 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
   externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
   Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
+- 2026-12-10: Server-Image, Stufe 4 (Server): Der Server liefert das Paket-Repo aus dem fertigen Image aus.
+  `settings.repo_dir()` (`server/app/config.py`) wählt `<data>/repo`, wenn dort `kidctl-repo.asc` liegt (eigenes Repo
+  hat Vorrang, D5), sonst das Image-Repo (`KIDCTL_IMAGE_REPO`, Standard `/srv/repo`, nur lesen), sonst `<data>/repo`.
+  Genutzt vom Mount `/repo` (je Anfrage neu bestimmt, eigenes Repo gilt ohne Neustart), den Seiten `/repo/` und
+  `/repo/windows/` und „Agent veraltet“ (`versions.py`); `mkdir` nur für `<data>/repo`. Download-Seite und
+  Kopplungsseite zeigen den Fingerabdruck aus der aktiven `kidctl-repo.asc` (OpenPGP v4/v5/v6, ohne gpg berechnet) mit
+  „Pakete signiert von kidCTL (Adrian Noss)“ bzw. „… vom Betreiber dieses Servers (eigenes Repository)“; `/admin` hat
+  die Kachel „Paketquelle: Image (Version X) / eigenes Repository / keine“. Getestet (`tests/test_repo_source.py`): alle
+  drei Fälle von `repo_dir()`, Env-Variable, Versionserkennung aus dem Image-Repo, Vorrang und Auslieferung des eigenen
+  Repos ohne Neustart (Image-Ordner schreibgeschützt, danach unverändert), Fingerabdruck gegen `gpg --fingerprint`
+  (Ed25519, zusätzlich RSA von Hand), Anzeige DE/EN auf `/repo/` und der Kopplungsseite, Admin-Kachel mit Rolle Admin
+  und Support; volle Server-Suite (593) gegen PostgreSQL; Design-Review (`admin`, `devices`) und Kopplungsseite mit
+  Test-Repo. Die Doku-Bilder (`docs/img`, Motiv `pair`) zeigen den Fingerabdruck erst, wenn der echte Schlüssel im
+  Repo liegt (Stufe 2/6) – kein Test-Fingerabdruck in Bildern.

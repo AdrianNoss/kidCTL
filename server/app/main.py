@@ -83,13 +83,26 @@ app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")
 def repo_listing(request: Request):
     """Download-Seite: zeigt nur die Windows-Installer, die Dateien selbst liefert der Mount darunter."""
     i18n.set_current(i18n.request_language(request))   # die Middleware lässt /repo/ aus
-    return render(request, "repo.html", installers=versions.windows_installers())
+    return render(request, "repo.html", installers=versions.windows_installers(), source=versions.source(),
+                  base_url=settings.base_url)
 
 
-# Pacman-Repository (signiert; per kidctl-repo-publish.sh nach <data>/repo kopiert)
-_repo_dir = Path(settings.data_dir) / "repo"
-_repo_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/repo", StaticFiles(directory=str(_repo_dir)), name="repo")
+class _RepoFiles(StaticFiles):
+    """Liefert aus ``settings.repo_dir()`` – je Anfrage neu bestimmt, damit ein eigenes Repo ohne Neustart gilt."""
+
+    @property
+    def all_directories(self):
+        return [settings.repo_dir()]
+
+    @all_directories.setter
+    def all_directories(self, value):
+        pass
+
+
+# Paket-Repository (signiert): eigenes per kidctl-repo-publish.sh in <data>/repo, sonst das aus dem Image (/srv/repo)
+_own_repo = Path(settings.data_dir) / "repo"
+_own_repo.mkdir(parents=True, exist_ok=True)   # nur das eigene; /srv/repo bleibt unberührt (nur lesen)
+app.mount("/repo", _RepoFiles(directory=str(_own_repo)), name="repo")
 
 
 @app.middleware("http")

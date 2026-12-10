@@ -515,6 +515,7 @@ body.no-nav .save-bar { bottom:0; }
 .pair-values div { display:flex; gap:.625rem; align-items:baseline; flex-wrap:wrap; }
 .pair-values dt { min-width:7.5rem; }
 .pair-values dd { margin:0; overflow-wrap:anywhere; }
+.fingerprint { display:inline-block; max-width:100%; line-height:1.6; }   /* 10 Vierergruppen: bricht an Leerzeichen um */
 
 /* ================= Mittel: ab 600 px ================= */
 @media (min-width:600px) {

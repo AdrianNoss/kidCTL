@@ -49,6 +49,7 @@ os.environ.update({
     "KIDCTL_DEV": "1",
     "SECRET_KEY": "test-secret",
     "KIDCTL_DATA_DIR": _tmp,
+    "KIDCTL_IMAGE_REPO": _tmp + "/kein-image-repo",   # nie das /srv/repo des Rechners
     "BASE_URL": "http://testserver",
     "COOKIE_SECURE": "0",
     "UPDATE_CHECK": "0",      # kein Abruf von kidctl.de in Tests

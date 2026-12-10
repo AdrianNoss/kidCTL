@@ -25,4 +25,11 @@
   <p class="muted">{{ _("Noch keine Installer veröffentlicht.") }}</p>
   {% endif %}
 </section>
+{% if source.fingerprint %}
+<section class="card">
+  <h2>{{ _("Linux-Pakete") }}</h2>
+  <p>{{ _("Paketquelle für Arch, Debian/Ubuntu, Fedora und openSUSE:") }} <code>{{ base_url }}/repo</code></p>
+  {% include "_repo_source.html" %}
+</section>
+{% endif %}
 {% endblock %}
