@@ -85,11 +85,11 @@ ARCHIVE_MAX=$(( ${KIDCTL_ARCHIVE_MAX_MB:-300} * 1024 * 1024 ))
 # kidctl.db, APT und repodata nur die aktuellen Pakete.
 outdated() {
   (cd "$REPO_DIR" && find . -type f \( -name 'KidCTL-Setup-*.exe' -o -name '*.pkg.tar.zst' -o -name '*.pkg.tar.zst.sig' \
-    -o -name '*.deb' -o -name '*.rpm' \) ! -name "*[-_]$ver[-.]*" | sort)
+    -o -name '*.deb' -o -name '*.rpm' \) ! -name "*[-_]${ver}[-.]*" | sort)
 }
 make_archive() {   # make_archive [Ausschlussliste]
   local ex=(); [[ -n "${1:-}" ]] && ex=(--exclude-from="$1")
-  # feste Reihenfolge und Besitzer: gleicher Inhalt ergibt dasselbe Archiv
+  # feste Reihenfolge, Besitzer 0:0 (keine lokalen Benutzernamen im Archiv)
   tar --zstd --sort=name --owner=0 --group=0 --numeric-owner "${ex[@]}" -C "$REPO_DIR" -cf "$archive_path.tmp" .
   mv "$archive_path.tmp" "$archive_path"
 }

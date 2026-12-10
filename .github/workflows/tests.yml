@@ -1,5 +1,5 @@
 # Tests und Linter bei jedem Push und Pull Request: Server und Agent gegen PostgreSQL (Service-Container), Tray-App
-# mit PySide6 offscreen, ruff check (nur Fehlerregeln, ruff.toml) und Doku-Parität.
+# mit PySide6 offscreen, ruff check (nur Fehlerregeln, ruff.toml), shellcheck (.shellcheckrc) und Doku-Parität.
 # Nicht in CI: Systemnahes (PAM, nftables, Mounts) – die Tests ersetzen solche Aufrufe durch Fakes; echte Prüfung in
 # der Test-VM (dev/vm/). Windows-spezifisches läuft als plattformunabhängige Logik-Tests mit.
 
@@ -40,6 +40,22 @@ jobs:
         run: ruff check --output-format=github
       - name: Doku-Parität Deutsch/Englisch
         run: python dev/check_docs_parity.py
+      - name: shellcheck installieren (feste Version, Prüfsumme)
+        env:
+          # Release-Asset von koalaman/shellcheck, SHA-256 laut GitHub-Release
+          SHELLCHECK_VERSION: v0.11.0
+          SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+        run: |
+          archive="$RUNNER_TEMP/shellcheck.tar.xz"
+          curl -fsSL -o "$archive" \
+            "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          echo "${SHELLCHECK_SHA256}  $archive" | sha256sum -c -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/shellcheck-${SHELLCHECK_VERSION}" >> "$GITHUB_PATH"
+      - name: shellcheck (Einstellungen in .shellcheckrc)
+        run: |
+          shellcheck --version
+          shellcheck packaging/repo/*.sh dev/*.sh
 
   server-agent:
     name: Server und Agent
@@ -89,8 +105,8 @@ jobs:
         env:
           PYTHONPATH: .:../common
         run: python -m pytest -q -rs tests -p no:logging
-      - name: Feature-Inbox, Sperre der Issue-Automatik, Scan-Skripte (ohne Netz, gemocktes IMAP/GitHub/Modell)
-        run: python -m pytest -q -rs tools/feature-inbox/tests dev/tests/test_issues_freigegeben.py dev/tests/test_scan_scripts.py -p no:logging
+      - name: Feature-Inbox, Sperre der Issue-Automatik, Scan-Skripte, Repo-Schlüssel (ohne Netz, gemocktes IMAP/GitHub/Modell)
+        run: python -m pytest -q -rs tools/feature-inbox/tests dev/tests/test_issues_freigegeben.py dev/tests/test_scan_scripts.py dev/tests/test_repo_key.py -p no:logging
 
   tray:
     name: Tray-App

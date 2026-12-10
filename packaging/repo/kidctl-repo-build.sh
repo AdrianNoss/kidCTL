@@ -57,6 +57,7 @@ if (( CI )); then
   if [[ "$CHANNEL" == dev ]]; then
     # Vorab-Version steht nur im Bau – aus dem Paketnamen lesen (kidctl-0.48.0dev312-1-any.pkg.tar.zst)
     if (( APPLY )); then
+      # shellcheck disable=SC2012  # Paketnamen aus dem eigenen Bau, ohne Sonderzeichen
       f="$(cd "$build/ci/arch" && ls kidctl-[0-9]*-any.pkg.tar.zst 2>/dev/null | head -n1 || true)"
       [[ "$f" =~ ^kidctl-([0-9.]+dev[0-9]+)-([0-9]+)-any\.pkg\.tar\.zst$ ]] \
         || die "Lauf $CI_RUN enthält kein kidctl-Paket mit Vorab-Version (${f:-nichts})"
