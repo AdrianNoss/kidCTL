@@ -4886,6 +4886,9 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
     latest.json → „Signatur ungültig“). C: eigener Schlüssel in `./data/repo` hat ohne Neustart Vorrang (Fingerabdruck
     auf `/repo/`, Image-Repo nicht mehr ausgeliefert), nach Entfernen wieder Image-Repo; Upgrade 0.52.0 → 0.52.1 auf
     derselben DB, Eltern-Account erhalten.
+  - arm64 unter QEMU (qemu-user-static 11.1.4): Bau 6 min, 483 MB entpackt, `uname -m` aarch64;
+    `dev/image-smoke.sh localhost/kidctl:smoke-arm64 --platform linux/arm64 --parts AC …`: 0 Fehler in 38 s (Start
+    ≈30 s unter Emulation). Nur emuliert, kein Test auf ARM-Hardware.
   - Funde nur im Test: Container-Images von Arch (Schlüsselbund nicht initialisiert) und Tumbleweed (ohne awk/find)
     brauchen Vorbereitung; echte Systeme haben beides. `actionlint` 1.7.12 und `zizmor` 1.33.1 `--persona regular`
     ohne Fund (ganzes `.github/`, 44 unterdrückt), `shellcheck` ohne Fund.
