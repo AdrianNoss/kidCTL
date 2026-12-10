@@ -72,6 +72,42 @@ docker compose logs -f kidctl      # "Application startup complete"
 Test: `https://kids.example.org` shows the sign-in page. At `https://kids.example.org/.well-known/security.txt`
 the server provides the security contacts (RFC 9116, see [security policy](../SECURITY.md)).
 
+## Prebuilt image (GHCR)
+
+If you don't want to build the server yourself – for Kubernetes, for example – every release provides a ready-made
+container image for `linux/amd64` and `linux/arm64`:
+
+| Tag | Meaning |
+|---|---|
+| `ghcr.io/adriannoss/kidctl:X.Y.Z` | fixed version (recommended in production) |
+| `ghcr.io/adriannoss/kidctl:X.Y` | latest patch of that minor version |
+| `ghcr.io/adriannoss/kidctl:latest` | newest release |
+
+The image is public once the release has been published; no GHCR login is needed then:
+
+```bash
+docker pull ghcr.io/adriannoss/kidctl:latest
+```
+
+By default, `docker-compose.yml` still builds locally. To use the published image, include the override file and
+set the version in `.env`:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+```
+
+Then pull the image and start without `--build`:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+In a fork, the same workflow publishes under `ghcr.io/<your-account>/kidctl`; set `KIDCTL_IMAGE` accordingly.
+Kubernetes can use the same image; `DATABASE_URL`, `SECRET_KEY` and `KIDCTL_MASTER_KEY` come from the environment,
+and the `/data` folder (backups, block lists, package repository) must persist.
+
 ## Changing the address
 
 How to move a server to a new address (same server, same database, e.g. `kids.example.org` →
