@@ -4813,3 +4813,16 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
   externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
   Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
+- 2026-12-10: Server-Image Stufen 1–2. `kidctl-release.sh` erzeugt nach dem Veröffentlichen
+  `kidctl-repo-<ver>.tar.zst` aus dem Inhalt von `$REPO_DIR` (Pacman samt Symlinks `kidctl.db`/`kidctl.files`, `deb/`,
+  `rpm/`, `windows/` mit `latest.json` + Signatur, `kidctl-repo.asc`, `kidctl-repo-client.sh`; feste Reihenfolge,
+  Besitzer 0:0) und `.sha256` unter `$REPO_HOME/release-assets/` und lädt beide mit dem Installer als Release-Assets
+  hoch; gibt es das Release schon, werden nur fehlende Assets ergänzt, vorhandene nie ersetzt. Ab 300 MB nur Dateien
+  der aktuellen Version (ältere Installer/Pakete fallen weg, kein Index zeigt auf sie). Gemessen mit den Artefakten von
+  Lauf 48378360561 (0.52.1): **41,4 MB** (39,5 MiB, davon 39,2 MB Windows-Installer) – Grenze nicht erreicht.
+  Fest hinterlegter Schlüssel `packaging/repo/kidctl-repo.asc`/`.fpr` mit Test `dev/tests/test_repo_key.py`
+  (überspringt sich ohne die Dateien). Getestet: `bash -n`; Dry-Run und `--apply` mit Wegwerf-GPG- und Ed25519-Schlüssel
+  (eigener `KIDCTL_REPO_HOME`), `gh`-Attrappe und lokalem rsync-Ziel – neues Release (3 Assets), bestehendes Release
+  ohne Archiv (nur die 2 fehlenden ergänzt), alles vorhanden (übersprungen), Grenze per `KIDCTL_ARCHIVE_MAX_MB=20`
+  (älterer Installer fällt weg, `latest.json` zeigt auf enthaltene Datei); Archiv = Server-Inhalt, `sha256sum -c` und
+  alle GPG-Signaturen gültig. `shellcheck` lokal nicht installiert, steht aus.

@@ -9,11 +9,12 @@
 #   2. kidctl-repo-build.sh --ci   Linux-Pakete holen, GPG-signieren, pacman-/APT-Repo aktualisieren,
 #   3. build.py fetch + sign       Windows-Installer holen, latest.json mit dem Update-Schlüssel signieren,
 #   4. kidctl-repo-publish.sh      auf den Server (Ziel: KIDCTL_REPO_TARGET oder $REPO_HOME/publish-target),
-#   5. gh release create v<Version> GitHub-Release mit Installer, SHA-256, Link zum Lauf und Kurztext.
+#   5. Repo-Archiv kidctl-repo-<Version>.tar.zst (+ .sha256) aus $REPO_DIR für das Server-Image (image.yml),
+#   6. gh release create v<Version> GitHub-Release mit Installer, Repo-Archiv, SHA-256, Link zum Lauf und Kurztext.
 # Kurztext: --notes DATEI (Markdown, Englisch), sonst packaging/repo/notes/v<Version>.md, sonst der Abschnitt
 # „## <Version> – <Datum>“ aus CHANGELOG.md (Englisch; fehlt er, bricht --apply ab). Der Text verlinkt den ganzen
-# Changelog auf der Projektseite und CHANGELOG.de.md. Gibt es das Release schon, wird Schritt 5 übersprungen.
-# Ohne --apply: nur anzeigen (die Schritte 2–5 laufen als Dry-Run). Braucht die gh CLI (angemeldet).
+# Changelog auf der Projektseite und CHANGELOG.de.md. Gibt es das Release schon, ergänzt Schritt 6 nur fehlende Assets.
+# Ohne --apply: nur anzeigen (die Schritte 2–6 laufen als Dry-Run). Braucht die gh CLI (angemeldet).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/common.sh"
@@ -67,9 +68,56 @@ python3 "$ROOT/packaging/windows/build.py" sign "${apply[@]}"
 echo "==> Veröffentlichen"
 "$HERE/kidctl-repo-publish.sh" "${apply[@]}"
 
-echo "==> GitHub-Release v$ver"
 exe="KidCTL-Setup-$ver.exe"
 exe_path="$REPO_DIR/windows/$exe"
+
+echo "==> Repo-Archiv für das Server-Image"
+# Inhalt von $REPO_DIR (Pacman, deb/, rpm/, windows/ mit latest.json + Signatur, kidctl-repo.asc) als Release-Asset;
+# der Image-Workflow (image.yml) prüft die Signaturen und legt es nach /srv/repo. Liegt außerhalb von $REPO_DIR,
+# damit es nicht mit auf den Server geht.
+ASSET_DIR="$REPO_HOME/release-assets"
+archive="kidctl-repo-$ver.tar.zst"
+archive_path="$ASSET_DIR/$archive"
+# darüber nur die aktuelle Version aufnehmen (KIDCTL_ARCHIVE_MAX_MB nur für Tests)
+ARCHIVE_MAX=$(( ${KIDCTL_ARCHIVE_MAX_MB:-300} * 1024 * 1024 ))
+# Dateien, die nicht zur Version $ver gehören (ältere Installer, die build.py sign als Rückfall liegen lässt, und
+# Pakete, die repo-add nicht entfernt hat). Kein Index zeigt auf sie: latest.json nennt nur den neuesten Installer,
+# kidctl.db, APT und repodata nur die aktuellen Pakete.
+outdated() {
+  (cd "$REPO_DIR" && find . -type f \( -name 'KidCTL-Setup-*.exe' -o -name '*.pkg.tar.zst' -o -name '*.pkg.tar.zst.sig' \
+    -o -name '*.deb' -o -name '*.rpm' \) ! -name "*[-_]$ver[-.]*" | sort)
+}
+make_archive() {   # make_archive [Ausschlussliste]
+  local ex=(); [[ -n "${1:-}" ]] && ex=(--exclude-from="$1")
+  # feste Reihenfolge und Besitzer: gleicher Inhalt ergibt dasselbe Archiv
+  tar --zstd --sort=name --owner=0 --group=0 --numeric-owner "${ex[@]}" -C "$REPO_DIR" -cf "$archive_path.tmp" .
+  mv "$archive_path.tmp" "$archive_path"
+}
+if (( APPLY )); then
+  ls "$REPO_DIR"/kidctl-"$ver"-*-any.pkg.tar.zst > /dev/null 2>&1 \
+    || die "$REPO_DIR enthält kein kidctl $ver – Schritt „Linux-Pakete“ fehlgeschlagen?"
+  for f in "$REPO_NAME.db.tar.zst" "$PUBKEY_NAME" deb/dists/stable/InRelease rpm/repodata/repomd.xml.asc \
+           windows/latest.json windows/latest.json.sig "windows/$exe"; do
+    [[ -f "$REPO_DIR/$f" ]] || die "$REPO_DIR/$f fehlt – Repo unvollständig, kein Archiv"
+  done
+  mkdir -p "$ASSET_DIR"
+  make_archive
+  size="$(stat -c %s "$archive_path")"
+  if (( size >= ARCHIVE_MAX )); then
+    list="$(mktemp)"; outdated > "$list"
+    echo "Archiv $((size / 1024 / 1024)) MB ≥ $((ARCHIVE_MAX / 1024 / 1024)) MB – nur Version $ver, ohne $(wc -l < "$list") ältere Datei(en)"
+    make_archive "$list"; rm -f "$list"
+    size="$(stat -c %s "$archive_path")"
+  fi
+  (cd "$ASSET_DIR" && sha256sum "$archive" > "$archive.sha256")
+  echo "$archive_path ($((size / 1024 / 1024)) MB), SHA-256 $(cut -d' ' -f1 "$archive_path.sha256")"
+else
+  est="noch kein Repo"; [[ -d "$REPO_DIR" ]] && est="Repo jetzt $(du -sh "$REPO_DIR" | cut -f1)"
+  echo "[dry-run] tar --zstd -C $REPO_DIR -cf $archive_path . ($est; ab 300 MB nur Version $ver)"
+  echo "[dry-run] sha256sum $archive > $archive_path.sha256"
+fi
+
+echo "==> GitHub-Release v$ver"
 if [[ -f "$exe_path" ]]; then
   digest="$(sha256sum "$exe_path" | cut -d' ' -f1)"
 elif (( APPLY )); then
@@ -111,16 +159,26 @@ ${highlights:-–}
 [Full changelog](https://kidctl.de/changelog/) · [Changelog (German)]($blob/CHANGELOG.de.md) · [Code signing policy]($wiki/code-signing/) · [Privacy]($wiki/code-signing/#privacy)
 EOT
 )"
+assets=("$exe_path" "$archive_path" "$archive_path.sha256")
 exists=0
 gh release view "v$ver" -R "$GITHUB_REPO" > /dev/null 2>&1 && exists=1
-if (( exists && APPLY )); then
-  echo "GitHub-Release v$ver gibt es schon – übersprungen."
+if (( exists )); then
+  # Bestehendes Release: Text bleibt, nur fehlende Assets ergänzen (z. B. das Repo-Archiv für ein Image, das
+  # nachträglich gebaut wird). Vorhandene Assets werden nie ersetzt.
+  have="$(gh release view "v$ver" -R "$GITHUB_REPO" --json assets -q '.assets[].name')"
+  missing=()
+  for a in "${assets[@]}"; do grep -qxF "$(basename "$a")" <<< "$have" || missing+=("$a"); done
+  if (( ${#missing[@]} == 0 )); then
+    echo "GitHub-Release v$ver gibt es schon, alle Assets vorhanden – übersprungen."
+  else
+    echo "GitHub-Release v$ver gibt es schon – ergänze: $(for a in "${missing[@]}"; do printf '%s ' "$(basename "$a")"; done)"
+    run gh release upload "v$ver" "${missing[@]}" -R "$GITHUB_REPO"
+  fi
 elif (( APPLY )); then
-  printf '%s\n' "$body" | gh release create "v$ver" "$exe_path" -R "$GITHUB_REPO" --verify-tag \
+  printf '%s\n' "$body" | gh release create "v$ver" "${assets[@]}" -R "$GITHUB_REPO" --verify-tag \
     --title "KidCTL $ver" --notes-file -
 else
-  echo "[dry-run] gh release create v$ver $exe_path -R $GITHUB_REPO --verify-tag --title \"KidCTL $ver\" --notes-file - <<"
+  echo "[dry-run] gh release create v$ver ${assets[*]} -R $GITHUB_REPO --verify-tag --title \"KidCTL $ver\" --notes-file - <<"
   printf '%s\n' "$body" | sed 's/^/    | /'
-  (( exists )) && echo "[dry-run] Hinweis: GitHub-Release v$ver gibt es schon – mit --apply würde übersprungen."
 fi
 echo "==> Release $ver fertig."
