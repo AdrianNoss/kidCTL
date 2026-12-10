@@ -4854,3 +4854,38 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   und Support; volle Server-Suite (593) gegen PostgreSQL; Design-Review (`admin`, `devices`) und Kopplungsseite mit
   Test-Repo. Die Doku-Bilder (`docs/img`, Motiv `pair`) zeigen den Fingerabdruck erst, wenn der echte Schlüssel im
   Repo liegt (Stufe 2/6) – kein Test-Fingerabdruck in Bildern.
+- 2026-12-10: Server-Image Stufen 3 und 5: neuer Workflow `.github/workflows/image.yml` (Auslöser `release: published`
+  ohne Vorabversion und `workflow_dispatch` mit `tag`, Environment `release`, `permissions` nur am Job): Asset
+  `kidctl-repo-<ver>.tar.zst` + SHA-256 laden → `dev/verify-repo.sh` gegen die festen Anker
+  (`packaging/repo/kidctl-repo.fpr`, `packaging/windows/update-key.pub`; ohne Anker Abbruch, Testanker per
+  `KIDCTL_TEST_*` nur außerhalb von GitHub Actions) → amd64 mit `--load` + `dev/image-smoke.sh` Teil A → arm64 unter
+  QEMU starten → beide Plattformen pushen (SBOM, `provenance: mode=max`) → `attest-build-provenance` → Trivy auf den
+  Digest (HIGH/CRITICAL mit Fix → rot, Funde nur in Code Scanning). Job `image` aus `release.yml` entfernt (keine
+  Image-Lücke vor der Signatur mehr). Dockerfile: Repo als eigener Build-Kontext `repo` (`--build-context
+  repo=build/repo`), nach `/srv/repo` kopiert, root-eigen, nur lesbar; ohne Kontext kein `/srv/repo` (lokaler Bau wie
+  bisher); `.dockerignore` schließt `build/` aus dem Haupt-Kontext aus. Abweichung vom Arbeitspaket: Smoke-Test startet
+  die Container direkt (gemeinsamer Netz-Namespace, Einstellungen wie `docker-compose.yml`) statt über Compose – geht
+  so mit docker und rootless podman gleich.
+  Getestet (lokal, podman 6.2.1, Wegwerf-Schlüssel, nichts gegen app/dev.kidctl.de oder kids.nossco.de, kein Push):
+  - Repo: `kidctl-release.sh --apply` mit `gh`-Attrappe auf Lauf 48378360561 (`kidctl-repo-build.sh --ci`, eigener
+    `GNUPGHOME`), Asset 41 408 257 Bytes, `sha256sum -c` ok.
+  - `dev/verify-repo.sh <repo> 0.52.1` mit Testankern: alle Signaturen (pacman-DB/-Files, 3 Pakete, InRelease,
+    Release.gpg, repomd.xml.asc, 4 RPM) und Indizes ok. Abbrüche geprüft: Byte in .pkg/.deb/.rpm/.exe geändert,
+    latest.json verändert, InRelease verändert, Symlink nach `/etc/passwd`, fehlende .rpm, falscher Fingerabdruck,
+    falsche Version, `KIDCTL_TEST_*` mit `GITHUB_ACTIONS=true`, echter Anker gegen Test-Repo, `.fpr` fehlt → je Exit 1.
+  - Image: `podman build --build-context repo=… -f server/Dockerfile .` 437 MB entpackt, 155 MB als zstd-Archiv
+    (ohne Repo 396 MB / 114 MB). `/srv/repo` root, `r--`, Schreibversuch als UID 10001 abgelehnt. Bau ohne Repo: kein
+    `/srv/repo`.
+  - `dev/image-smoke.sh localhost/kidctl:smoke --parts ABC --old-image localhost/kidctl:0.52.0 --repo … --fpr …
+    --update-key …`: 0 Fehler in 59 s. A: UID 10001, CapEff 0, NoNewPrivs 1, Migrationen, `/login` und
+    `security.txt` 200, 9 Repo-Dateien byte-gleich mit dem Asset (inkl. Symlink `kidctl.db`, Installer), Server meldet
+    Paketquelle Image + 0.52.1 für Linux und Windows, `/repo/` zeigt den Fingerabdruck. B: archlinux (`pacman -Swdd`,
+    Integritätsprüfung, falscher Fingerabdruck abgelehnt), ubuntu:24.04 und debian:12 (`apt-get update` über InRelease,
+    `apt-get download`), fedora:latest und opensuse/tumbleweed (`makecache`/`refresh` mit repo_gpgcheck,
+    `download`, `rpm -K` „signatures OK“), Windows über `Updater.run` des Agenten (gültig, verändertes Byte in
+    latest.json → „Signatur ungültig“). C: eigener Schlüssel in `./data/repo` hat ohne Neustart Vorrang (Fingerabdruck
+    auf `/repo/`, Image-Repo nicht mehr ausgeliefert), nach Entfernen wieder Image-Repo; Upgrade 0.52.0 → 0.52.1 auf
+    derselben DB, Eltern-Account erhalten.
+  - Funde nur im Test: Container-Images von Arch (Schlüsselbund nicht initialisiert) und Tumbleweed (ohne awk/find)
+    brauchen Vorbereitung; echte Systeme haben beides. `actionlint` 1.7.12 und `zizmor` 1.33.1 `--persona regular`
+    ohne Fund (ganzes `.github/`, 44 unterdrückt), `shellcheck` ohne Fund.
