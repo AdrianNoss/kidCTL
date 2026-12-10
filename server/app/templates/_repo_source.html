@@ -1,0 +1,6 @@
+{# Paketquelle: Herkunft und Fingerabdruck des aktiven Repos (versions.source()) #}
+{% if source and source.fingerprint %}
+<p>{{ _("Fingerabdruck") }}:<br><code class="fingerprint">{{ source.fingerprint }}</code></p>
+<p class="muted"><small>{{ _("Pakete signiert von kidCTL (Adrian Noss).") if source.image else _("Pakete signiert vom Betreiber dieses Servers (eigenes Repository).") }}
+  {{ _("Beim Einrichten der Paketquelle muss der Fingerabdruck übereinstimmen.") }}</small></p>
+{% endif %}

@@ -18,8 +18,30 @@ The installer bundles third-party components unchanged and unsigned by us: the e
 distribution (signed by the Python Software Foundation), Python wheels from PyPI and Unbound from
 NLnet Labs. All are pinned with SHA-256 in [`packaging/windows/vendor.lock`](../packaging/windows/vendor.lock).
 
-Linux packages are signed separately with the project's own GPG key (pacman/apt repository); Windows
+Linux packages are signed separately with the project's own GPG key (pacman, APT and RPM repository); Windows
 auto-updates are additionally verified by the agent with an Ed25519 signature of `latest.json`.
+
+## Who signs the packages?
+
+The [prebuilt server image](server.md#prebuilt-image-ghcr) contains the packages for the child computers. For them:
+
+- **Adrian Noss signs them locally** on a private computer. The keys are never on GitHub, in CI or on a server.
+- **The server is only the transport.** It serves the packages but cannot change them without breaking the
+  signature.
+- **The child computers verify the signature themselves:** pacman, APT and dnf/zypper against the repository key, the
+  Windows agent against the Ed25519 key in the installer. A modified package is rejected.
+- **If you don't want that,** run an [own package repository](package-repo.md) with your own key; on your server it
+  takes precedence over the packages from the image.
+
+Fingerprint of the repository key (OpenPGP, Ed25519, "kidctl Paketsignatur"):
+
+```text
+049DED50D025A2E36CDE1C6A7311C0B35F823184
+```
+
+The public key is in the repository at [`packaging/repo/kidctl-repo.asc`](../packaging/repo/kidctl-repo.asc). The web
+interface shows the fingerprint when adding a device; it must match this one. Before every build, the image workflow
+checks all signatures against this pinned key and aborts otherwise.
 
 ## Team and roles
 

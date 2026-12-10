@@ -91,8 +91,10 @@ gilt die Sprache der Desktop-Sitzung.
   - Eltern-Login nur mit TOTP (oder Passkey), Rate-Limiting, CSRF-Schutz.
   - Namen, Chat, Protokoll, Statistik und E-Mail-Adressen liegen auf dem Server verschlüsselt (eigener Schlüssel
     je Familie).
-  - Signiertes Paket-Repository für Updates (Pacman und APT); der Windows-Agent aktualisiert sich selbst
+  - Signiertes Paket-Repository für Updates (Pacman, APT und RPM); der Windows-Agent aktualisiert sich selbst
     (Ed25519-signiert). Eltern stoßen das Update je Gerät per Knopf in der WebUI an.
+  - Fertiges Server-Image (amd64, arm64) mit den signierten Paketen für alle Kinderrechner: Die Kinderrechner
+    installieren und aktualisieren direkt vom eigenen Server, ein eigener Bau-Rechner ist nicht nötig.
 
 ## Architektur
 
@@ -128,15 +130,23 @@ Quellcode: <https://github.com/AdrianNoss/kidCTL>
 
 Anleitungen: **[Wiki](https://kidctl.de/de/docs/)** (Quelle: [`docs/`](docs/installation.de.md)).
 Schritt für Schritt in der **[Installationsanleitung](https://kidctl.de/de/docs/installation/)**:
-Server, Paket-Repository, Kinderrechner und WebUI. Kurzfassung:
+Server, Kinderrechner und WebUI.
+
+### Schnellstart
+
+Der Server kommt als fertiges Image (`ghcr.io/adriannoss/kidctl`, amd64 und arm64) mit den von kidCTL signierten
+Paketen für alle Kinderrechner – kein eigener Bau, kein eigener Schlüssel. Voraussetzung: Docker Compose ab 2.24 und
+Traefik. Die 5 Schritte im Detail: **[Schnellstart](https://kidctl.de/de/docs/installation/#schnellstart-in-5-schritten)**.
 
 ```bash
-# Server
-cp .env.example .env            # SECRET_KEY, BASE_URL setzen; Traefik-Netz in docker-compose.yml
-docker compose up -d --build
+# Server: docker-compose.yml, docker-compose.image.yml und .env.example holen, .env füllen
+# (SECRET_KEY, KIDCTL_MASTER_KEY, POSTGRES_PASSWORD, BASE_URL, KIDCTL_HOST), dazu in .env:
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+docker compose pull && docker compose up -d
 docker compose exec kidctl python -m app.cli create-parent
 
-# Kinderrechner (nach Einrichtung des Repos)
+# Kinderrechner (Repo vom eigenen Server einrichten: kidctl-repo-client.sh, siehe Wiki)
 sudo pacman -S kidctl kidctl-plasma   # bzw. kidctl-gnome (bei beiden Desktops beide)
 sudo apt install kidctl kidctl-gnome  # Debian/Ubuntu (bzw. kidctl-plasma)
 sudo dnf install kidctl               # Fedora

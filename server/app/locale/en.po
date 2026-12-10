@@ -4638,3 +4638,31 @@ msgstr "last success:"
 
 msgid "{kind} hinzufügen"
 msgstr "Add {kind}"
+
+msgid "Fingerabdruck"
+msgstr "Fingerprint"
+
+msgid "Pakete signiert von kidCTL (Adrian Noss)."
+msgstr "Packages signed by kidCTL (Adrian Noss)."
+
+msgid "Pakete signiert vom Betreiber dieses Servers (eigenes Repository)."
+msgstr "Packages signed by the operator of this server (own repository)."
+
+msgid "Beim Einrichten der Paketquelle muss der Fingerabdruck übereinstimmen."
+msgstr "When setting up the package source, the fingerprint must match."
+
+msgid "Linux-Pakete"
+msgstr "Linux packages"
+
+msgid "Paketquelle für Arch, Debian/Ubuntu, Fedora und openSUSE:"
+msgstr "Package source for Arch, Debian/Ubuntu, Fedora and openSUSE:"
+
+msgid "Paketquelle"
+msgstr "Package source"
+
+msgid "Image (Version {version})"
+msgstr "Image (version {version})"
+
+msgid "eigenes Repository"
+msgstr "own repository"
+

@@ -1,0 +1,6 @@
+# shellcheck-Einstellungen für alle Skripte (CI: Workflow „Tests“, Job „Shell-Skripte“).
+# „source“-Pfade relativ zum Skript auflösen, damit packaging/repo/common.sh mitgeprüft wird.
+source-path=SCRIPTDIR
+external-sources=true
+# SC1111: Deutsche Anführungszeichen („…“) in Meldungen sind gewollt, kein vertipptes ASCII-Anführungszeichen.
+disable=SC1111

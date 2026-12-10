@@ -6,6 +6,15 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.0 – 2026-12-10
+
+### Features
+
+- **Server:** Fertiges Server-Image für `linux/amd64` und `linux/arm64` zu jedem Release (`ghcr.io/adriannoss/kidctl`),
+  mit den signierten Paketen für alle Kinderrechner (Pacman, APT, RPM, Windows-Installer): Der eigene Server liefert sie
+  aus, ein Bau-Rechner ist nicht mehr nötig. Einbinden über `docker-compose.image.yml`, Update mit `docker compose
+  pull` und `up -d`, Herkunft prüfbar mit `gh attestation verify`. Danke an Catriel Müller.
+
 ## 0.52.1 – 2026-12-09
 
 ### Fixes

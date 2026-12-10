@@ -1,6 +1,7 @@
-# Pakete in GitHub Actions bauen: Windows-Installer (optional über SignPath signiert) und Linux-Pakete
+# Pakete in GitHub Actions bauen: Windows-Installer (optional über SignPath signiert), Linux-Pakete
 # (Arch .pkg.tar.zst, Debian/Ubuntu .deb, Fedora/openSUSE .rpm im Fedora-Container). Keine Schlüssel in GitHub –
 # signiert und veröffentlicht wird danach lokal mit einem Befehl: packaging/repo/kidctl-release.sh --apply
+# Das Server-Image entsteht erst danach aus dem signierten Release (image.yml).
 #
 # Auslöser:
 # - Push auf main, der die Version ändert (agent/kidctl_agent/__init__.py, PKGBUILD): Job „version“ legt das

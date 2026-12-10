@@ -1,0 +1,221 @@
+# Server-Image für ghcr.io (linux/amd64, linux/arm64) mit dem signierten Paket-Repo der Version unter /srv/repo.
+# Läuft erst NACH der lokalen Signatur: kidctl-release.sh --apply veröffentlicht das GitHub-Release mit dem Asset
+# kidctl-repo-<Version>.tar.zst (+ .sha256). Keine Signaturschlüssel in GitHub – der Workflow prüft nur.
+#
+# Ablauf: Asset laden, SHA-256 prüfen → Signaturen gegen die festen Anker im Git prüfen (dev/verify-repo.sh,
+# packaging/repo/kidctl-repo.fpr + packaging/windows/update-key.pub; ohne Anker Abbruch) → amd64 bauen und
+# Smoke-Test Teil A (dev/image-smoke.sh) → arm64 bauen und unter QEMU starten → erst dann beide Plattformen bauen
+# und pushen (SBOM, Provenance mode=max) → Attestierung (gh attestation verify) → Trivy auf den Digest.
+#
+# Auslöser: Release veröffentlicht (nicht Vorabversion) oder von Hand mit Tag v<X.Y.Z> (Image für ein bestehendes
+# Release nachbauen). Nur stabile Versionen, kein Image für den dev-Kanal. Freigabe über das Environment `release`.
+# Kein GHA-Cache (Cache-Poisoning-Pfad in einem veröffentlichenden Workflow); der Push-Bau nutzt nur den Cache des
+# Buildx-Builders aus demselben Lauf, die getesteten amd64-Schichten werden also wiederverwendet.
+# Die Sichtbarkeit stellt GitHub nicht automatisch ein: nach dem ersten Push das Paket einmalig auf „public“ stellen.
+
+name: Server-Image
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Tag, z. B. v0.53.0 (Release mit Asset kidctl-repo-<Version>.tar.zst muss existieren)"
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: image-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  TRIVY_VERSION: "0.76.2"
+  TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+
+jobs:
+  image:
+    name: Image bauen, prüfen, veröffentlichen
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: release   # Freigabe durch Adrian
+    permissions:
+      contents: read          # Checkout, Release-Asset laden
+      packages: write         # Push nach ghcr.io
+      id-token: write         # Attestierung (Sigstore, OIDC)
+      attestations: write     # Attestierung speichern
+      security-events: write  # Trivy-Ergebnis nach Code Scanning
+    steps:
+      - name: Tag und Version
+        id: v
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # nur stabile Tags vX.Y.Z; die Version stammt aus dem geprüften Tag, nie ungeprüft aus der Eingabe
+          [[ "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::Kein stabiles Release-Tag (vX.Y.Z)."; exit 1; }
+          ver="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+          pre="$(gh release view "v$ver" -R "$GITHUB_REPOSITORY" --json isPrerelease,isDraft -q '"\(.isPrerelease) \(.isDraft)"')"
+          [[ "$pre" == "false false" ]] || { echo "::error::Release v$ver ist Vorabversion oder Entwurf."; exit 1; }
+          {
+            echo "tag=v$ver"
+            echo "version=$ver"
+            echo "minor=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+            echo "name=ghcr.io/${GITHUB_REPOSITORY,,}"   # GHCR: nur Kleinbuchstaben
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.v.outputs.tag }}
+          persist-credentials: false
+
+      - name: Feste Schlüssel und Version im Checkout prüfen
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          for f in packaging/repo/kidctl-repo.fpr packaging/repo/kidctl-repo.asc packaging/windows/update-key.pub; do
+            [[ -s "$f" ]] || { echo "::error::$f fehlt im Tag – ohne festen Schlüssel kein Image."; exit 1; }
+          done
+          got=$(GNUPGHOME=$(mktemp -d) gpg --batch --with-colons --show-keys packaging/repo/kidctl-repo.asc | awk -F: '/^fpr:/ {print $10; exit}')
+          [[ "$got" == "$(tr -d ' \n' < packaging/repo/kidctl-repo.fpr)" ]] \
+            || { echo "::error::packaging/repo/kidctl-repo.asc passt nicht zu kidctl-repo.fpr."; exit 1; }
+          pkg=$(sed -n 's/^pkgver=\([^ ]*\).*/\1/p' packaging/arch/PKGBUILD)
+          [[ "$pkg" == "$VERSION" ]] || { echo "::error::PKGBUILD $pkg passt nicht zum Tag $VERSION."; exit 1; }
+
+      - name: Repo-Asset laden und SHA-256 prüfen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          d="$RUNNER_TEMP/asset"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -D "$d" \
+            -p "kidctl-repo-$VERSION.tar.zst" -p "kidctl-repo-$VERSION.tar.zst.sha256"
+          (cd "$d" && sha256sum -c "kidctl-repo-$VERSION.tar.zst.sha256")
+          mkdir -p build/repo
+          tar --zstd -xf "$d/kidctl-repo-$VERSION.tar.zst" -C build/repo --no-same-owner
+          du -sh build/repo
+
+      - name: Signaturen gegen die festen Anker prüfen
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends rpm > /dev/null   # rpmkeys für die Paketsignaturen
+          dev/verify-repo.sh build/repo "$VERSION"
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1   # v4.4.0
+        with:
+          platforms: arm64   # nur arm64 emulieren, der Runner ist amd64
+          cache-image: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069   # v4.4.1
+        with:
+          cache-binary: false
+
+      - name: amd64 bauen (lokal, zum Testen)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc   # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          build-contexts: repo=build/repo
+          platforms: linux/amd64
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: kidctl-smoke:amd64
+
+      - name: Smoke-Test Teil A (amd64)
+        run: dev/image-smoke.sh kidctl-smoke:amd64 --parts A --repo build/repo
+
+      - name: arm64 bauen (lokal, zum Testen)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc   # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          build-contexts: repo=build/repo
+          platforms: linux/arm64
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          tags: kidctl-smoke:arm64
+
+      - name: arm64 unter QEMU starten
+        run: dev/image-smoke.sh kidctl-smoke:arm64 --platform linux/arm64 --start-only
+
+      - name: Bei GHCR anmelden
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550   # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tags und Labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302   # v6.2.0
+        with:
+          images: ${{ steps.v.outputs.name }}
+          tags: |
+            type=raw,value=${{ steps.v.outputs.version }}
+            type=raw,value=${{ steps.v.outputs.minor }}
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=KidCTL
+            org.opencontainers.image.description=KidCTL server with signed agent packages (parental control for Linux and Windows)
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+            org.opencontainers.image.version=${{ steps.v.outputs.version }}
+
+      - name: Beide Plattformen bauen und pushen
+        id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc   # v7.4.0
+        with:
+          context: .
+          file: server/Dockerfile
+          build-contexts: repo=build/repo
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Herkunft attestieren
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8   # v4.2.2
+        with:
+          subject-name: ${{ steps.v.outputs.name }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      - name: Trivy installieren (Prüfsumme fest)
+        run: |
+          f="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSLo "$RUNNER_TEMP/$f" "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/${f}"
+          echo "${TRIVY_SHA256}  $RUNNER_TEMP/$f" | sha256sum -c --quiet
+          tar xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP" trivy
+
+      - name: Gepushtes Image scannen (HIGH/CRITICAL mit Fix)
+        env:
+          REF: ${{ steps.v.outputs.name }}@${{ steps.push.outputs.digest }}
+        run: |
+          # Funde nur nach Code Scanning (SARIF), nicht ins Log oder die Zusammenfassung
+          "$RUNNER_TEMP/trivy" image --quiet --scanners vuln --ignore-unfixed --severity HIGH,CRITICAL \
+            --format sarif -o trivy-release.sarif "$REF"
+          echo "Scan fertig."
+
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934   # v4.39.5
+        with:
+          sarif_file: trivy-release.sarif
+          category: trivy-release-image
+
+      - name: Ergebnis des Scans
+        run: |
+          n=$(jq '[.runs[].results[]] | length' trivy-release.sarif)
+          if [ "$n" -gt 0 ]; then
+            echo "Image ist veröffentlicht und attestiert, aber Trivy meldet behebbare Schwachstellen (HIGH/CRITICAL) – Details in Code Scanning (trivy-release-image); Patch-Release prüfen." >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Trivy: behebbare Schwachstellen HIGH/CRITICAL im veröffentlichten Image (Details in Code Scanning)."
+            exit 1
+          fi
+          echo "Trivy: keine behebbaren Schwachstellen HIGH/CRITICAL."

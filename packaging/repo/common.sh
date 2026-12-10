@@ -1,4 +1,6 @@
 # Gemeinsame Einstellungen der Repo-Skripte (wird per „source“ geladen).
+# Die Variablen nutzen die aufrufenden Skripte (SC2034).
+# shellcheck shell=bash disable=SC2034
 REPO_HOME="${KIDCTL_REPO_HOME:-$HOME/.local/share/kidctl-repo}"
 export GNUPGHOME="$REPO_HOME/gnupg"
 REPO_DIR="$REPO_HOME/repo"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 
 # Unterstützung (Sponsoring-Links): nur hier, nicht in Templates (KIDCTL_SUPPORT_LINKS)
@@ -65,6 +66,20 @@ class Settings:
     nintendo_interval: int = 60       # KIDCTL_NINTENDO_INTERVAL: Abruf je Familie in Sekunden (mindestens 60)
     support_links: bool = False       # KIDCTL_SUPPORT_LINKS: Links „kidCTL unterstützen“; Standard an bei single, aus bei saas
     channels: bool = True             # KIDCTL_CHANNELS: Benachrichtigungskanäle ntfy/Matrix/Webhook (app.channels)
+    image_repo: str = "/srv/repo"     # KIDCTL_IMAGE_REPO: signiertes Paket-Repo im fertigen Image (nur lesen)
+
+    def repo_dir(self) -> Path:
+        """Ausgeliefertes Paket-Repository: das eigene in ``<data>/repo``, sobald dort ``kidctl-repo.asc`` liegt,
+        sonst das aus dem Image (``/srv/repo``), sonst ``<data>/repo`` (leer). Nach ``/srv/repo`` wird nie
+        geschrieben."""
+        own = Path(self.data_dir) / "repo"
+        if (own / "kidctl-repo.asc").is_file():
+            return own
+        image = Path(self.image_repo)
+        return image if image.is_dir() else own
+
+    def repo_from_image(self) -> bool:
+        return self.repo_dir() != Path(self.data_dir) / "repo"
 
     @property
     def saas(self) -> bool:
@@ -202,6 +217,7 @@ def load_settings() -> Settings:
         nintendo_interval=max(60, int(os.environ.get("KIDCTL_NINTENDO_INTERVAL", "60") or 60)),
         support_links=_bool("KIDCTL_SUPPORT_LINKS", _mode() != "saas"),
         channels=_bool("KIDCTL_CHANNELS", True),
+        image_repo=os.environ.get("KIDCTL_IMAGE_REPO", "").strip() or "/srv/repo",
         trusted_proxies=_trusted_proxies(),
         admin_allow_nets=_admin_nets(),
         invoice_tax_mode=_tax_mode(),

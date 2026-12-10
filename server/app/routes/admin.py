@@ -624,7 +624,7 @@ def device_pair(request: Request, name: str = Form(...),
     db.commit()
     return render(request, "pair.html", code=code, name=name, expires_at=pc.expires_at,
                   base_url=settings.base_url, minutes=settings.pairing_code_minutes,
-                  installer=next(iter(versions.windows_installers()), None))
+                  installer=next(iter(versions.windows_installers()), None), source=versions.source())
 
 
 @router.get("/devices/{device_id}")

@@ -1,4 +1,10 @@
-# Package repository (pacman, APT, dnf/zypper)
+# Own package repository (optional)
+
+> [!NOTE]
+> **Not needed by most people:** the [prebuilt image](server.md#prebuilt-image-ghcr) already contains the packages
+> signed by kidCTL for pacman, APT, dnf/zypper and Windows, and the server serves them at `/repo/`. This page is for
+> advanced users who want to build the packages themselves and sign them with their own key. If `data/repo` contains
+> a `kidctl-repo.asc`, your own repository takes precedence over the packages from the image.
 
 The packages are built and signed **on your own computer** (Arch) – the Arch packages and, without
 `dpkg`, also the `.deb` packages including the APT repository under `repo/deb`; the private key never goes

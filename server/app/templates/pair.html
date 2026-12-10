@@ -28,6 +28,7 @@
       <h2>{{ _("Linux") }}</h2>
       <p>{{ _("Paketquelle einrichten und das Paket kidctl installieren ({link}), danach im Terminal ausführen:").format(link='<a href="https://kidctl.de/' ~ ('de/' if lang() == 'de' else '') ~ 'docs/child-linux/" target="_blank" rel="noopener">' ~ _("Anleitung") ~ '</a>') | safe }}</p>
       <pre>sudo kidctl enroll {{ base_url }} {{ code }}</pre>
+      {% include "_repo_source.html" %}
     </div>
   </div>
   <a href="/devices" class="btn secondary">{{ _("Zurück zu den Geräten") }}</a>

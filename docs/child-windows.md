@@ -9,8 +9,11 @@ Wargaming; further apps can be marked as "Game" in the web interface).
    Microsoft accounts. KidCTL never restricts administrators – the web interface reports assigned children with
    administrator rights under "Integrity".
 2. Web interface → "Devices" → "Add device" → note the pairing code.
-3. On the child's computer, as administrator, download `KidCTL-Setup-<version>.exe` from `https://kids.example.org/repo/windows/` (list of all versions)
-   and run it.
+3. On the child's computer, as administrator, download `KidCTL-Setup-<version>.exe` from your own server,
+   `https://<your-server>/repo/windows/` (here `https://kids.example.org/repo/windows/`, list of all versions), and
+   run it. With the [prebuilt image](server.md#prebuilt-image-ghcr) the installer is already there. The fingerprint
+   in the web interface applies to the Linux packages; the agent verifies Windows updates with a separate Ed25519 key
+   (see [Code signing](code-signing.md#who-signs-the-packages)).
 
    > [!NOTE]
    > The installer is not code-signed (yet): on first launch Windows SmartScreen shows

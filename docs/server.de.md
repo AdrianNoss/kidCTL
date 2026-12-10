@@ -1,5 +1,9 @@
 # Server
 
+> [!TIP]
+> Am schnellsten geht es mit dem fertigen Image: [Schnellstart in 5 Schritten](installation.de.md#schnellstart-in-5-schritten).
+> Diese Seite beschreibt alle Einstellungen und den Bau aus dem Quellcode.
+
 ## Code holen und Datenordner anlegen
 
 ```bash
@@ -10,7 +14,7 @@ sudo chown 10001:10001 data     # der Container läuft als Benutzer 10001
 ```
 
 `./data` enthält die Datenbankdateien von PostgreSQL (`data/postgres`, gehören dem Datenbank-Container), die
-täglichen Datenbank-Backups, Sperrlisten und das Paket-Repository (Pacman und APT).
+täglichen Datenbank-Backups, Sperrlisten und gegebenenfalls ein [eigenes Paket-Repository](package-repo.de.md).
 
 > [!IMPORTANT]
 > **Den Ordner extern sichern** – für die Datenbank zählen dabei die Backups in `data/backups`, nicht die
@@ -29,7 +33,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # Ausgabe als SE
 | `KIDCTL_MASTER_KEY` | Pflicht. Hauptschlüssel der Verschlüsselung (Namen, Chat, Protokoll, Statistik je Familie). Erzeugen mit `docker compose run --rm kidctl python -m app.cli master-key`. **Getrennt sichern** (Passwortmanager): ohne ihn sind die Daten auch aus Backups nicht wiederherstellbar. Nie ändern. |
 | `POSTGRES_PASSWORD` | Pflicht. Passwort der Datenbank, nur Buchstaben, Ziffern, `-` und `_` (z. B. `secrets.token_urlsafe(32)`). Die Datenbank läuft im Container `kidctl-db` und ist nur für den Server erreichbar. |
 | `BASE_URL` | Öffentliche Adresse, z. B. `https://kids.example.org` |
-| `KIDCTL_HOST`, `KIDCTL_NAME` | Nur für eine zweite Instanz auf demselben Rechner (z. B. Testinstanz in eigenem Ordner): Hostname für Traefik (Standard `app.kidctl.de`) und Präfix für Container-, Router- und Middleware-Namen (Standard `kidctl`, Datenbank `<Name>-db`). |
+| `KIDCTL_HOST`, `KIDCTL_NAME` | `KIDCTL_HOST`: eigene Subdomain für Traefik (Standard `app.kidctl.de`), statt `Host(…)` in `docker-compose.yml` zu ändern. `KIDCTL_NAME`: nur für eine zweite Instanz auf demselben Rechner (z. B. Testinstanz in eigenem Ordner), Präfix für Container-, Router- und Middleware-Namen (Standard `kidctl`, Datenbank `<Name>-db`). |
 | `KIDCTL_RELOCATE_TO` | Nur beim Server-Umzug: neue Adresse (`https://…`). Jeder Agent ab 0.33 wechselt dorthin, sobald der neue Server sein Geräte-Token anerkennt (gleiche Datenbank, gleicher `SECRET_KEY`); sonst bleibt er beim alten. Auf dem **alten** Server setzen, bis alle Geräte umgezogen sind. |
 | `KIDCTL_MODE` | `single` (Standard, eine Familie) oder `saas` (viele Familien; E-Mail ist Pflicht und ersetzt den Benutzernamen) |
 | `REGISTRATION` | Nur mit `KIDCTL_MODE=saas`: `invite` (Standard, Registrierung nur mit Einladungscode aus dem Verwaltungsbereich), `open` (jeder) oder `closed`. Braucht E-Mail-Versand (`SMTP_*`). Im Einzelbetrieb immer geschlossen. |
@@ -71,6 +75,66 @@ docker compose logs -f kidctl      # „Application startup complete“
 
 Test: `https://kids.example.org` zeigt die Anmeldeseite. Unter `https://kids.example.org/.well-known/security.txt`
 liefert der Server die Sicherheitskontakte (RFC 9116, siehe [Sicherheitsrichtlinie](../SECURITY.de.md)).
+
+## Fertiges Image (GHCR)
+
+Zu jedem stabilen Release gibt es ein fertiges Container-Image für `linux/amd64` und `linux/arm64`. Es enthält den
+Server **und** das signierte Paket-Repository dieser Version: Pacman, APT, RPM und den Windows-Installer. Der Server
+liefert es unter `https://kids.example.org/repo/` aus, die Kinderrechner installieren und aktualisieren also direkt
+vom eigenen Server. Wer die Pakete signiert und wie die Kinderrechner das prüfen:
+[Code-Signatur](code-signing.de.md#wer-signiert-die-pakete).
+
+| Tag | Bedeutung |
+|---|---|
+| `ghcr.io/adriannoss/kidctl:X.Y.Z` | feste Version (für den Betrieb empfohlen) |
+| `ghcr.io/adriannoss/kidctl:X.Y` | letzter Patch dieser Minor-Version |
+| `ghcr.io/adriannoss/kidctl:latest` | neuestes Release |
+
+> [!NOTE]
+> Ein Image gibt es erst ab dem ersten Release mit dieser Funktion. Meldet `docker pull` „denied“ oder „not found“,
+> ist das Image für diese Version (noch) nicht öffentlich – dann wie oben aus dem Quellcode bauen.
+> **arm64** ist bisher nur unter Emulation (QEMU) getestet, nicht auf echter ARM-Hardware (z. B. Raspberry Pi).
+
+**Einbinden:** `docker-compose.yml` baut standardmäßig lokal. Für das fertige Image die Zusatzdatei
+`docker-compose.image.yml` einbinden und die Version in `.env` **festnageln**. Das braucht Docker Compose ab 2.24
+(`docker compose version`), ältere Versionen kennen das dort genutzte `!reset` nicht.
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+```
+
+**Starten und aktualisieren:** Für ein Update nur `<Version>` in `.env` erhöhen, dann (ohne `--build`):
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Die Datenbank wird beim Start automatisch migriert. Das neue Image bringt die passenden Pakete für die
+Kinderrechner mit; sie kommen mit dem normalen Systemupdate bzw. dem Selbst-Update unter Windows an. Vorher kurz in
+den [Changelog](../CHANGELOG.de.md) schauen.
+
+**Herkunft prüfen:** Jedes Image ist von GitHub attestiert (ohne eigenen Schlüssel, über den Workflow
+`.github/workflows/image.yml` dieses Repositorys). Mit der [gh CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify oci://ghcr.io/adriannoss/kidctl:<Version> --repo AdrianNoss/kidCTL
+```
+
+Das Image wird erst gebaut, nachdem die Pakete signiert sind; der Workflow prüft vorher alle Signaturen gegen den
+fest hinterlegten Schlüssel und testet das Image (Start, Auslieferung, Installation auf Arch, Debian, Ubuntu, Fedora,
+openSUSE und Windows-Update). Eine Stückliste (SBOM) ist im Image hinterlegt.
+
+**Eigenes Repository:** Liegt in `data/repo` eine `kidctl-repo.asc`, liefert der Server dieses Repository statt der
+Pakete aus dem Image aus, ohne Neustart ([Eigenes Paket-Repository](package-repo.de.md)). Welche Quelle gilt, zeigt das
+WebUI beim Hinzufügen eines Geräts samt Fingerabdruck, der Verwaltungsbereich in der Kachel „Paketquelle“.
+
+In einem Fork veröffentlicht derselbe Workflow unter `ghcr.io/<euer-konto>/kidctl`; `KIDCTL_IMAGE` entsprechend
+setzen. Ein Image mit eigenem Repository baut `docker buildx build --build-context repo=<ordner> -f server/Dockerfile .`,
+ohne `--build-context repo=…` enthält es keine Pakete. Für Kubernetes genügt dasselbe Image; `DATABASE_URL`,
+`SECRET_KEY` und `KIDCTL_MASTER_KEY` kommen aus der Umgebung, und der Ordner `/data` (Backups, Sperrlisten, ggf.
+eigenes Paket-Repository) muss dauerhaft erhalten bleiben.
 
 ## Adresse wechseln
 

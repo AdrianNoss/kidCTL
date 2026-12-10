@@ -27,8 +27,9 @@ Verlängerungsanfragen.
 ## Architektur
 
 ### Server
-- Python/FastAPI, SQLite, Jinja2 (serverseitig gerendert), etwas JavaScript für Live-Chat/Push.
+- Python/FastAPI, PostgreSQL, Jinja2 (serverseitig gerendert), etwas JavaScript für Live-Chat/Push.
 - Docker Compose hinter dem bestehenden Traefik, öffentlich per HTTPS.
+- Fertiges Server-Image mit dem signierten Paket-Repository: siehe Abschnitt „Server-Image“.
 - PWA: Web-App-Manifest + Service Worker, Web Push (`pywebpush`, VAPID).
   - VAPID-Schlüssel aus `.env` (`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`),
     erzeugt per `python -m app.cli vapid-keys`. Ohne Schlüssel ist Push deaktiviert (Hinweis im WebUI).
@@ -859,6 +860,46 @@ Hinweis + Link.
   setzt nur Status/Fehler, nicht die 24-h-Uhr; Gruppen- und Datenänderung sowie „Erneut aktivieren“ setzen den Status
   zurück. Drosselzähler im Speicher (nach Neustart leer). Geheimnisfelder bleiben beim Bearbeiten leer (leer =
   behalten, Häkchen zum Entfernen).
+
+## Server-Image (entschieden 2026-12-10, Arbeitspaket „Fertiges Docker-Image mit Agenten“; umgesetzt 2026-12-10)
+
+Ziel: Self-Hoster brauchen nur Compose-Datei, `.env`, `docker compose pull` und `up -d`. Das Image enthält den Server
+**und** das von Adrian lokal signierte Paket-Repository (Pacman, APT, RPM, Windows-Installer); Kinderrechner
+installieren und aktualisieren direkt vom eigenen Server. Bau-Rechner und eigener Schlüssel sind optional
+(„Eigenes Paket-Repository“). Grundlage: externer PR #23 (Catriel Müller).
+
+| # | Entscheidung |
+|---|---|
+| D1 | PR #23 wird übernommen, die Folgeänderungen kommen im selben Release |
+| D2 | Das Image enthält das signierte Repo der jeweiligen Version (`/srv/repo`, nur lesen) |
+| D3 | Image-Bau per `on: release: published` (nach `kidctl-release.sh`), nicht beim CI-Paketbau |
+| D4 | Der Workflow prüft alle Signaturen gegen fest hinterlegte Schlüssel, sonst Abbruch |
+| D5 | Hat der Betreiber ein eigenes Repo in `<data>/repo` (mit `kidctl-repo.asc`), hat es Vorrang (kidctl.de ändert sich nicht) |
+| D6 | Image-Signatur ohne Schlüssel über GitHub-Attestierung (OIDC); Prüfbefehl in der Doku |
+| D7 | Nur stabile Releases bekommen ein Image (`X.Y.Z`, `X.Y`, `latest`); kein Image für den dev-Kanal |
+| D8 | Vor der Freigabe wird das Image vollständig getestet (`dev/image-smoke.sh`); ohne grünen Test kein Merge auf main |
+
+Umsetzung:
+
+- **Release-Asset:** `kidctl-release.sh` lädt `kidctl-repo-<ver>.tar.zst` + `.sha256` (Inhalt von `$REPO_DIR`) zum
+  Release hoch; fehlende Assets eines bestehenden Releases werden ergänzt, vorhandene nie ersetzt. Ab 300 MB nur
+  Dateien der aktuellen Version.
+- **Fester Schlüssel:** `packaging/repo/kidctl-repo.asc` + `kidctl-repo.fpr`
+  (`049DED50D025A2E36CDE1C6A7311C0B35F823184`), dazu `packaging/windows/update-key.pub`.
+- **Workflow** `.github/workflows/image.yml` (Environment `release`): Asset laden und SHA-256 prüfen →
+  `dev/verify-repo.sh` → amd64 bauen + Smoke-Test → arm64 unter QEMU starten → Push amd64/arm64 (SBOM,
+  `provenance: mode=max`) → `attest-build-provenance` → Trivy. Der Job `image` aus PR #23 in `release.yml` entfällt.
+- **Server:** `settings.repo_dir()` (eigenes Repo → `/srv/repo` → `<data>/repo`), Fingerabdruck und Quelle auf
+  `/repo/` und der Kopplungsseite, Kachel „Paketquelle“ in `/admin`.
+- **Compose:** `docker-compose.image.yml` (aus PR #23) mit `KIDCTL_IMAGE`; braucht Compose ≥ 2.24 (`!reset`).
+  `docker-compose.yml` baut weiter lokal.
+- **Doku:** Schnellstart in 5 Schritten (`docs/installation*`), „Fertiges Image“ (`docs/server*`), „Eigenes
+  Paket-Repository (optional)“ (`docs/package-repo*`), „Wer signiert die Pakete?“ (`docs/code-signing*`).
+- **Freigabe (Adrian):** Release wie gewohnt, Environment `release` für den Image-Workflow freigeben, GHCR-Paket
+  `kidctl` nach dem ersten Push einmalig auf „public“; danach Test des gezogenen Images (Stufe 5E,
+  `dev/RELEASE_CHECKLIST.md`).
+- Restrisiko: arm64 nur unter QEMU getestet, nicht auf ARM-Hardware (in der Doku vermerkt). Self-Hoster vertrauen
+  Adrians Schlüssel; offen dokumentiert, eigenes Repository bleibt möglich.
 
 ## Unterstützung (Sponsoring-Links) (entschieden 2026-12-05, Ziel 0.51)
 
@@ -2077,15 +2118,18 @@ Ziel: vertraulicher, klarer Meldeweg für Sicherheitslücken statt öffentlicher
   semantisch: `1.x` neue Funktionen ohne Bruch, `2.0` nur bei bewusstem Bruch.
 - **Neue Funktionen nur noch aus der Roadmap.** Neue Ideen landen als Roadmap-Kandidat (`status: idea` in
   `website/data/roadmap.yaml`, nicht angezeigt) und werden einmal pro Quartal per /grill-me priorisiert.
+- **Ausnahme 0.53 (2026-12-10, Entscheidung Adrian):** Das Server-Image (Roadmap `server-image`) erscheint als
+  Funktions-Release 0.53.0 außerhalb des Quartalsfensters und ohne zweiwöchigen Feature-Freeze; die Quartals-Releases
+  rücken um eine Nummer weiter (Q1 2027 → 0.54, Q2 2027 → 0.55).
 - Öffentlich nur Zielquartale („Ziel: Q1 2027“, mit dem Hinweis „Ziele, keine Zusagen“), nie feste Daten.
 
 ### Fahrplan (Zielquartale, Verschiebung erlaubt)
 
 | Zeitraum | Phase | Inhalt | Ergebnis |
 |---|---|---|---|
-| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; Roadmap und Releaseplan öffentlich |
-| Q1 2027 | Härtung + Funktions-Release 0.53 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.53 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.53 (Ende Q1) |
-| Q2 2027 | Praxis + Funktions-Release 0.54 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.54 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.54 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
+| Dez 2026 | Aufräumen | 0.52 als letztes Release alter Art; Arbeitspaket A–G, Sicherheits-Tiefenscan (Teil F) starten, Release-Regeln einführen | 0.52; 0.53 (Server-Image, Ausnahme, s. u.); Roadmap und Releaseplan öffentlich |
+| Q1 2027 | Härtung + Funktions-Release 0.54 | Tiefenscan fertig und Erstlauf ausgewertet; Audit; Bedrohungsmodell „Server übernommen“ (Abschnitt im Threat Model + Tests: Policy-Felder dürfen am Agenten nichts ausführen); monatlicher Wiederherstellungstest (Dump → Wegwerf-Instanz → Login + Entschlüsselung); Kanal „stabil/dev“; Funktionen 0.54 (Familienpause, KI-Kategorie, Altersvorlagen) | 0.54 (Ende Q1) |
+| Q2 2027 | Praxis + Funktions-Release 0.55 | 3–5 Testfamilien auf echter Hardware (Win 10/11 Home/Pro, lokales + Microsoft-Konto, Arch/Ubuntu/Mint, Fedora/openSUSE), Feedback per Ticket; Diagnose-Export für Support-Tickets (vom Elternteil ausgelöst, vorher lesbar); Funktionen 0.55 (Lernzeit, Admin-Alarm, Ende-Aktion) | 0.55 (Ende Q2); alle „nicht auf echter Hardware getestet“-Vermerke abgearbeitet |
 | Q3 2027 | Stabilisierung → 1.0 | keine neuen Funktionen; 1.0-Kriterien abarbeiten; Doku/Wiki vollständig; externe Prüfung (Pentest), falls Budget | 1.0 RC (Mitte Q3), 1.0 (Ende Q3) |
 | Q4 2027 | Gehostete Variante (wenn UG steht) + 1.1 | Öffnung für fremde Familien nur bei erfüllten Voraussetzungen (Recht, Steuern, Versicherung, Kapazität); danach wieder 1 Funktions-Release pro Quartal | 1.1 (Ende Q4) |
 | ab 2028 | Regelbetrieb | 1 Funktions-Release pro Quartal, Fixes nach Bedarf | 1.2, 1.3, … |
@@ -2142,7 +2186,7 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 - **Einstellungen neu ordnen** (Roadmap `settings-layout`): entschieden 2026-12-01, siehe „Einstellungen neu
   ordnen“ (Ziel 0.51).
 
-**Etappe 0.53 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
+**Etappe 0.54 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
 Teil B; Details je Funktion per /grill-me vor dem Bau):**
 - **Familienpause** (Roadmap `family-pause`): „Jetzt sperren“ für alle Kinder gleichzeitig, mit Dauer (30 min, 1 h,
   bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf.
@@ -2151,7 +2195,7 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
 - **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
   Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
 
-**Etappe 0.54 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
+**Etappe 0.55 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
 /grill-me vor dem Bau):**
 - **Lernzeit** (Roadmap `study-time`): planbare Zeiten (z. B. Mo–Fr 15–16 Uhr), in denen nur Lernprogramme und
   Lern-Websites laufen; berücksichtigt Ferien/Feiertage. Ersetzt die Idee „Lernmodus auf Knopfdruck“.
@@ -2162,9 +2206,10 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
 
 Herkunft der Ideen (Recherche 2026-12-07): Familienpause und KI-Kategorie nach Qustodio, Lernzeit nach Google Family
 Link („School time“), Altersvorlagen und Admin-Hinweis nach Apple Screen Time, Ende-Aktion nach Timekpr-nExT. Die
-Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint.
+Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten Rhythmus erscheint, und seit
+2026-12-10 um ein weiteres, weil das Server-Image als 0.53 vorgezogen wurde.
 
-**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.54), lokale API für Home Assistant, eigene
+**Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.55), lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
 
 ## „Zählt nicht“-Programme (entschieden 2026-11-25, umgesetzt 2026-11-25)
@@ -4810,6 +4855,108 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   abzubrechen – vorher musste das Release alles neu holen und signieren. Eine SSH-Verbindung (ControlMaster, 5 min) für alle
   Versuche, die Passphrase also nur einmal. Ohne Terminal: Abbruch mit Hinweis auf den Befehl. Getestet: mit SSH-Attrappe,
   die beim ersten Aufruf scheitert (Nachfrage, zweiter Versuch überträgt), und ohne Terminal (Abbruch mit Hinweis).
+- 2026-12-09: Server-Image für GHCR im Release-Workflow `release.yml` (Job „image“): bei jedem Release (Tag oder
+  main mit neuer Version; ein Start von Hand nur auf `main` oder einem Release-Tag, erst nach der Release-Sperre und
+  der Freigabe des Environments `release`) ein Image für `linux/amd64` und `linux/arm64` (QEMU/Buildx, ohne
+  GHA-Cache) nach `ghcr.io/<owner>/kidctl`, Tags `<Version>`, `<Minor>` und `latest`, mit OCI-Labels und
+  Build-Provenienz. Das veröffentlichte Image ist optional: `docker-compose.yml` baut standardmäßig lokal, die
+  Zusatzdatei `docker-compose.image.yml` bindet es über `KIDCTL_IMAGE` ein (Standard `latest`); `docs/server.md`
+  (DE/EN) und Changelog ergänzt. Die Sichtbarkeit des GHCR-Pakets stellt GitHub nicht automatisch ein – nach dem
+  ersten Push einmalig von Hand auf „public“. Getestet: Image-Bau amd64 lokal; für arm64 Basis-Image-Manifest,
+  PGDG-`postgresql-client-17` und aarch64-Räder aller Pakete geprüft (nur `http-ece` aus Quelltext, reines Python);
+  der arm64-Bau selbst ist lokal nicht gelaufen (kein QEMU). Dazu actionlint und zizmor ohne Fund,
+  `docker compose config` mit und ohne Zusatzdatei, Doku-Parität.
 - 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
   externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
   Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
+  **Richtigstellung 2026-12-10:** überholt – der PR wurde auf `dev` übernommen (D1) und das Server-Image mit dem
+  signierten Repo noch im selben Release umgesetzt, nicht erst im nächsten Quartal (Abschnitt „Server-Image“).
+- 2026-12-10: Server-Image Stufen 1–2. `kidctl-release.sh` erzeugt nach dem Veröffentlichen
+  `kidctl-repo-<ver>.tar.zst` aus dem Inhalt von `$REPO_DIR` (Pacman samt Symlinks `kidctl.db`/`kidctl.files`, `deb/`,
+  `rpm/`, `windows/` mit `latest.json` + Signatur, `kidctl-repo.asc`, `kidctl-repo-client.sh`; feste Reihenfolge,
+  Besitzer 0:0) und `.sha256` unter `$REPO_HOME/release-assets/` und lädt beide mit dem Installer als Release-Assets
+  hoch; gibt es das Release schon, werden nur fehlende Assets ergänzt, vorhandene nie ersetzt. Ab 300 MB nur Dateien
+  der aktuellen Version (ältere Installer/Pakete fallen weg, kein Index zeigt auf sie). Gemessen mit den Artefakten von
+  Lauf 48378360561 (0.52.1): **41,4 MB** (39,5 MiB, davon 39,2 MB Windows-Installer) – Grenze nicht erreicht.
+  Fest hinterlegter Schlüssel `packaging/repo/kidctl-repo.asc`/`.fpr` mit Test `dev/tests/test_repo_key.py`
+  (überspringt sich ohne die Dateien). Getestet: `bash -n`; Dry-Run und `--apply` mit Wegwerf-GPG- und Ed25519-Schlüssel
+  (eigener `KIDCTL_REPO_HOME`), `gh`-Attrappe und lokalem rsync-Ziel – neues Release (3 Assets), bestehendes Release
+  ohne Archiv (nur die 2 fehlenden ergänzt), alles vorhanden (übersprungen), Grenze per `KIDCTL_ARCHIVE_MAX_MB=20`
+  (älterer Installer fällt weg, `latest.json` zeigt auf enthaltene Datei); Archiv = Server-Inhalt, `sha256sum -c` und
+  alle GPG-Signaturen gültig. `shellcheck` lokal nicht installiert, steht aus.
+- 2026-12-10: Server-Image, Stufe 4 (Server): Der Server liefert das Paket-Repo aus dem fertigen Image aus.
+  `settings.repo_dir()` (`server/app/config.py`) wählt `<data>/repo`, wenn dort `kidctl-repo.asc` liegt (eigenes Repo
+  hat Vorrang, D5), sonst das Image-Repo (`KIDCTL_IMAGE_REPO`, Standard `/srv/repo`, nur lesen), sonst `<data>/repo`.
+  Genutzt vom Mount `/repo` (je Anfrage neu bestimmt, eigenes Repo gilt ohne Neustart), den Seiten `/repo/` und
+  `/repo/windows/` und „Agent veraltet“ (`versions.py`); `mkdir` nur für `<data>/repo`. Download-Seite und
+  Kopplungsseite zeigen den Fingerabdruck aus der aktiven `kidctl-repo.asc` (OpenPGP v4/v5/v6, ohne gpg berechnet) mit
+  „Pakete signiert von kidCTL (Adrian Noss)“ bzw. „… vom Betreiber dieses Servers (eigenes Repository)“; `/admin` hat
+  die Kachel „Paketquelle: Image (Version X) / eigenes Repository / keine“. Getestet (`tests/test_repo_source.py`): alle
+  drei Fälle von `repo_dir()`, Env-Variable, Versionserkennung aus dem Image-Repo, Vorrang und Auslieferung des eigenen
+  Repos ohne Neustart (Image-Ordner schreibgeschützt, danach unverändert), Fingerabdruck gegen `gpg --fingerprint`
+  (Ed25519, zusätzlich RSA von Hand), Anzeige DE/EN auf `/repo/` und der Kopplungsseite, Admin-Kachel mit Rolle Admin
+  und Support; volle Server-Suite (593) gegen PostgreSQL; Design-Review (`admin`, `devices`) und Kopplungsseite mit
+  Test-Repo. Die Doku-Bilder (`docs/img`, Motiv `pair`) zeigen den Fingerabdruck erst, wenn der echte Schlüssel im
+  Repo liegt (Stufe 2/6) – kein Test-Fingerabdruck in Bildern.
+- 2026-12-10: Server-Image Stufen 3 und 5: neuer Workflow `.github/workflows/image.yml` (Auslöser `release: published`
+  ohne Vorabversion und `workflow_dispatch` mit `tag`, Environment `release`, `permissions` nur am Job): Asset
+  `kidctl-repo-<ver>.tar.zst` + SHA-256 laden → `dev/verify-repo.sh` gegen die festen Anker
+  (`packaging/repo/kidctl-repo.fpr`, `packaging/windows/update-key.pub`; ohne Anker Abbruch, Testanker per
+  `KIDCTL_TEST_*` nur außerhalb von GitHub Actions) → amd64 mit `--load` + `dev/image-smoke.sh` Teil A → arm64 unter
+  QEMU starten → beide Plattformen pushen (SBOM, `provenance: mode=max`) → `attest-build-provenance` → Trivy auf den
+  Digest (HIGH/CRITICAL mit Fix → rot, Funde nur in Code Scanning). Job `image` aus `release.yml` entfernt (keine
+  Image-Lücke vor der Signatur mehr). Dockerfile: Repo als eigener Build-Kontext `repo` (`--build-context
+  repo=build/repo`), nach `/srv/repo` kopiert, root-eigen, nur lesbar; ohne Kontext kein `/srv/repo` (lokaler Bau wie
+  bisher); `.dockerignore` schließt `build/` aus dem Haupt-Kontext aus. Abweichung vom Arbeitspaket: Smoke-Test startet
+  die Container direkt (gemeinsamer Netz-Namespace, Einstellungen wie `docker-compose.yml`) statt über Compose – geht
+  so mit docker und rootless podman gleich.
+  Getestet (lokal, podman 6.2.1, Wegwerf-Schlüssel, nichts gegen app/dev.kidctl.de oder kids.nossco.de, kein Push):
+  - Repo: `kidctl-release.sh --apply` mit `gh`-Attrappe auf Lauf 48378360561 (`kidctl-repo-build.sh --ci`, eigener
+    `GNUPGHOME`), Asset 41 408 257 Bytes, `sha256sum -c` ok.
+  - `dev/verify-repo.sh <repo> 0.52.1` mit Testankern: alle Signaturen (pacman-DB/-Files, 3 Pakete, InRelease,
+    Release.gpg, repomd.xml.asc, 4 RPM) und Indizes ok. Abbrüche geprüft: Byte in .pkg/.deb/.rpm/.exe geändert,
+    latest.json verändert, InRelease verändert, Symlink nach `/etc/passwd`, fehlende .rpm, falscher Fingerabdruck,
+    falsche Version, `KIDCTL_TEST_*` mit `GITHUB_ACTIONS=true`, echter Anker gegen Test-Repo, `.fpr` fehlt → je Exit 1.
+  - Image: `podman build --build-context repo=… -f server/Dockerfile .` 437 MB entpackt, 155 MB als zstd-Archiv
+    (ohne Repo 396 MB / 114 MB). `/srv/repo` root, `r--`, Schreibversuch als UID 10001 abgelehnt. Bau ohne Repo: kein
+    `/srv/repo`.
+  - `dev/image-smoke.sh localhost/kidctl:smoke --parts ABC --old-image localhost/kidctl:0.52.0 --repo … --fpr …
+    --update-key …`: 0 Fehler in 59 s. A: UID 10001, CapEff 0, NoNewPrivs 1, Migrationen, `/login` und
+    `security.txt` 200, 9 Repo-Dateien byte-gleich mit dem Asset (inkl. Symlink `kidctl.db`, Installer), Server meldet
+    Paketquelle Image + 0.52.1 für Linux und Windows, `/repo/` zeigt den Fingerabdruck. B: archlinux (`pacman -Swdd`,
+    Integritätsprüfung, falscher Fingerabdruck abgelehnt), ubuntu:24.04 und debian:12 (`apt-get update` über InRelease,
+    `apt-get download`), fedora:latest und opensuse/tumbleweed (`makecache`/`refresh` mit repo_gpgcheck,
+    `download`, `rpm -K` „signatures OK“), Windows über `Updater.run` des Agenten (gültig, verändertes Byte in
+    latest.json → „Signatur ungültig“). C: eigener Schlüssel in `./data/repo` hat ohne Neustart Vorrang (Fingerabdruck
+    auf `/repo/`, Image-Repo nicht mehr ausgeliefert), nach Entfernen wieder Image-Repo; Upgrade 0.52.0 → 0.52.1 auf
+    derselben DB, Eltern-Account erhalten.
+  - arm64 unter QEMU (qemu-user-static 11.1.4): Bau 6 min, 483 MB entpackt, `uname -m` aarch64;
+    `dev/image-smoke.sh localhost/kidctl:smoke-arm64 --platform linux/arm64 --parts AC …`: 0 Fehler in 38 s (Start
+    ≈30 s unter Emulation). Nur emuliert, kein Test auf ARM-Hardware.
+  - Funde nur im Test: Container-Images von Arch (Schlüsselbund nicht initialisiert) und Tumbleweed (ohne awk/find)
+    brauchen Vorbereitung; echte Systeme haben beides. `actionlint` 1.7.12 und `zizmor` 1.33.1 `--persona regular`
+    ohne Fund (ganzes `.github/`, 44 unterdrückt), `shellcheck` ohne Fund.
+- 2026-12-10: Server-Image Stufen 6 und 7 (Doku, Website, Abschluss). Neuer Abschnitt „Server-Image“ mit D1–D8
+  ersetzt die Server-Zeile aus PR #23; Server-Zeile „SQLite“ → PostgreSQL; Eintrag vom 2026-12-09 (PR zurückgegeben,
+  nächstes Quartal) richtiggestellt. Doku DE/EN: Schnellstart in 5 Schritten (`installation`, Bau-Rechner nur für ein
+  eigenes Repository), `server` „Fertiges Image“ (Agenten enthalten, Update = `pull` + `up -d`, Version festnageln,
+  Compose ≥ 2.24, `gh attestation verify`, Hinweis „arm64 ohne Test auf Hardware“, falscher Satz zur Sichtbarkeit
+  entfernt – öffentlich erst nach der Freigabe in GHCR), `package-repo` → „Eigenes Paket-Repository (optional)“ mit
+  Hinweiskasten, `child-linux`/`child-windows` mit Adresse des eigenen Servers und Fingerabdruck, `code-signing`
+  „Wer signiert die Pakete?“ mit Fingerabdruck, `updates`; `KIDCTL_HOST` als eigene Subdomain dokumentiert. README
+  DE/EN Schnellstart und Funktionsliste; Website: Teaser „In 5 Minuten startklar“ im Abschnitt Installieren,
+  Schnellstart-Karte mit Image, Fingerabdruck unter „Datenschutz & Sicherheit“, Funktion „Fertiges Server-Image“,
+  Roadmap `server-image` → done (ohne Version, setzt Adrian beim Release); News als Entwurf. CHANGELOG `Unreleased`
+  neu formuliert mit Dank an Catriel Müller. `CLAUDE.md`-Regel zum Smoke-Test, `dev/RELEASE_CHECKLIST.md` um
+  Image-Workflow, Freigabe, GHCR „public“ und Stufe 5E ergänzt; Doku-Bild „pair“ mit dem echten Schlüssel neu.
+  Fingerabdruck in der Liste „Datenschutz & Sicherheit“ bricht auf dem Handy um (`.checklist code`, sonst 26 px
+  Überlauf bei 375 px). Getestet: `dev/check_docs_parity.py` (26 Paare), `hugo --minify` ohne Warnung (News-Entwurf
+  nicht im Build), Pagefind 1.6.0 findet DE „Docker“ (9), „Image“ (12), „Schnellstart“ (4, Installation zuerst) und EN
+  „Docker“ (9), „Image“ (14), „Quick start“ (5, Installation zuerst); Anker aller neuen Links im gebauten Wiki
+  vorhanden; Startseite DE/EN bei 375 px ohne Überlauf; `dev/screenshots.py --only pair` mit
+  `KIDCTL_IMAGE_REPO` auf einem Ordner mit `packaging/repo/kidctl-repo.asc` zeigt den echten Fingerabdruck.
+- 2026-12-10: Version 0.53.0 (Release-PR dev → main): Server-Image als Funktions-Release außerhalb des
+  Quartalsfensters (Ausnahme laut Adrian, im Releaseplan vermerkt). Roadmap `server-image` → Version 0.53; geplante
+  Etappen um eins verschoben (Familienpause/KI/Altersvorlagen/Härtung → 0.54, Lernzeit/Admin-Alarm/Ende-Aktion/
+  Praxistest → 0.55), Fahrplan und Ausblick-News angepasst. CHANGELOG `0.53.0 – 2026-12-10`, Release Notes, News
+  „Version 0.53“ (DE/EN) veröffentlicht. Getestet: Versions-/Release-Notes-Tests, Doku-Parität, `hugo --minify`.
