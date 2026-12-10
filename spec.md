@@ -4824,3 +4824,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   PGDG-`postgresql-client-17` und aarch64-Räder aller Pakete geprüft (nur `http-ece` aus Quelltext, reines Python);
   der arm64-Bau selbst ist lokal nicht gelaufen (kein QEMU). Dazu actionlint und zizmor ohne Fund,
   `docker compose config` mit und ohne Zusatzdatei, Doku-Parität.
+- 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
+  externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
+  Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
