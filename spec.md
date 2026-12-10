@@ -4960,3 +4960,17 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Etappen um eins verschoben (Familienpause/KI/Altersvorlagen/Härtung → 0.54, Lernzeit/Admin-Alarm/Ende-Aktion/
   Praxistest → 0.55), Fahrplan und Ausblick-News angepasst. CHANGELOG `0.53.0 – 2026-12-10`, Release Notes, News
   „Version 0.53“ (DE/EN) veröffentlicht. Getestet: Versions-/Release-Notes-Tests, Doku-Parität, `hugo --minify`.
+- 2026-12-10: Server-Image Stufe 5E: Das veröffentlichte Image `ghcr.io/adriannoss/kidctl:0.53.0` wurde lokal mit
+  podman getestet (Index `sha256:dabc5b22…0931`, Lauf 48654484790). Ergebnis: alles bestanden, 0 Fehler.
+  Getestet:
+  - **Pull ohne GHCR-Login:** amd64 und arm64 je etwa 20 s; `0.53`/`latest` liefern denselben Digest; Download
+    207 MB, entpackt 477/522 MB.
+  - **Attestierung:** `gh attestation verify … --repo AdrianNoss/kidCTL` ok (SLSA v1, Signer
+    `image.yml@refs/tags/v0.53.0`); mit falschem Repo abgelehnt.
+  - **Release-Asset:** SHA-256 ok; `dev/verify-repo.sh` mit den festen Ankern ok (alle Signaturen, Indizes, Windows).
+  - **Smoke-Test Teile A+B mit festen Ankern (amd64):** 0 Fehler in 54 s, alle 5 Distros und der Windows-Updater;
+    A2 zusätzlich gegen das Asset (9/9 identisch).
+  - **`/srv/repo` im Image:** root und nur lesbar.
+  - **arm64 `--start-only` unter QEMU:** 0 Fehler in 36 s (`aarch64`).
+
+  Protokoll: `dev/planung/2026-12-10-server-image-stufe-5e.md`.
