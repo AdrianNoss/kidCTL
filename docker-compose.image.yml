@@ -1,0 +1,8 @@
+# Veröffentlichtes Release-Image statt lokalem Bau (Anleitung: docs/server.md, „Fertiges Image (GHCR)“).
+# Einbinden per .env: COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+# Version festnageln:  KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version> (Standard: latest)
+services:
+  kidctl:
+    image: ${KIDCTL_IMAGE:-ghcr.io/adriannoss/kidctl:latest}
+    # `build` aus docker-compose.yml entfernen, damit beim Start nicht gebaut wird (!reset ab Compose 2.24)
+    build: !reset null

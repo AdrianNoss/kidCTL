@@ -6,6 +6,11 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+### Features
+
+- **Server:** Published container image for `linux/amd64` and `linux/arm64` on every release
+  (`ghcr.io/adriannoss/kidctl`); Docker Compose can pull it via `docker-compose.image.yml` instead of building locally.
+
 ## 0.52.1 – 2026-12-09
 
 ### Fixes
