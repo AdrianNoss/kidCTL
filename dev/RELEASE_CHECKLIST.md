@@ -20,6 +20,8 @@ Bei einem Sicherheits-Fix gelten nur die mit **(immer)** markierten Punkte – n
 - [ ] Upgrade von der Vorversion getestet (Server und mindestens ein Linux- und ein Windows-Kinderrechner)
 - [ ] VM-Test Linux (`dev/vm/`: Arch, Debian/Ubuntu, Fedora/openSUSE je nach Änderung) und Windows
 - [ ] Vorab-Stand auf `dev.kidctl.de` von Adrian abgenommen
+- [ ] Bei Änderungen an Dockerfile, `image.yml`, `kidctl-release.sh` oder Repo-Pfaden: `dev/image-smoke.sh` grün
+      (lokal mit Wegwerfschlüssel, Stufe 5D) **(immer)**
 
 ## Texte und Doku
 
@@ -37,4 +39,12 @@ Bei einem Sicherheits-Fix gelten nur die mit **(immer)** markierten Punkte – n
 
 - [ ] `dev` per Pull Request nach `main` (bzw. Sicherheits-Fix per PR nach `main`, danach nach `dev`) **(immer)**
 - [ ] `packaging/repo/kidctl-release.sh` erst als Probelauf, dann `--apply` **(immer)**
+- [ ] Image-Workflow `image.yml` abwarten (startet mit dem veröffentlichten Release) und das Environment `release`
+      freigeben; Lauf grün (Signaturprüfung, Smoke-Test, Push, Attestierung, Trivy) **(immer)**
+- [ ] Nur beim ersten Image: GHCR-Paket `kidctl` in den Paket-Einstellungen auf **public** stellen und mit dem
+      Repository verknüpfen
+- [ ] Gezogenes Image prüfen (Stufe 5E, Claude Code): `docker pull ghcr.io/adriannoss/kidctl:<ver>` ohne Login
+      (amd64 und arm64), `gh attestation verify oci://ghcr.io/adriannoss/kidctl:<ver> --repo AdrianNoss/kidCTL`,
+      `dev/image-smoke.sh ghcr.io/adriannoss/kidctl:<ver> --parts AB`; Ergebnis in `dev/planung/`. Bei Fehler:
+      Release-Hinweis, `latest` zurück auf die Vorversion, Fix als Patch **(immer)**
 - [ ] Prod-Server aktualisiert, Projektseite zeigt die neue Version **(immer)**

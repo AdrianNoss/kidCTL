@@ -91,8 +91,10 @@ child's computer the language of the desktop session is used.
   - Parent sign-in only with TOTP (or a passkey), rate limiting, CSRF protection.
   - Names, chat, activity log, statistics and email addresses are stored encrypted on the server (one key
     per family).
-  - Signed package repository for updates (pacman and APT); the Windows agent updates itself
+  - Signed package repository for updates (pacman, APT and RPM); the Windows agent updates itself
     (Ed25519-signed). Parents start the update per device with a button in the web interface.
+  - Prebuilt server image (amd64, arm64) with the signed packages for all child computers: the child computers
+    install and update directly from your own server, no build computer of your own needed.
 
 ## Architecture
 
@@ -128,15 +130,23 @@ Source code: <https://github.com/AdrianNoss/kidCTL>
 
 Guides: **[wiki](https://kidctl.de/docs/)** (source: [`docs/`](docs/installation.md)).
 Step by step in the **[installation guide](https://kidctl.de/docs/installation/)**:
-server, package repository, child computers and web interface. Short version:
+server, child computers and web interface.
+
+### Quick start
+
+The server comes as a prebuilt image (`ghcr.io/adriannoss/kidctl`, amd64 and arm64) with the packages signed by
+kidCTL for all child computers – no build of your own, no key of your own. Requirement: Docker Compose 2.24 or later
+and Traefik. The 5 steps in detail: **[Quick start](https://kidctl.de/docs/installation/#quick-start-in-5-steps)**.
 
 ```bash
-# Server
-cp .env.example .env            # set SECRET_KEY, BASE_URL; Traefik network in docker-compose.yml
-docker compose up -d --build
+# Server: fetch docker-compose.yml, docker-compose.image.yml and .env.example, fill in .env
+# (SECRET_KEY, KIDCTL_MASTER_KEY, POSTGRES_PASSWORD, BASE_URL, KIDCTL_HOST), plus in .env:
+COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+docker compose pull && docker compose up -d
 docker compose exec kidctl python -m app.cli create-parent
 
-# Child's computer (after setting up the repository)
+# Child's computer (set up the repository from your own server: kidctl-repo-client.sh, see wiki)
 sudo pacman -S kidctl kidctl-plasma   # or kidctl-gnome (both if both desktops are installed)
 sudo apt install kidctl kidctl-gnome  # Debian/Ubuntu (or kidctl-plasma)
 sudo dnf install kidctl               # Fedora

@@ -27,11 +27,9 @@ Verlängerungsanfragen.
 ## Architektur
 
 ### Server
-- Python/FastAPI, SQLite, Jinja2 (serverseitig gerendert), etwas JavaScript für Live-Chat/Push.
+- Python/FastAPI, PostgreSQL, Jinja2 (serverseitig gerendert), etwas JavaScript für Live-Chat/Push.
 - Docker Compose hinter dem bestehenden Traefik, öffentlich per HTTPS.
-- Bei jedem Release zusätzlich ein veröffentlichtes Container-Image für `linux/amd64` und `linux/arm64`
-  (GitHub Container Registry, `ghcr.io/<owner>/kidctl`); `docker-compose.image.yml` bindet es optional über
-  `KIDCTL_IMAGE` ein, `docker-compose.yml` baut standardmäßig lokal (`docs/server.md`).
+- Fertiges Server-Image mit dem signierten Paket-Repository: siehe Abschnitt „Server-Image“.
 - PWA: Web-App-Manifest + Service Worker, Web Push (`pywebpush`, VAPID).
   - VAPID-Schlüssel aus `.env` (`VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT`),
     erzeugt per `python -m app.cli vapid-keys`. Ohne Schlüssel ist Push deaktiviert (Hinweis im WebUI).
@@ -862,6 +860,46 @@ Hinweis + Link.
   setzt nur Status/Fehler, nicht die 24-h-Uhr; Gruppen- und Datenänderung sowie „Erneut aktivieren“ setzen den Status
   zurück. Drosselzähler im Speicher (nach Neustart leer). Geheimnisfelder bleiben beim Bearbeiten leer (leer =
   behalten, Häkchen zum Entfernen).
+
+## Server-Image (entschieden 2026-12-10, Arbeitspaket „Fertiges Docker-Image mit Agenten“; umgesetzt 2026-12-10)
+
+Ziel: Self-Hoster brauchen nur Compose-Datei, `.env`, `docker compose pull` und `up -d`. Das Image enthält den Server
+**und** das von Adrian lokal signierte Paket-Repository (Pacman, APT, RPM, Windows-Installer); Kinderrechner
+installieren und aktualisieren direkt vom eigenen Server. Bau-Rechner und eigener Schlüssel sind optional
+(„Eigenes Paket-Repository“). Grundlage: externer PR #23 (Catriel Müller).
+
+| # | Entscheidung |
+|---|---|
+| D1 | PR #23 wird übernommen, die Folgeänderungen kommen im selben Release |
+| D2 | Das Image enthält das signierte Repo der jeweiligen Version (`/srv/repo`, nur lesen) |
+| D3 | Image-Bau per `on: release: published` (nach `kidctl-release.sh`), nicht beim CI-Paketbau |
+| D4 | Der Workflow prüft alle Signaturen gegen fest hinterlegte Schlüssel, sonst Abbruch |
+| D5 | Hat der Betreiber ein eigenes Repo in `<data>/repo` (mit `kidctl-repo.asc`), hat es Vorrang (kidctl.de ändert sich nicht) |
+| D6 | Image-Signatur ohne Schlüssel über GitHub-Attestierung (OIDC); Prüfbefehl in der Doku |
+| D7 | Nur stabile Releases bekommen ein Image (`X.Y.Z`, `X.Y`, `latest`); kein Image für den dev-Kanal |
+| D8 | Vor der Freigabe wird das Image vollständig getestet (`dev/image-smoke.sh`); ohne grünen Test kein Merge auf main |
+
+Umsetzung:
+
+- **Release-Asset:** `kidctl-release.sh` lädt `kidctl-repo-<ver>.tar.zst` + `.sha256` (Inhalt von `$REPO_DIR`) zum
+  Release hoch; fehlende Assets eines bestehenden Releases werden ergänzt, vorhandene nie ersetzt. Ab 300 MB nur
+  Dateien der aktuellen Version.
+- **Fester Schlüssel:** `packaging/repo/kidctl-repo.asc` + `kidctl-repo.fpr`
+  (`049DED50D025A2E36CDE1C6A7311C0B35F823184`), dazu `packaging/windows/update-key.pub`.
+- **Workflow** `.github/workflows/image.yml` (Environment `release`): Asset laden und SHA-256 prüfen →
+  `dev/verify-repo.sh` → amd64 bauen + Smoke-Test → arm64 unter QEMU starten → Push amd64/arm64 (SBOM,
+  `provenance: mode=max`) → `attest-build-provenance` → Trivy. Der Job `image` aus PR #23 in `release.yml` entfällt.
+- **Server:** `settings.repo_dir()` (eigenes Repo → `/srv/repo` → `<data>/repo`), Fingerabdruck und Quelle auf
+  `/repo/` und der Kopplungsseite, Kachel „Paketquelle“ in `/admin`.
+- **Compose:** `docker-compose.image.yml` (aus PR #23) mit `KIDCTL_IMAGE`; braucht Compose ≥ 2.24 (`!reset`).
+  `docker-compose.yml` baut weiter lokal.
+- **Doku:** Schnellstart in 5 Schritten (`docs/installation*`), „Fertiges Image“ (`docs/server*`), „Eigenes
+  Paket-Repository (optional)“ (`docs/package-repo*`), „Wer signiert die Pakete?“ (`docs/code-signing*`).
+- **Freigabe (Adrian):** Release wie gewohnt, Environment `release` für den Image-Workflow freigeben, GHCR-Paket
+  `kidctl` nach dem ersten Push einmalig auf „public“; danach Test des gezogenen Images (Stufe 5E,
+  `dev/RELEASE_CHECKLIST.md`).
+- Restrisiko: arm64 nur unter QEMU getestet, nicht auf ARM-Hardware (in der Doku vermerkt). Self-Hoster vertrauen
+  Adrians Schlüssel; offen dokumentiert, eigenes Repository bleibt möglich.
 
 ## Unterstützung (Sponsoring-Links) (entschieden 2026-12-05, Ziel 0.51)
 
@@ -4827,6 +4865,8 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-09: Roadmap-Kandidat „Fertiges Server-Image (amd64, arm64)“ (`server-image`, `status: idea`) aus dem
   externen Pull Request #23 (GHCR-Image im Release-Workflow). PR mit Änderungswünschen zurückgegeben (Image nur auf
   Wunsch statt Standard in Compose, Environment `release`, kein GHA-Cache); Priorisierung im nächsten Quartal.
+  **Richtigstellung 2026-12-10:** überholt – der PR wurde auf `dev` übernommen (D1) und das Server-Image mit dem
+  signierten Repo noch im selben Release umgesetzt, nicht erst im nächsten Quartal (Abschnitt „Server-Image“).
 - 2026-12-10: Server-Image Stufen 1–2. `kidctl-release.sh` erzeugt nach dem Veröffentlichen
   `kidctl-repo-<ver>.tar.zst` aus dem Inhalt von `$REPO_DIR` (Pacman samt Symlinks `kidctl.db`/`kidctl.files`, `deb/`,
   `rpm/`, `windows/` mit `latest.json` + Signatur, `kidctl-repo.asc`, `kidctl-repo-client.sh`; feste Reihenfolge,
@@ -4892,3 +4932,22 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   - Funde nur im Test: Container-Images von Arch (Schlüsselbund nicht initialisiert) und Tumbleweed (ohne awk/find)
     brauchen Vorbereitung; echte Systeme haben beides. `actionlint` 1.7.12 und `zizmor` 1.33.1 `--persona regular`
     ohne Fund (ganzes `.github/`, 44 unterdrückt), `shellcheck` ohne Fund.
+- 2026-12-10: Server-Image Stufen 6 und 7 (Doku, Website, Abschluss). Neuer Abschnitt „Server-Image“ mit D1–D8
+  ersetzt die Server-Zeile aus PR #23; Server-Zeile „SQLite“ → PostgreSQL; Eintrag vom 2026-12-09 (PR zurückgegeben,
+  nächstes Quartal) richtiggestellt. Doku DE/EN: Schnellstart in 5 Schritten (`installation`, Bau-Rechner nur für ein
+  eigenes Repository), `server` „Fertiges Image“ (Agenten enthalten, Update = `pull` + `up -d`, Version festnageln,
+  Compose ≥ 2.24, `gh attestation verify`, Hinweis „arm64 ohne Test auf Hardware“, falscher Satz zur Sichtbarkeit
+  entfernt – öffentlich erst nach der Freigabe in GHCR), `package-repo` → „Eigenes Paket-Repository (optional)“ mit
+  Hinweiskasten, `child-linux`/`child-windows` mit Adresse des eigenen Servers und Fingerabdruck, `code-signing`
+  „Wer signiert die Pakete?“ mit Fingerabdruck, `updates`; `KIDCTL_HOST` als eigene Subdomain dokumentiert. README
+  DE/EN Schnellstart und Funktionsliste; Website: Teaser „In 5 Minuten startklar“ im Abschnitt Installieren,
+  Schnellstart-Karte mit Image, Fingerabdruck unter „Datenschutz & Sicherheit“, Funktion „Fertiges Server-Image“,
+  Roadmap `server-image` → done (ohne Version, setzt Adrian beim Release); News als Entwurf. CHANGELOG `Unreleased`
+  neu formuliert mit Dank an Catriel Müller. `CLAUDE.md`-Regel zum Smoke-Test, `dev/RELEASE_CHECKLIST.md` um
+  Image-Workflow, Freigabe, GHCR „public“ und Stufe 5E ergänzt; Doku-Bild „pair“ mit dem echten Schlüssel neu.
+  Fingerabdruck in der Liste „Datenschutz & Sicherheit“ bricht auf dem Handy um (`.checklist code`, sonst 26 px
+  Überlauf bei 375 px). Getestet: `dev/check_docs_parity.py` (26 Paare), `hugo --minify` ohne Warnung (News-Entwurf
+  nicht im Build), Pagefind 1.6.0 findet DE „Docker“ (9), „Image“ (12), „Schnellstart“ (4, Installation zuerst) und EN
+  „Docker“ (9), „Image“ (14), „Quick start“ (5, Installation zuerst); Anker aller neuen Links im gebauten Wiki
+  vorhanden; Startseite DE/EN bei 375 px ohne Überlauf; `dev/screenshots.py --only pair` mit
+  `KIDCTL_IMAGE_REPO` auf einem Ordner mit `packaging/repo/kidctl-repo.asc` zeigt den echten Fingerabdruck.

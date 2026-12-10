@@ -9,8 +9,11 @@ Wargaming startet; weitere Apps lassen sich im WebUI als „Spiel“ markieren).
    Microsoft-Konten. Administratoren schränkt KidCTL nie ein – das WebUI meldet zugeordnete Kinder mit
    Administratorrechten unter „Integrität“.
 2. WebUI → „Geräte“ → „Gerät hinzufügen“ → Kopplungscode notieren.
-3. Auf dem Kinderrechner als Administrator von `https://kids.example.org/repo/windows/` (Liste aller Versionen) `KidCTL-Setup-<Version>.exe`
-   herunterladen und ausführen.
+3. Auf dem Kinderrechner als Administrator vom eigenen Server, `https://<eigener-server>/repo/windows/` (hier
+   `https://kids.example.org/repo/windows/`, Liste aller Versionen), `KidCTL-Setup-<Version>.exe` herunterladen und
+   ausführen. Mit dem [fertigen Image](server.de.md#fertiges-image-ghcr) liegt der Installer dort schon. Der
+   Fingerabdruck im WebUI gilt für die Linux-Pakete; Windows-Updates prüft der Agent mit einem eigenen
+   Ed25519-Schlüssel (siehe [Code-Signatur](code-signing.de.md#wer-signiert-die-pakete)).
 
    > [!NOTE]
    > Der Installer ist (noch) nicht signiert: Windows SmartScreen zeigt beim ersten Start

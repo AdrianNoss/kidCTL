@@ -154,8 +154,15 @@
   small: true
   title: { de: "Updates", en: "Updates" }
   text:
-    de: "Linux über Pacman bzw. APT aus deinem Repository, Windows aktualisiert sich selbst. Update je Gerät per Knopf in der WebUI; nach einem Update zeigt sie, was neu ist."
-    en: "Linux via pacman or APT from your repository, Windows updates itself. Update per device with a button in the web interface, which shows what's new after an update."
+    de: "Linux über Pacman, APT oder dnf/zypper von deinem Server, Windows aktualisiert sich selbst. Update je Gerät per Knopf in der WebUI; nach einem Update zeigt sie, was neu ist."
+    en: "Linux via pacman, APT or dnf/zypper from your server, Windows updates itself. Update per device with a button in the web interface, which shows what's new after an update."
+- id: server-image
+  icon: server
+  small: true
+  title: { de: "Fertiges Server-Image", en: "Prebuilt server image" }
+  text:
+    de: "Docker-Image für amd64 und arm64 mit den signierten Paketen für alle Kinderrechner: `docker compose pull`, `up -d`, fertig – kein Bau-Rechner, kein eigener Schlüssel."
+    en: "Docker image for amd64 and arm64 with the signed packages for all child computers: `docker compose pull`, `up -d`, done – no build computer, no key of your own."
 - id: export
   icon: download
   small: true

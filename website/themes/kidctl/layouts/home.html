@@ -143,6 +143,10 @@
       <h2>{{ T "install_title" }}</h2>
       <p class="lead">{{ T "install_lead" }}</p>
     </div>
+    <aside class="alert alert-note notice quickstart" aria-label="{{ T "quick_title" }}">
+      <p><strong>{{ T "quick_title" }}:</strong> {{ T "quick_text" | markdownify }}
+        <a href="{{ printf "%sinstallation/#%s" $docs (cond (eq $lang "de") "schnellstart-in-5-schritten" "quick-start-in-5-steps") | relLangURL }}">{{ T "quick_link" }}</a></p>
+    </aside>
     <div class="steps">
     {{- range hugo.Data.install }}
       <div class="card">

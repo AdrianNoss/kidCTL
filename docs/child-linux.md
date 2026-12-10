@@ -33,8 +33,12 @@ sudo dnf install kidctl
 sudo zypper install kidctl kidctl-plasma   # KDE Plasma
 ```
 
-`kidctl-repo-key.sh` shows the fingerprint when the key is created (see
-[Package repository](package-repo.md#signing-key-one-time)).
+The address is always your own server: `https://<your-server>/repo` (here `https://kids.example.org/repo`). The web
+interface shows the fingerprint under "Devices" → "Add device" and at `https://<your-server>/repo/`. With the
+[prebuilt image](server.md#prebuilt-image-ghcr) the packages are signed by kidCTL and the fingerprint is
+`049DED50D025A2E36CDE1C6A7311C0B35F823184` (also under [Code signing](code-signing.md#who-signs-the-packages)). With an
+[own repository](package-repo.md#signing-key-one-time) it is your own, shown by `kidctl-repo-key.sh` when the key is
+created.
 
 The script detects the distribution: on Arch it checks the downloaded key against the fingerprint,
 trusts it locally (`pacman-key --lsign-key`) and adds `[kidctl]` with `SigLevel = Required DatabaseRequired` to

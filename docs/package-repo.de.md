@@ -1,4 +1,10 @@
-# Paket-Repository (Pacman, APT, dnf/zypper)
+# Eigenes Paket-Repository (optional)
+
+> [!NOTE]
+> **Für die meisten nicht nötig:** Das [fertige Image](server.de.md#fertiges-image-ghcr) enthält die von kidCTL
+> signierten Pakete für Pacman, APT, dnf/zypper und Windows schon, der Server liefert sie unter `/repo/` aus.
+> Diese Seite ist für Fortgeschrittene, die die Pakete selbst bauen und mit einem eigenen Schlüssel signieren wollen.
+> Liegt in `data/repo` eine `kidctl-repo.asc`, hat das eigene Repository Vorrang vor den Paketen aus dem Image.
 
 Die Pakete werden **auf dem eigenen Rechner** (Arch) gebaut und signiert – die Arch-Pakete und, ohne
 `dpkg`, auch die `.deb`-Pakete samt APT-Repository unter `repo/deb`, der private Schlüssel kommt nie

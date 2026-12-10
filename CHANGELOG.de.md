@@ -8,8 +8,10 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ### Features
 
-- **Server:** Veröffentlichtes Container-Image für `linux/amd64` und `linux/arm64` bei jedem Release
-  (`ghcr.io/adriannoss/kidctl`); Docker Compose kann es über `docker-compose.image.yml` statt selbst zu bauen ziehen.
+- **Server:** Fertiges Server-Image für `linux/amd64` und `linux/arm64` zu jedem Release (`ghcr.io/adriannoss/kidctl`),
+  mit den signierten Paketen für alle Kinderrechner (Pacman, APT, RPM, Windows-Installer): Der eigene Server liefert sie
+  aus, ein Bau-Rechner ist nicht mehr nötig. Einbinden über `docker-compose.image.yml`, Update mit `docker compose
+  pull` und `up -d`, Herkunft prüfbar mit `gh attestation verify`. Danke an Catriel Müller.
 
 ## 0.52.1 – 2026-12-09
 

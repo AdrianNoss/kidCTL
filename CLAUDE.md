@@ -69,6 +69,8 @@ CLAUDE.md
 - Jeder Service mit `restart: unless-stopped` und explizitem `container_name`.
 - Traefik-Netzwerkname in `docker-compose.yml` an den tatsächlichen Namen anpassen.
 - Pacman-Repo als statisches Verzeichnis im selben Stack ausliefern.
+- **Server-Image:** Änderungen an Dockerfile, `image.yml`, `kidctl-release.sh` oder Repo-Pfaden nur mit grünem
+  `dev/image-smoke.sh`.
 
 ## Client (Agent + Tray)
 

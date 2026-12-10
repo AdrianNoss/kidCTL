@@ -18,8 +18,32 @@ Der Installer enthält Fremdkomponenten unverändert und nicht von uns signiert:
 Python (signiert von der Python Software Foundation), Python-Wheels von PyPI und Unbound von NLnet Labs. Alle sind
 mit SHA-256 in [`packaging/windows/vendor.lock`](../packaging/windows/vendor.lock) festgeschrieben.
 
-Linux-Pakete werden getrennt mit dem eigenen GPG-Schlüssel des Projekts signiert (pacman-/APT-Repository);
+Linux-Pakete werden getrennt mit dem eigenen GPG-Schlüssel des Projekts signiert (Pacman-, APT- und RPM-Repository);
 automatische Windows-Updates prüft der Agent zusätzlich anhand einer Ed25519-Signatur von `latest.json`.
+
+## Wer signiert die Pakete?
+
+Das [fertige Server-Image](server.de.md#fertiges-image-ghcr) enthält die Pakete für die Kinderrechner. Für sie gilt:
+
+- **Adrian Noss signiert sie lokal** auf einem privaten Rechner. Die Schlüssel liegen nie bei GitHub, in CI oder auf
+  einem Server.
+- **Der Server ist nur der Transportweg.** Er liefert die Pakete aus, kann sie aber nicht verändern, ohne dass die
+  Signatur bricht.
+- **Die Kinderrechner prüfen die Signatur selbst:** Pacman, APT und dnf/zypper gegen den Repo-Schlüssel, der
+  Windows-Agent gegen den Ed25519-Schlüssel im Installer. Ein verändertes Paket wird abgelehnt.
+- **Wer das nicht will,** betreibt ein [eigenes Paket-Repository](package-repo.de.md) mit eigenem Schlüssel; es hat
+  auf dem eigenen Server Vorrang vor den Paketen aus dem Image.
+
+Fingerabdruck des Repo-Schlüssels (OpenPGP, Ed25519, „kidctl Paketsignatur“):
+
+```text
+049DED50D025A2E36CDE1C6A7311C0B35F823184
+```
+
+Der öffentliche Schlüssel liegt im Repository unter
+[`packaging/repo/kidctl-repo.asc`](../packaging/repo/kidctl-repo.asc). Das WebUI zeigt den Fingerabdruck beim
+Hinzufügen eines Geräts; er muss mit diesem übereinstimmen. Der Image-Workflow prüft vor jedem Bau alle Signaturen
+gegen diesen fest hinterlegten Schlüssel und bricht sonst ab.
 
 ## Team und Rollen
 

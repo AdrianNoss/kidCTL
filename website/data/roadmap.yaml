@@ -337,8 +337,8 @@
     de: "Keine neuen Funktionen, nur Stabilität: Fehler beheben, Anleitungen vervollständigen, Upgrade von jeder 0.5x-Version prüfen."
     en: "No new features, just stability: fix bugs, complete the guides, check upgrades from every 0.5x version."
 - id: server-image
-  status: idea
+  status: done
   title: { de: "Fertiges Server-Image (amd64, arm64)", en: "Prebuilt server image (amd64, arm64)" }
   text:
-    de: "Zu jedem Release ein Container-Image für den Server in der GitHub Container Registry – Betrieb ohne eigenen Bau, z. B. mit Kubernetes oder auf ARM."
-    en: "A server container image in the GitHub Container Registry with every release – run it without building yourself, e.g. on Kubernetes or ARM."
+    de: "Zu jedem Release ein Container-Image in der GitHub Container Registry, mit den signierten Paketen für alle Kinderrechner – ohne eigenen Bau und ohne eigenen Schlüssel."
+    en: "A container image in the GitHub Container Registry with every release, including the signed packages for all child computers – no build and no key of your own."

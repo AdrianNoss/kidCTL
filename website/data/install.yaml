@@ -1,17 +1,17 @@
 # Schnellstart (Kurzfassung wie im README). code: gleich für beide Sprachen oder je Sprache.
 - title: { de: "Server starten", en: "Start the server" }
   text:
-    de: "Docker Compose hinter Traefik; `SECRET_KEY` und `BASE_URL` in `.env` setzen, dann das erste Eltern-Konto anlegen."
-    en: "Docker Compose behind Traefik; set `SECRET_KEY` and `BASE_URL` in `.env`, then create the first parent account."
+    de: "Fertiges Image mit Docker Compose (ab 2.24) hinter Traefik: `docker-compose.yml`, `docker-compose.image.yml` und `.env.example` holen, `.env` füllen (Schlüssel, Adresse, `KIDCTL_IMAGE` mit fester Version), dann das erste Eltern-Konto anlegen."
+    en: "Prebuilt image with Docker Compose (2.24 or later) behind Traefik: fetch `docker-compose.yml`, `docker-compose.image.yml` and `.env.example`, fill in `.env` (keys, address, `KIDCTL_IMAGE` with a fixed version), then create the first parent account."
   code: |-
-    git clone https://github.com/AdrianNoss/kidCTL.git && cd kidCTL
-    cp .env.example .env
-    docker compose up -d --build
+    COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
+    KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
+    docker compose pull && docker compose up -d
     docker compose exec kidctl python -m app.cli create-parent
 - title: { de: "Linux-Kinderrechner", en: "Linux child's computer" }
   text:
-    de: "Paket-Repository deines Servers einrichten (siehe Anleitung), Paket installieren und mit dem Kopplungscode aus der WebUI verbinden."
-    en: "Set up your server's package repository (see guide), install the package and pair it with the code from the web interface."
+    de: "Paket-Repository deines Servers einrichten (`https://<eigener-server>/repo`, Fingerabdruck aus der WebUI, siehe Anleitung), Paket installieren und mit dem Kopplungscode aus der WebUI verbinden."
+    en: "Set up your server's package repository (`https://<your-server>/repo`, fingerprint from the web interface, see guide), install the package and pair it with the code from the web interface."
   code:
     de: |-
       sudo pacman -S kidctl kidctl-plasma    # Arch (bzw. kidctl-gnome)

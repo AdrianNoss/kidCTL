@@ -8,8 +8,10 @@ only appear here once the corresponding security advisory has been published.
 
 ### Features
 
-- **Server:** Published container image for `linux/amd64` and `linux/arm64` on every release
-  (`ghcr.io/adriannoss/kidctl`); Docker Compose can pull it via `docker-compose.image.yml` instead of building locally.
+- **Server:** Prebuilt server image for `linux/amd64` and `linux/arm64` with every release (`ghcr.io/adriannoss/kidctl`),
+  including the signed packages for all child computers (pacman, APT, RPM, Windows installer): your own server serves
+  them, a build computer is no longer needed. Include it via `docker-compose.image.yml`, update with `docker compose
+  pull` and `up -d`, verify its origin with `gh attestation verify`. Thanks to Catriel Müller.
 
 ## 0.52.1 – 2026-12-09
 

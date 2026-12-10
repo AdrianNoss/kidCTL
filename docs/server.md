@@ -1,5 +1,9 @@
 # Server
 
+> [!TIP]
+> The fastest way is the prebuilt image: [Quick start in 5 steps](installation.md#quick-start-in-5-steps).
+> This page describes all settings and building from source.
+
 ## Get the code and create the data folder
 
 ```bash
@@ -10,7 +14,7 @@ sudo chown 10001:10001 data     # the container runs as user 10001
 ```
 
 `./data` contains the PostgreSQL database files (`data/postgres`, owned by the database container), the
-daily database backups, block lists and the package repository (pacman and APT).
+daily database backups, block lists and, if any, an [own package repository](package-repo.md).
 
 > [!IMPORTANT]
 > **Back up this folder externally** – for the database, the backups in `data/backups` count, not the
@@ -29,7 +33,7 @@ python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # enter the outp
 | `KIDCTL_MASTER_KEY` | Required. Master key of the encryption (names, chat, log, statistics per family). Create it with `docker compose run --rm kidctl python -m app.cli master-key`. **Back it up separately** (password manager): without it the data can't be restored, not even from backups. Never change it. |
 | `POSTGRES_PASSWORD` | Required. Database password, only letters, digits, `-` and `_` (e.g. `secrets.token_urlsafe(32)`). The database runs in the container `kidctl-db` and is only reachable by the server. |
 | `BASE_URL` | Public address, e.g. `https://kids.example.org` |
-| `KIDCTL_HOST`, `KIDCTL_NAME` | Only for a second instance on the same machine (e.g. a test instance in its own folder): host name for Traefik (default `app.kidctl.de`) and prefix for container, router and middleware names (default `kidctl`, database `<name>-db`). |
+| `KIDCTL_HOST`, `KIDCTL_NAME` | `KIDCTL_HOST`: your own subdomain for Traefik (default `app.kidctl.de`), instead of changing `Host(…)` in `docker-compose.yml`. `KIDCTL_NAME`: only for a second instance on the same machine (e.g. a test instance in its own folder), prefix for container, router and middleware names (default `kidctl`, database `<name>-db`). |
 | `KIDCTL_RELOCATE_TO` | Only when moving the server: the new address (`https://…`). Every agent from 0.33 switches to it as soon as the new server accepts its device token (same database, same `SECRET_KEY`); otherwise it stays with the old one. Set it on the **old** server until all devices have moved. |
 | `KIDCTL_MODE` | `single` (default, one family) or `saas` (many families; email is required and replaces the user name) |
 | `REGISTRATION` | Only with `KIDCTL_MODE=saas`: `invite` (default, sign-up only with an invitation code from the administration area), `open` (anyone) or `closed`. Requires sending email (`SMTP_*`). Always closed in single mode. |
@@ -74,8 +78,11 @@ the server provides the security contacts (RFC 9116, see [security policy](../SE
 
 ## Prebuilt image (GHCR)
 
-If you don't want to build the server yourself – for Kubernetes, for example – every release provides a ready-made
-container image for `linux/amd64` and `linux/arm64`:
+Every stable release provides a ready-made container image for `linux/amd64` and `linux/arm64`. It contains the
+server **and** the signed package repository of that version: pacman, APT, RPM and the Windows installer. The server
+serves it at `https://kids.example.org/repo/`, so the child computers install and update directly from your own
+server. Who signs the packages and how the child computers verify them:
+[Code signing](code-signing.md#who-signs-the-packages).
 
 | Tag | Meaning |
 |---|---|
@@ -83,30 +90,52 @@ container image for `linux/amd64` and `linux/arm64`:
 | `ghcr.io/adriannoss/kidctl:X.Y` | latest patch of that minor version |
 | `ghcr.io/adriannoss/kidctl:latest` | newest release |
 
-The image is public once the release has been published; no GHCR login is needed then:
+> [!NOTE]
+> Images exist only from the first release with this feature on. If `docker pull` reports "denied" or "not found",
+> the image for that version is not public (yet) – then build from source as described above.
+> **arm64** has so far only been tested under emulation (QEMU), not on real ARM hardware (e.g. Raspberry Pi).
 
-```bash
-docker pull ghcr.io/adriannoss/kidctl:latest
-```
-
-By default, `docker-compose.yml` still builds locally. To use the published image, include the override file and
-set the version in `.env`:
+**Include it:** by default, `docker-compose.yml` builds locally. For the prebuilt image, include the override file
+`docker-compose.image.yml` and **pin** the version in `.env`. This needs Docker Compose 2.24 or later
+(`docker compose version`); older versions don't know the `!reset` used there.
 
 ```bash
 COMPOSE_FILE=docker-compose.yml:docker-compose.image.yml
 KIDCTL_IMAGE=ghcr.io/adriannoss/kidctl:<Version>
 ```
 
-Then pull the image and start without `--build`:
+**Start and update:** for an update, just raise `<Version>` in `.env`, then (without `--build`):
 
 ```bash
 docker compose pull
 docker compose up -d
 ```
 
-In a fork, the same workflow publishes under `ghcr.io/<your-account>/kidctl`; set `KIDCTL_IMAGE` accordingly.
-Kubernetes can use the same image; `DATABASE_URL`, `SECRET_KEY` and `KIDCTL_MASTER_KEY` come from the environment,
-and the `/data` folder (backups, block lists, package repository) must persist.
+The database is migrated automatically on start. The new image brings the matching packages for the child
+computers; they arrive with the normal system update or, on Windows, the self-update. Take a quick look at the
+[changelog](../CHANGELOG.md) first.
+
+**Verify the origin:** every image is attested by GitHub (without a key of its own, via the workflow
+`.github/workflows/image.yml` of this repository). With the [gh CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify oci://ghcr.io/adriannoss/kidctl:<Version> --repo AdrianNoss/kidCTL
+```
+
+The image is only built after the packages have been signed; beforehand the workflow checks all signatures against
+the pinned key and tests the image (start, serving, installation on Arch, Debian, Ubuntu, Fedora, openSUSE and the
+Windows update). A software bill of materials (SBOM) is attached to the image.
+
+**Own repository:** if `data/repo` contains a `kidctl-repo.asc`, the server serves that repository instead of the
+packages from the image, without a restart ([Own package repository](package-repo.md)). Which source is active is
+shown in the web interface when adding a device, together with the fingerprint, and in the administration area in
+the "Package source" tile.
+
+In a fork, the same workflow publishes under `ghcr.io/<your-account>/kidctl`; set `KIDCTL_IMAGE` accordingly. An
+image with your own repository is built with `docker buildx build --build-context repo=<folder> -f server/Dockerfile .`;
+without `--build-context repo=…` it contains no packages. Kubernetes can use the same image; `DATABASE_URL`,
+`SECRET_KEY` and `KIDCTL_MASTER_KEY` come from the environment, and the `/data` folder (backups, block lists, own
+package repository if any) must persist.
 
 ## Changing the address
 
