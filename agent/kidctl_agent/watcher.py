@@ -220,7 +220,7 @@ class ProgramWatcher:
 
     def display_name(self, key: str, fallback: str) -> str:
         """Programmname in der aktuellen Sprache (englischer Name aus der .desktop-Datei, falls vorhanden)."""
-        if i18n.current() == "en" and (en := self.names_en.get(key)):
+        if i18n.current() != "de" and (en := self.names_en.get(key)):
             return en
         return self.names.get(key, fallback)
 

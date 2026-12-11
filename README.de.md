@@ -21,8 +21,8 @@ mit Eltern-WebUI (auch als App aufs Handy) steuert einen Root-Agenten auf jedem 
 Daten bleiben auf dem eigenen Server, es gibt keine Cloud und kein Konto bei Dritten.
 
 WebUI, E-Mails, Push-Benachrichtigungen und alles, was das Kind sieht (Benachrichtigungen, Tray-App), gibt es auf
-**Deutsch und Englisch**. Eltern wählen ihre Sprache im Profil (Standard: Browsersprache); auf dem Kinderrechner
-gilt die Sprache der Desktop-Sitzung.
+**Deutsch, Englisch und Spanisch**. Eltern wählen ihre Sprache im Profil (Standard: Browsersprache); auf dem
+Kinderrechner gilt die Sprache der Desktop-Sitzung.
 
 ## Funktionen
 

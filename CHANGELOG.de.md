@@ -6,6 +6,14 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+### Features
+
+- **Server:** Spanisch als dritte Sprache: „Español“ im Profil und im Umschalter, WebUI, E-Mails und Push auf
+  Spanisch; fehlende Texte erscheinen auf Englisch.
+- **Linux:** Agent, Tray-App und Sperrtext beim Login auf Spanisch, wenn die Desktop-Sitzung des Kindes spanisch ist
+  (auch Regionalvarianten wie `es-AR` oder `es-419`).
+- **Windows:** Agent und Tray-App auf Spanisch, wenn Windows auf Spanisch läuft.
+
 ## 0.53.0 – 2026-12-10
 
 ### Features

@@ -21,7 +21,7 @@ with a parents' web interface (installable as an app on your phone) controls a r
 computer. All data stays on your own server – no cloud, no account with third parties.
 
 The web interface, emails, push notifications and everything the child sees (notifications, tray app) are available
-in **English and German**. Parents choose their language in their profile (default: browser language); on the
+in **English, German and Spanish**. Parents choose their language in their profile (default: browser language); on the
 child's computer the language of the desktop session is used.
 
 ## Features

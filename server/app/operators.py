@@ -110,7 +110,7 @@ def create_code(db: Session, note: str, operator_id: int | None, plan: str = "",
     raw = "".join(secrets.choice(PAIRING_ALPHABET) for _ in range(12))
     db.add(SignupCode(code_hash=token_hash(raw), note=note.strip()[:255], created_by=operator_id, plan=plan,
                       expires_at=utcnow() + timedelta(days=CODE_DAYS), email=email or None,
-                      lang=lang if lang in ("de", "en") else "de"))
+                      lang=lang if lang in ("de", "en", "es") else "de"))
     db.commit()
     return "-".join(raw[i:i + 4] for i in range(0, 12, 4))
 

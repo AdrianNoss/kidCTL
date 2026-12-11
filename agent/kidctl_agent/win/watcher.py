@@ -326,7 +326,7 @@ class WinProgramWatcher:
         await self.agent.desktop.notify(user, 0, title, body, on_action=ask, action=action)
 
     def display_name(self, key: str, fallback: str) -> str:
-        if i18n.current() == "en" and (en := self.names_en.get(key)):
+        if i18n.current() != "de" and (en := self.names_en.get(key)):
             return en
         return self.names.get(key, fallback)
 

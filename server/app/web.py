@@ -31,7 +31,7 @@ def localtime(value: datetime | None, fmt: str | None = None) -> str:
 def _fmt_size(n: int) -> str:
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}".replace(".", "," if i18n.current() == "de" else ".")
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}".replace(".", "," if i18n.current() in ("de", "es") else ".")
         n /= 1024
     return ""
 

@@ -159,3 +159,6 @@ version is in the README.
   KidCTL service is not affected.
 - **No code signature:** SmartScreen asks on first installation, Defender may report false positives – see
   [Code signing](code-signing.md).
+- **Languages:** web interface, emails, push and everything on the child's computer are available in German,
+  English and Spanish. The project website, the guides in `docs/` and newsletter texts exist in German and
+  English only – Spanish users see the English version. Public holidays are shown with English names in Spanish.

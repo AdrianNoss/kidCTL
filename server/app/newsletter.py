@@ -65,8 +65,9 @@ def _recipients(family_id: int) -> list[tuple[str, str, str]]:
 
 
 def mail_ctx(nl: Newsletter, lang: str, name: str, family_id: int | None) -> tuple[str, dict]:
-    """(Sprache, Variablen) der Newsletter-Mail: Englisch nur mit englischem Text, sonst Deutsch."""
-    english = lang == "en" and nl.subject_en.strip() and nl.body_en.strip()
+    """(Sprache, Variablen) der Newsletter-Mail: Englisch für alle außer Deutsch, wenn ein englischer Text da ist,
+    sonst Deutsch."""
+    english = lang != "de" and nl.subject_en.strip() and nl.body_en.strip()
     subject, body = (nl.subject_en, nl.body_en) if english else (nl.subject_de, nl.body_de)
     from . import mdmail
     return ("en" if english else "de"), dict(name=name, nl_subject=subject.strip(), body=body.strip(),

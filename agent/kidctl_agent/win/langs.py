@@ -1,5 +1,6 @@
 """Sprache der Meldungen je Kind unter Windows: Anzeigesprache des Kontos (Registry des angemeldeten Users,
-``HKEY_USERS\\<SID>``), sonst Systemsprache. Sprachregel wie überall: ``de*`` -> Deutsch, sonst Englisch."""
+``HKEY_USERS\\<SID>``), sonst Systemsprache. Sprachregel wie überall: ``de*`` -> Deutsch, ``es*`` -> Spanisch,
+sonst Englisch."""
 
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ SOURCES = ((r"Control Panel\Desktop", "PreferredUILanguages"),
 
 def system_language() -> str:
     try:
-        return "de" if api.system_ui_language() & 0x3FF == 0x07 else "en"
+        return i18n.language_of_langid(api.system_ui_language())
     except OSError:
         return "de"
 

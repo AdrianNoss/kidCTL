@@ -163,11 +163,11 @@ Passwort und Code. Das Feld für die E-Mail-Adresse schlägt gespeicherte Passke
 
 ## Sprache
 
-KidCTL spricht Deutsch und Englisch. Eltern wählen die Sprache im Profil (Standard: Browsersprache).
+KidCTL spricht Deutsch, Englisch und Spanisch. Eltern wählen die Sprache im Profil (Standard: Browsersprache).
 Auf dem Kinderrechner gilt die Sprache der Desktop-Sitzung des Kindes (Plasma: Systemeinstellungen →
 Region & Sprache; GNOME: Einstellungen → System → Region & Sprache), vor der Anmeldung unter GNOME
-die dort gewählte Sprache, sonst die Systemsprache aus `/etc/locale.conf`. Alles, was nicht mit `de`
-beginnt, ergibt Englisch.
+die dort gewählte Sprache, sonst die Systemsprache aus `/etc/locale.conf`. Alles, was mit `de` beginnt,
+ergibt Deutsch, `es` (auch `es-AR`, `es-MX`, `es-419`) Spanisch; alles andere Englisch.
 
 ## Feature vorschlagen
 

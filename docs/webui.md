@@ -160,11 +160,11 @@ suggests saved passkeys, or use the "Sign in with a passkey" button.
 
 ## Language
 
-KidCTL speaks English and German. Parents choose the language in their profile (default: browser language).
-On the child's computer, the language of the child's desktop session applies (Plasma: System Settings →
+KidCTL speaks English, German and Spanish. Parents choose the language in their profile (default: browser
+language). On the child's computer, the language of the child's desktop session applies (Plasma: System Settings →
 Region & Language; GNOME: Settings → System → Region & Language); before sign-in on GNOME
-the language chosen there, otherwise the system language from `/etc/locale.conf`. Everything that doesn't
-start with `de` results in English.
+the language chosen there, otherwise the system language from `/etc/locale.conf`. Everything that starts with
+`de` results in German, `es` (also `es-AR`, `es-MX`, `es-419`) in Spanish; everything else in English.
 
 ## Suggest a feature
 
