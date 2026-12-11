@@ -1530,7 +1530,7 @@ msgid "eigene Programmdatei"
 msgstr "archivo de programa propio"
 
 msgid "Systemwerkzeug"
-msgstr "herramienta del sistema"
+msgstr "Herramienta del sistema"
 
 msgid "fremde DLL ({arg})"
 msgstr "DLL ajena ({arg})"
@@ -1692,7 +1692,7 @@ msgid "Installer von der {link} als Administrator ausführen und auf der Seite �
 msgstr "Ejecutar el instalador desde la {link} como administrador e introducirlo en la página “Vinculación”:"
 
 msgid "Download-Seite"
-msgstr "página de descarga"
+msgstr "Página de descarga"
 
 msgid "Installer herunterladen"
 msgstr "Descargar instalador"
@@ -1710,7 +1710,7 @@ msgid "Paketquelle einrichten und das Paket kidctl installieren ({link}), danach
 msgstr "Configurar el repositorio de paquetes e instalar el paquete kidctl ({link}); después, ejecutar en un terminal:"
 
 msgid "Anleitung"
-msgstr "guía"
+msgstr "Guía"
 
 msgid "Nicht zugeordnete Windows-Benutzer werden nie eingeschränkt."
 msgstr "Los usuarios de Windows no asignados nunca se restringen."
@@ -3857,7 +3857,7 @@ msgid "Limit hinzufügen"
 msgstr "Añadir límite"
 
 msgid "Wechseldatenträger"
-msgstr "unidad extraíble"
+msgstr "Unidad extraíble"
 
 msgid "Programme auf USB-Sticks und anderen Wechseldatenträgern lassen sich nicht freigeben."
 msgstr "Los programas en memorias USB y otras unidades extraíbles no se pueden permitir."
@@ -4394,7 +4394,7 @@ msgstr "compartido: el límite no se controla. El tiempo de Switch aquí solo cu
 # Benachrichtigungskanäle (ntfy, Matrix, Webhook)
 
 msgid "Abo, Support-Tickets, Betriebshinweise"
-msgstr "suscripción, tickets de soporte, avisos de operación"
+msgstr "Suscripción, tickets de soporte, avisos de operación"
 
 msgid "Access-Token (optional)"
 msgstr "Token de acceso (opcional)"
@@ -4409,7 +4409,7 @@ msgid "Adresse (URL)"
 msgstr "Dirección (URL)"
 
 msgid "Agent-Update auf einem Gerät nötig"
-msgstr "actualización del agente necesaria en un dispositivo"
+msgstr "Actualización del agente necesaria en un dispositivo"
 
 msgid "Alarme"
 msgstr "Alarmas"
@@ -4421,7 +4421,7 @@ msgid "Angabe zu lang."
 msgstr "Valor demasiado largo."
 
 msgid "Aufgabe erledigt"
-msgstr "tarea completada"
+msgstr "Tarea completada"
 
 msgid "Benachrichtigen bei"
 msgstr "Notificar sobre"
@@ -4442,7 +4442,7 @@ msgid "Bis du ihn prüfst und erneut aktivierst, bekommst du über diesen Kanal 
 msgstr "Hasta que lo compruebes y lo vuelvas a activar, no recibirás notificaciones por este canal. Web Push y los correos no se ven afectados."
 
 msgid "Chat, Verlängerung, Freigabe, Aufgabe erledigt"
-msgstr "chat, prórroga, aprobación, tarea completada"
+msgstr "Chat, prórroga, aprobación, tarea completada"
 
 msgid "Dein Kanal „{label}“ ({kind}) war 24 Stunden lang nicht erreichbar und ist pausiert."
 msgstr "Tu canal «{label}» ({kind}) no estuvo disponible durante 24 horas y está pausado."
@@ -4466,7 +4466,7 @@ msgid "Geheimnis für die Signatur (optional)"
 msgstr "Secreto para la firma (opcional)"
 
 msgid "Gerät offline"
-msgstr "dispositivo sin conexión"
+msgstr "Dispositivo sin conexión"
 
 msgid "Gespeichertes Geheimnis entfernen"
 msgstr "Eliminar el secreto guardado"
@@ -4475,10 +4475,10 @@ msgid "Gespeichertes Token entfernen"
 msgstr "Eliminar el token guardado"
 
 msgid "Hinweis zum Abo"
-msgstr "aviso sobre la suscripción"
+msgstr "Aviso sobre la suscripción"
 
 msgid "Hinweis zum Datenbank-Backup"
-msgstr "aviso sobre la copia de seguridad de la base de datos"
+msgstr "Aviso sobre la copia de seguridad de la base de datos"
 
 msgid "Homeserver"
 msgstr "Homeserver"
@@ -4487,10 +4487,10 @@ msgid "Höchstens {n} Kanäle je Elternteil."
 msgstr "Como máximo {n} canales por padre."
 
 msgid "Integritätsfehler auf einem Gerät"
-msgstr "error de integridad en un dispositivo"
+msgstr "Error de integridad en un dispositivo"
 
 msgid "Integritätsfehler, Gerät offline, Agent-Update, Vertrauensmodus"
-msgstr "error de integridad, dispositivo sin conexión, actualización del agente, modo de confianza"
+msgstr "Error de integridad, dispositivo sin conexión, actualización del agente, modo de confianza"
 
 msgid "Kanal anlegen"
 msgstr "Crear canal"
@@ -4520,7 +4520,7 @@ msgid "Neuer Kanal: {kind}"
 msgstr "Nuevo canal: {kind}"
 
 msgid "Neuigkeit zu einem Support-Ticket"
-msgstr "novedad sobre un ticket de soporte"
+msgstr "Novedad sobre un ticket de soporte"
 
 msgid "Noch keine weiteren Kanäle eingerichtet."
 msgstr "Aún no hay canales adicionales configurados."
@@ -4568,7 +4568,7 @@ msgid "Verbindung fehlgeschlagen"
 msgstr "Error de conexión"
 
 msgid "Vertrauensmodus: Limit überschritten"
-msgstr "modo de confianza: límite superado"
+msgstr "Modo de confianza: límite superado"
 
 msgid "Weitere Kanäle"
 msgstr "Canales adicionales"

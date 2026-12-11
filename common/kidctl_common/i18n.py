@@ -3,7 +3,7 @@
 
 - Sprachregel überall: ``de*`` -> Deutsch, ``es*`` -> Spanisch (auch ``es-AR``, ``es-MX``, ``es-419``),
   alles andere (auch leer, ``C``, ``fr_FR``) -> Englisch.
-- Fehlende Übersetzungen fallen auf Englisch zurück (nie auf Deutsch: Das ist die Ausgangssprache).
+- Fehlende Übersetzungen fallen auf Englisch zurück – nie auf Deutsch, denn das ist die Ausgangssprache.
 - Texte im Code werden mit ``_("…")`` bzw. ``ngettext(…)`` markiert; Platzhalter als ``{name}`` und
   nach der Übersetzung mit ``.format()`` gefüllt. Feste Bezeichnungen in Konstanten mit ``N_`` markieren
   und erst bei der Anzeige übersetzen.
