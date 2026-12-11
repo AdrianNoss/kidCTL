@@ -1,5 +1,5 @@
 """Anzeigetexte und Formatierung (ohne Qt, testbar). Sprache: Sitzung des Kindes (Umgebung der Tray-App),
-sonst ``/etc/locale.conf``; ``de*`` -> Deutsch, sonst Englisch."""
+sonst ``/etc/locale.conf``; ``de*`` -> Deutsch, ``es*`` -> Spanisch, sonst Englisch."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from kidctl_common import tray as t
 from kidctl_common.i18n import N_, _, ngettext
 from kidctl_common.protocol import ChatMessage
 
-i18n.install(Path(__file__).parent / "locale" / "en.po")
+i18n.install(Path(__file__).parent / "locale")
 
 REASON = {
     "quota": N_("Bildschirmzeit für heute aufgebraucht"),

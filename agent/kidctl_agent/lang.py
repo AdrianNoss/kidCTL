@@ -1,6 +1,7 @@
 """Sprache der Texte für ein Kind: Sprache seiner Desktop-Sitzung (Umgebung von plasmashell, gnome-shell bzw.
 eines anderen Sitzungsprozesses), ohne Sitzung die in GNOME gewählte Sprache (AccountsService), sonst
-``/etc/locale.conf``. Regel: ``de*`` -> Deutsch, sonst Englisch. Lädt den englischen Katalog des Agenten."""
+``/etc/locale.conf``. Regel: ``de*`` -> Deutsch, ``es*`` -> Spanisch, sonst Englisch. Lädt die Kataloge des
+Agenten."""
 
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from kidctl_common.i18n import parse_locale_conf  # noqa: F401 – Weitergabe (T
 from .accounting import boottime
 from .procs import pids_of, read_environ, read_proc
 
-i18n.install(Path(__file__).parent / "locale" / "en.po")
+i18n.install(Path(__file__).parent / "locale")
 
 LOCALE_CONF = Path("/etc/locale.conf")
 ACCOUNTS_DIR = Path("/var/lib/AccountsService/users")

@@ -6,6 +6,8 @@ import getpass
 import pwd
 from pathlib import Path
 
+import pytest
+
 from kidctl_common import i18n
 from kidctl_common.i18n_check import extract_python, problems, unused
 
@@ -15,7 +17,7 @@ from kidctl_agent.procs import ProcInfo
 from kidctl_agent.programs import Allowed, classify
 
 PKG = Path(__file__).resolve().parents[1] / "kidctl_agent"
-PO = PKG / "locale" / "en.po"
+PO = {lang: PKG / "locale" / f"{lang}.po" for lang in ("en", "es")}
 ME = getpass.getuser()
 
 
@@ -26,12 +28,14 @@ def _msgids():
     return extract_python(list(PKG.rglob("*.py")) + COMMON_TEXTS)
 
 
-def test_every_text_has_english_translation():
-    assert problems(PO, _msgids()) == []
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_every_text_has_translation(lang):
+    assert problems(PO[lang], _msgids()) == []
 
 
-def test_no_stale_translations():
-    assert unused(PO, _msgids()) == []
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_no_stale_translations(lang):
+    assert unused(PO[lang], _msgids()) == []
 
 
 def test_system_language(tmp_path):
@@ -40,6 +44,10 @@ def test_system_language(tmp_path):
     assert system_language(f) == "de"
     f.write_text("LANG=en_US.UTF-8\nLC_MESSAGES=de_AT.UTF-8\n")
     assert system_language(f) == "de"                       # LC_MESSAGES hat Vorrang
+    f.write_text("LANG=es_MX.UTF-8\n")
+    assert system_language(f) == "es"                       # Regionalvariante -> Spanisch
+    f.write_text("LANG=fr_FR.UTF-8\n")
+    assert system_language(f) == "en"                       # unbekannte Sprache -> Englisch
     assert system_language(tmp_path / "fehlt") == "en"
     assert parse_locale_conf("LANG='fr_FR.UTF-8'") == {"LANG": "fr_FR.UTF-8"}
 
@@ -81,8 +89,10 @@ def test_gnome_session_and_accounts_language(tmp_path):
     (tmp_path / "lea").write_text("[User]\nLanguage=en_GB.UTF-8\nSession=gnome\n")
     (tmp_path / "tom").write_text("[User]\nSession=gnome\n")
     (tmp_path / "max").write_text("[User]\nLanguages=de_DE.UTF-8;en_US.UTF-8;\n")   # neueres Format
+    (tmp_path / "sofia").write_text("[User]\nLanguages=es_419;en_US.UTF-8;\n")
     assert accounts_language("lea", tmp_path) == "en"
     assert accounts_language("max", tmp_path) == "de"
+    assert accounts_language("sofia", tmp_path) == "es"      # Regionalvariante -> Spanisch
     assert accounts_language("tom", tmp_path) is None        # keine Sprache gewählt
     assert accounts_language("fehlt", tmp_path) is None
 

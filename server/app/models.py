@@ -739,7 +739,7 @@ class DeviceApp(FamilyScoped, Base):
     def label(self) -> str:
         """Name in der Sprache der laufenden Anfrage."""
         from kidctl_common.i18n import current
-        return self.name_en if current() == "en" and self.name_en else self.name
+        return self.name_en if current() != "de" and self.name_en else self.name
 
 
 class ChildGameApp(FamilyScoped, Base):

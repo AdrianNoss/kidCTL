@@ -49,13 +49,13 @@ class Note:
 
 
 def _note(entry: dict) -> Note:
-    lang = "en" if i18n.current() == "en" else "de"
+    lang = "de" if i18n.current() == "de" else "en"
     return Note(entry["version"], date.fromisoformat(entry["date"]), list(entry.get(lang) or entry["de"]))
 
 
 def changelog_url() -> str:
     """Öffentlicher Changelog („Alle Änderungen“) auf der Projektseite, in der Sprache der Oberfläche."""
-    return CHANGELOG_URL if i18n.current() == "en" else CHANGELOG_URL.replace("kidctl.de/", "kidctl.de/de/", 1)
+    return CHANGELOG_URL.replace("kidctl.de/", "kidctl.de/de/", 1) if i18n.current() == "de" else CHANGELOG_URL
 
 
 def unseen_notes(parent) -> list[Note]:

@@ -1,0 +1,342 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid " und "
+msgstr " y "
+
+msgid "+{n} min Spielzeit"
+msgstr "+{n} min de tiempo de juego"
+
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+msgid "Abgelehnt"
+msgstr "Rechazada"
+
+msgid "Aktualisieren"
+msgstr "Actualizar"
+
+msgid "Anfragen"
+msgstr "Solicitar"
+
+msgid "Anfragen …"
+msgstr "Solicitar …"
+
+msgid "Angefragt"
+msgstr "Solicitado"
+
+msgid "Begründung:"
+msgstr "Motivo:"
+
+msgid "Bildschirmzeit"
+msgstr "Tiempo de pantalla"
+
+msgid "Bildschirmzeit & Nachrichten"
+msgstr "Tiempo de pantalla & mensajes"
+
+msgid "Bildschirmzeit für heute aufgebraucht"
+msgstr "Tiempo de pantalla de hoy agotado"
+
+msgid "Bitte Minuten und/oder eine spätere Uhrzeit wählen."
+msgstr "Elige minutos y/o una hora más tarde."
+
+msgid "Bitte Minuten wählen."
+msgstr "Elige minutos."
+
+msgid "Bitte eine Begründung schreiben."
+msgstr "Escribe un motivo."
+
+msgid "Chat öffnen"
+msgstr "Abrir chat"
+
+msgid "Dauerhaft erlaubt"
+msgstr "Permitido siempre"
+
+msgid "Deine Eltern bekommen die Anfrage und können den Datenträger erlauben."
+msgstr "Tus padres reciben la solicitud y pueden permitir la unidad."
+
+msgid "Deine Eltern bekommen die Anfrage und können sie dauerhaft oder nur für heute erlauben."
+msgstr "Tus padres reciben la solicitud y pueden permitirla siempre o solo por hoy."
+
+msgid "Die erlaubte Zeit hat noch nicht begonnen"
+msgstr "El horario permitido aún no ha empezado"
+
+msgid "Die erlaubte Zeit ist für heute vorbei"
+msgstr "El horario permitido ya ha terminado por hoy"
+
+msgid "Du"
+msgstr "Tú"
+
+msgid "Erlaubt: {start}–{end} Uhr"
+msgstr "Permitido: {start}–{end}"
+
+msgid "Freigabe anfragen"
+msgstr "Pedir acceso"
+
+msgid "Freigabe:"
+msgstr "Acceso:"
+
+msgid "Genehmigt"
+msgstr "Aprobado"
+
+msgid "Gesperrt – Freigabe anfragen"
+msgstr "Bloqueado – pedir acceso"
+
+msgid "Gesperrt – Freigabe anfragen …"
+msgstr "Bloqueado – pedir acceso …"
+
+msgid "Heute erlaubt"
+msgstr "Permitido hoy"
+
+msgid "Heute genutzt: {used} von {allowed}"
+msgstr "Usado hoy: {used} de {allowed}"
+
+msgid "davon Nintendo Switch: {time}"
+msgstr "de los cuales, Nintendo Switch: {time}"
+
+msgid "In den letzten 24 Stunden wurde nichts gesperrt."
+msgstr "No se ha bloqueado nada en las últimas 24 horas."
+
+msgid "Keine Bildschirmzeit"
+msgstr "Sin tiempo de pantalla"
+
+msgid "Keine Verbindung zum kidctl-Dienst"
+msgstr "Sin conexión con el servicio kidctl"
+
+msgid "Keine Verbindung zum kidctl-Dienst."
+msgstr "Sin conexión con el servicio kidctl."
+
+msgid "Länger aufbleiben bis"
+msgstr "Quedarte despierto hasta"
+
+msgid "Mehr Zeit:"
+msgstr "Más tiempo:"
+
+msgid "Nachricht an deine Eltern …"
+msgstr "Mensaje a tus padres …"
+
+msgid "Noch keine Nachrichten."
+msgstr "Todavía no hay mensajes."
+
+msgid "Noch {time}"
+msgstr "Tiempo restante: {time}"
+
+msgid "Noch {time} (heute bis {end} Uhr)"
+msgstr "Tiempo restante: {time} (hoy hasta las {end})"
+
+msgid "Offline – Nachrichten werden gesendet, sobald Verbindung besteht"
+msgstr "Offline – los mensajes se enviarán en cuanto haya conexión"
+
+msgid "Programm"
+msgstr "Aplicación"
+
+msgid "Programme und Websites, die in den letzten 24 Stunden gesperrt wurden. Websites sind je Hauptdomain zusammengefasst."
+msgstr "Aplicaciones y sitios web bloqueados en las últimas 24 horas. Los sitios web se agrupan por dominio principal."
+
+msgid "Senden"
+msgstr "Enviar"
+
+msgid "Spielzeit"
+msgstr "Tiempo de juego"
+
+msgid "Spielzeit für heute aufgebraucht"
+msgstr "Tiempo de juego de hoy agotado"
+
+msgid "Spielzeit: noch {left} von {total}"
+msgstr "Tiempo de juego: quedan {left} de {total}"
+
+msgid "Verbinde …"
+msgstr "Conectando …"
+
+msgid "Verfallen (Tag vorbei)"
+msgstr "Caducado (día terminado)"
+
+msgid "Verlängerung"
+msgstr "Más tiempo"
+
+msgid "Verlängerung anfordern"
+msgstr "Pedir más tiempo"
+
+msgid "Verlängerung anfordern …"
+msgstr "Pedir más tiempo …"
+
+msgid "Von deinen Eltern gesperrt"
+msgstr "Bloqueado por tus padres"
+
+msgid "Wartet auf Antwort"
+msgstr "Esperando respuesta"
+
+msgid "Warum brauchst du mehr Zeit?"
+msgstr "¿Por qué necesitas más tiempo?"
+
+msgid "Website"
+msgstr "Sitio web"
+
+msgid "Wofür brauchst du das? (freiwillig)"
+msgstr "¿Para qué lo necesitas? (opcional)"
+
+msgid "Wofür:"
+msgstr "Para qué:"
+
+msgid "bis {time} Uhr"
+msgstr "hasta las {time}"
+
+msgid "zuletzt {time}"
+msgstr "última vez {time}"
+
+msgid "„{name}“ ist schon angefragt."
+msgstr "“{name}” ya se ha solicitado."
+
+msgid "{n} Nachricht wird gesendet …"
+msgid_plural "{n} Nachrichten werden gesendet …"
+msgstr[0] "{n} mensaje se está enviando …"
+msgstr[1] "{n} mensajes se están enviando …"
+
+msgid "Bildschirmzeit zu Ende"
+msgstr "Tiempo de pantalla agotado"
+
+msgid "Gesperrt"
+msgstr "Bloqueado"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Noch {n} Sekunde – danach wirst du abgemeldet."
+msgid_plural "Noch {n} Sekunden – danach wirst du abgemeldet."
+msgstr[0] "Queda {n} segundo – después se cerrará tu sesión."
+msgstr[1] "Quedan {n} segundos – después se cerrará tu sesión."
+
+msgid "Abmeldung in {n} Sekunde – bitte jetzt speichern."
+msgid_plural "Abmeldung in {n} Sekunden – bitte jetzt speichern."
+msgstr[0] "Cierre de sesión en {n} segundo – guarda tu trabajo ahora."
+msgstr[1] "Cierre de sesión en {n} segundos – guarda tu trabajo ahora."
+
+msgid "Mehr Spielzeit anfragen …"
+msgstr "Pedir más tiempo de juego …"
+
+msgid "Noch {n} Sekunde Spielzeit – danach werden Spiele geschlossen."
+msgid_plural "Noch {n} Sekunden Spielzeit – danach werden Spiele geschlossen."
+msgstr[0] "Queda {n} segundo de tiempo de juego – después se cerrarán los juegos."
+msgstr[1] "Quedan {n} segundos de tiempo de juego – después se cerrarán los juegos."
+
+msgid "KidCTL ist pausiert – keine Einschränkungen"
+msgstr "KidCTL está en pausa – sin restricciones"
+
+msgid "Dieser Account wird von KidCTL verwaltet."
+msgstr "Esta cuenta está gestionada por KidCTL."
+
+msgid "Deine Eltern legen fest, wann und wie lange du den Rechner nutzen kannst und welche Programme und Websites erlaubt sind."
+msgstr "Tus padres deciden cuándo y cuánto tiempo puedes usar el equipo y qué aplicaciones y sitios web están permitidos."
+
+msgid "Erfasst werden: Bildschirmzeit, genutzte Programme und Spiele mit ihrer Dauer, gesperrte Programme und Websites sowie die Nachrichten im Chat mit deinen Eltern."
+msgstr "Se registran: el tiempo de pantalla, las aplicaciones y juegos que usas y durante cuánto tiempo, las aplicaciones y sitios web bloqueados y los mensajes del chat con tus padres."
+
+msgid "Nicht erfasst werden: Inhalte von Websites, welche erlaubten Websites du besuchst, deine Eingaben, Bildschirminhalte und Dateien."
+msgstr "No se registran: el contenido de los sitios web, qué sitios web permitidos visitas, lo que escribes, el contenido de tu pantalla ni tus archivos."
+
+msgid "Das KidCTL-Symbol in der Taskleiste zeigt dir jederzeit deine Restzeit. Dort kannst du deinen Eltern auch schreiben und mehr Zeit anfragen."
+msgstr "El icono de KidCTL en la barra de tareas te muestra en todo momento tu tiempo restante. También puedes escribir a tus padres y pedir más tiempo desde ahí."
+
+msgid "Info"
+msgstr "Información"
+
+msgid "Schließen"
+msgstr "Cerrar"
+
+msgid "Projektseite"
+msgstr "Sitio web del proyecto"
+
+msgid "Quellcode"
+msgstr "Código fuente"
+
+msgid "Lizenz: AGPL-3.0"
+msgstr "Licencia: AGPL-3.0"
+
+msgid "Version {version}"
+msgstr "Versión {version}"
+
+msgid "KidCTL ist freie Software zur Begleitung der Bildschirmzeit."
+msgstr "KidCTL es software libre para acompañar el tiempo de pantalla."
+
+msgid "Jetzt ist Sperrzeit"
+msgstr "Ahora es una franja bloqueada"
+
+msgid "Sperrzeit „{name}“ bis {end} Uhr"
+msgstr "Franja bloqueada “{name}” hasta las {end}"
+
+msgid "Sperrzeit bis {end} Uhr"
+msgstr "Franja bloqueada hasta las {end}"
+
+msgid "Noch {time} (bis {end} Uhr)"
+msgstr "Tiempo restante: {time} (hasta las {end})"
+
+msgid "Sperrzeiten: {list} Uhr"
+msgstr "Franjas bloqueadas: {list}"
+
+msgid "Die Zeit läuft gerade nicht"
+msgstr "Tu tiempo no está en marcha ahora mismo"
+
+msgid "{name}: noch {left} von {total}"
+msgstr "{name}: quedan {left} de {total}"
+
+msgid "{name}: für heute aufgebraucht"
+msgstr "{name}: agotado por hoy"
+
+msgid "Aufgabe erledigt"
+msgstr "Tarea completada"
+
+msgid "Deine Eltern bestätigen die Aufgabe – dann bekommst du die Minuten dazu."
+msgstr "Tus padres confirman la tarea – después recibes los minutos."
+
+msgid "Heute noch bis zu {n} min verdienbar."
+msgstr "Hoy aún puedes ganar hasta {n} min."
+
+msgid "Möchtest du etwas dazu schreiben? (freiwillig)"
+msgstr "¿Quieres añadir una nota? (opcional)"
+
+msgid "Melden"
+msgstr "Avisar"
+
+msgid "Aufgabe erledigt:"
+msgstr "Tarea completada:"
+
+msgid "Aufgabe erledigt …"
+msgstr "Tarea completada …"
+
+msgid "schon gemeldet"
+msgstr "ya avisado"
+
+msgid "heute schon gemeldet"
+msgstr "ya avisado hoy"
+
+msgid "Bestätigt: +{n} min"
+msgstr "Confirmado: +{n} min"
+
+msgid "(für {day})"
+msgstr "(para {day})"
+
+msgid "Wartet auf Bestätigung"
+msgstr "Esperando confirmación"
+
+msgid "Nicht bestätigt"
+msgstr "Sin confirmar"
+
+msgid "Verfallen (nicht bestätigt)"
+msgstr "Caducado (sin confirmar)"
+
+msgid "+{time} über der Zeit"
+msgstr "+{time} por encima del tiempo"
+
+msgid "Vertrauensmodus: Bist du über der Zeit, werden deine Eltern informiert"
+msgstr "Modo de confianza: si te pasas del tiempo, tus padres reciben un aviso"
+
+msgid "Spielzeit: +{time} über der Zeit"
+msgstr "Tiempo de juego: +{time} por encima del tiempo"
+
+msgid "{name}: +{time} über der Zeit"
+msgstr "{name}: +{time} por encima del tiempo"
+
+msgid "Datenträger"
+msgstr "Unidad"

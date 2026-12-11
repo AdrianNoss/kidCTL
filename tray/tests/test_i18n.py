@@ -3,6 +3,8 @@
 from datetime import datetime, time, timezone
 from pathlib import Path
 
+import pytest
+
 from kidctl_common import i18n
 from kidctl_common import tray as t
 from kidctl_common.i18n_check import extract_python, problems, unused
@@ -10,19 +12,21 @@ from kidctl_common.i18n_check import extract_python, problems, unused
 from kidctl_tray import texts
 
 PKG = Path(__file__).resolve().parents[1] / "kidctl_tray"
-PO = PKG / "locale" / "en.po"
+PO = {lang: PKG / "locale" / f"{lang}.po" for lang in ("en", "es")}
 
 
 def _msgids():
     return extract_python(list(PKG.rglob("*.py")))
 
 
-def test_every_text_has_english_translation():
-    assert problems(PO, _msgids()) == []
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_every_text_has_translation(lang):
+    assert problems(PO[lang], _msgids()) == []
 
 
-def test_no_stale_translations():
-    assert unused(PO, _msgids()) == []
+@pytest.mark.parametrize("lang", ["en", "es"])
+def test_no_stale_translations(lang):
+    assert unused(PO[lang], _msgids()) == []
 
 
 def test_language_from_session():
@@ -37,6 +41,10 @@ def test_language_from_session():
         item = t.BlockedItem(access_kind="domain", key="domain:a.de", name="a.de",
                              last_at=datetime(2026, 10, 20, 12, 3, tzinfo=timezone.utc), count=2)
         assert texts.blocked_line(item).startswith("Website · last 20 Oct, ") and texts.blocked_line(item).endswith("· 2×")
+        assert texts.setup_language({"LANG": "es_MX.UTF-8"}) == "es"          # Regionalvariante -> Spanisch
+        assert texts.status_line(st) == "Tiempo restante: 1 h 20 min (hoy hasta las 20:00)"
+        assert texts.detail_lines(st)[0] == "Tiempo restante: 1 h 20 min (hoy hasta las 20:00)"
+        assert texts.blocked_line(item).startswith("Sitio web · última vez 20/10 12:03 · 2×")
         assert texts.setup_language({"LANG": "de_DE.UTF-8"}) == "de"
         assert texts.status_line(st) == "Noch 1:20 h (heute bis 20:00 Uhr)"
     finally:

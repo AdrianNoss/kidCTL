@@ -1,11 +1,14 @@
-"""Internationalisierung: Deutsch (Ausgangssprache im Code) und Englisch (``locale/en.po`` je Bestandteil).
+"""Internationalisierung: Deutsch (Ausgangssprache im Code) sowie Englisch und Spanisch
+(``locale/<lang>.po`` je Bestandteil).
 
-- Sprachregel überall: ``de*`` -> Deutsch, alles andere (auch leer, ``C``, ``fr_FR``) -> Englisch.
+- Sprachregel überall: ``de*`` -> Deutsch, ``es*`` -> Spanisch (auch ``es-AR``, ``es-MX``, ``es-419``),
+  alles andere (auch leer, ``C``, ``fr_FR``) -> Englisch.
+- Fehlende Übersetzungen fallen auf Englisch zurück (nie auf Deutsch: Das ist die Ausgangssprache).
 - Texte im Code werden mit ``_("…")`` bzw. ``ngettext(…)`` markiert; Platzhalter als ``{name}`` und
   nach der Übersetzung mit ``.format()`` gefüllt. Feste Bezeichnungen in Konstanten mit ``N_`` markieren
   und erst bei der Anzeige übersetzen.
 - Die aktuelle Sprache steckt in einer ContextVar (je Anfrage bzw. je Benachrichtigung gesetzt).
-- Jeder Bestandteil (Server, Agent, Tray) lädt beim Import seinen eigenen Katalog (``install``).
+- Jeder Bestandteil (Server, Agent, Tray) lädt beim Import seine eigenen Kataloge (``install``).
 - Ohne Abhängigkeiten: eigener kleiner .po-Leser statt kompilierter .mo-Dateien.
 """
 
@@ -17,18 +20,23 @@ import re
 from datetime import date, datetime
 from pathlib import Path
 
-LANGS = ("de", "en")
+LANGS = ("de", "en", "es")
 _lang: contextvars.ContextVar[str] = contextvars.ContextVar("kidctl_lang", default="de")
-_catalog: dict[str, str] = {}
-_plurals: dict[str, tuple[str, str]] = {}
+_catalogs: dict[str, dict[str, str]] = {}
+_plurals: dict[str, dict[str, tuple[str, str]]] = {}
 
 
 # ---------- Sprache bestimmen ----------
 
 def normalize(raw: str | None) -> str:
-    """``de_DE.UTF-8``/``de-AT``/``de:en`` -> ``de``, alles andere -> ``en``."""
+    """``de_DE.UTF-8``/``de-AT``/``de:en`` -> ``de``, ``es-AR``/``es_MX.UTF-8``/``es-419`` -> ``es``,
+    alles andere -> ``en``."""
     first = (raw or "").strip().split(":")[0].lower()
-    return "de" if first.startswith("de") else "en"
+    if first.startswith("de"):
+        return "de"
+    if first.startswith("es"):
+        return "es"
+    return "en"
 
 
 def from_accept_language(header: str | None) -> str:
@@ -128,13 +136,19 @@ def parse_po(text: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
     return singular, plural
 
 
-def install(po_file: Path | str) -> None:
-    """Englischen Katalog dieses Prozesses laden (fehlende Datei: alles bleibt deutsch)."""
-    global _catalog, _plurals
-    try:
-        _catalog, _plurals = parse_po(Path(po_file).read_text(encoding="utf-8"))
-    except OSError:
-        _catalog, _plurals = {}, {}
+def install(locale_dir: Path | str) -> None:
+    """Kataloge dieses Bestandteils laden: ``locale/<lang>.po`` je Übersetzung (fehlende Datei: Ausgangssprache).
+    Ein Pfad auf eine einzelne ``.po``-Datei wird als englischer Katalog gelesen (ältere Aufrufe)."""
+    global _catalogs, _plurals
+    _catalogs, _plurals = {}, {}
+    path = Path(locale_dir)
+    files = ({lang: path / f"{lang}.po" for lang in LANGS if lang != "de"} if path.is_dir()
+             else {"en": path})
+    for lang, po_file in files.items():
+        try:
+            _catalogs[lang], _plurals[lang] = parse_po(po_file.read_text(encoding="utf-8"))
+        except OSError:
+            _catalogs[lang], _plurals[lang] = {}, {}
 
 
 # ---------- Übersetzen ----------
@@ -160,13 +174,14 @@ def set_current(lang: str) -> None:
 def gettext(message: str) -> str:
     if _lang.get() == "de":
         return message
-    return _catalog.get(message, message)
+    return (_catalogs.get(_lang.get(), {}).get(message)
+            or _catalogs.get("en", {}).get(message) or message)
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:
     if _lang.get() == "de":
         return singular if n == 1 else plural
-    forms = _plurals.get(singular)
+    forms = _plurals.get(_lang.get(), {}).get(singular) or _plurals.get("en", {}).get(singular)
     if forms is None:
         return singular if n == 1 else plural
     return forms[0] if n == 1 else forms[1]
@@ -183,13 +198,17 @@ def N_(message: str) -> str:
 # ---------- Formate ----------
 
 WEEKDAYS = {"de": ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
-            "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
+            "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "es": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]}
 WEEKDAYS_SHORT = {"de": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
-                  "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+                  "en": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+                  "es": ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]}
 MONTHS = {"de": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober",
                  "November", "Dezember"],
           "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-                 "November", "December"]}
+                 "November", "December"],
+          "es": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+                 "noviembre", "diciembre"]}
 
 
 def weekday(d: date, short: bool = True, lang: str | None = None) -> str:
@@ -206,24 +225,26 @@ def month_name(month: int, lang: str | None = None) -> str:
 
 
 def fmt_date(d: date, with_weekday: bool = False, year: bool = True, lang: str | None = None) -> str:
-    """de: „Di 20.10.2026“ / „20.10.“, en: „Tue 20 Oct 2026“ / „20 Oct“."""
+    """de: „Di 20.10.2026“ / „20.10.“, es: „mar 20/10/2026“ / „20/10“, en: „Tue 20 Oct 2026“ / „20 Oct“."""
     lang = lang or current()
     if lang == "de":
         text = d.strftime("%d.%m.%Y") if year else d.strftime("%d.%m.")
+    elif lang == "es":
+        text = d.strftime("%d/%m/%Y") if year else d.strftime("%d/%m")
     else:
         text = f"{d.day} {MONTHS['en'][d.month - 1][:3]}" + (f" {d.year}" if year else "")
     return f"{weekday(d, lang=lang)} {text}" if with_weekday else text
 
 
 def fmt_datetime(dt: datetime, with_weekday: bool = False, year: bool = True, lang: str | None = None) -> str:
-    """de: „20.10.2026 14:03“, en: „20 Oct 2026, 14:03“."""
+    """de: „20.10.2026 14:03“, es: „20/10/2026 14:03“, en: „20 Oct 2026, 14:03“."""
     lang = lang or current()
-    sep = " " if lang == "de" else ", "
+    sep = ", " if lang == "en" else " "
     return f"{fmt_date(dt.date(), with_weekday, year, lang)}{sep}{dt:%H:%M}"
 
 
 def fmt_minutes(minutes: int, lang: str | None = None) -> str:
-    """Dauer: de „1:20 h“, en „1 h 20 min“ bzw. „45 min“."""
+    """Dauer: de „1:20 h“, en/es „1 h 20 min“ bzw. „45 min“."""
     lang = lang or current()
     h, m = divmod(max(0, int(minutes)), 60)
     if lang == "de":
@@ -236,4 +257,16 @@ def fmt_minutes(minutes: int, lang: str | None = None) -> str:
 def fmt_percent(value: int, signed: bool = False, lang: str | None = None) -> str:
     lang = lang or current()
     sign = "+" if signed and value > 0 else ""
-    return f"{sign}{value} %" if lang == "de" else f"{sign}{value}%"
+    return f"{sign}{value} %" if lang in ("de", "es") else f"{sign}{value}%"
+
+
+# ---------- Windows ----------
+
+# Primäre LANGIDs (``GetUserDefaultUILanguage() & 0x3FF``) der unterstützten Sprachen
+LANGIDS = {"de": 0x07, "es": 0x0A}
+
+
+def language_of_langid(langid: int) -> str:
+    """Windows-Anzeigesprache (LANGID) -> ``de``/``es``/``en`` (alles Unbekannte: Englisch)."""
+    primary = langid & 0x3FF
+    return next((lang for lang, value in LANGIDS.items() if value == primary), "en")

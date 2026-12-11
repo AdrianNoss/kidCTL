@@ -315,7 +315,7 @@ In `.env` (then `docker compose up -d`):
 | `SMTP_FROM` | Sender, e.g. `KidCTL <kidctl@example.org>` |
 
 Each parent enters their email address under **Profile** (icon at the top right) and chooses the
-language there (automatic by browser, Deutsch or English) for the web interface, emails and push. With SMTP a
+language there (automatic by browser, Deutsch, English or Español) for the web interface, emails and push. With SMTP a
 confirmation link arrives (valid for 48 hours); only after that can the parent sign in with the address and receive
 notices, reports and "Forgot password". Each address can only be used once. The user name remains valid for
 signing in. The profile also lets you change the display name, password and authenticator.

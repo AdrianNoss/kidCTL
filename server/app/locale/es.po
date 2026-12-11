@@ -1,0 +1,4643 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Übersicht"
+msgstr "Resumen"
+
+msgid "Kinder"
+msgstr "Hijos"
+
+msgid "Geräte"
+msgstr "Dispositivos"
+
+msgid "Eltern"
+msgstr "Padres"
+
+msgid "Profil"
+msgstr "Perfil"
+
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+msgid "Anmelden"
+msgstr "Iniciar sesión"
+
+msgid "Benutzername"
+msgstr "Nombre de usuario"
+
+msgid "Passwort"
+msgstr "Contraseña"
+
+msgid "Authenticator-Code"
+msgstr "Código del autenticador"
+
+msgid "Passwort vergessen?"
+msgstr "¿Has olvidado la contraseña?"
+
+msgid "Fertig"
+msgstr "Hecho"
+
+msgid "Gerät koppeln"
+msgstr "Vincular dispositivo"
+
+msgid "Kopplungscode (einmalig, {minutes} Minuten gültig bis {time} Uhr):"
+msgstr "Código de vinculación (de un solo uso, válido {minutes} minutos hasta las {time}):"
+
+msgid "Zurück zu den Geräten"
+msgstr "Volver a los dispositivos"
+
+msgid "Authenticator zurückgesetzt"
+msgstr "Autenticador restablecido"
+
+msgid "Authenticator von „{name}“ zurückgesetzt"
+msgstr "Autenticador de “{name}” restablecido"
+
+msgid "Der bisherige Authenticator gilt nicht mehr, alle Sitzungen dieses Accounts wurden beendet."
+msgstr "El autenticador anterior ya no funciona y se han cerrado todas las sesiones de esta cuenta."
+
+msgid "Gib diesen Link an {name} weiter (persönlich oder per Messenger)."
+msgstr "Pasa este enlace a {name} (en persona o por mensajería)."
+
+msgid "Er ist {hours} Stunden gültig, nur einmal verwendbar und verlangt zusätzlich das Passwort."
+msgstr "Es válido durante {hours} horas, solo se puede usar una vez y además pide la contraseña."
+
+msgid "Dieser Link wird nur jetzt angezeigt. Bei Bedarf einfach erneut zurücksetzen."
+msgstr "Este enlace solo se muestra ahora. Si lo necesitas, simplemente vuelve a restablecerlo."
+
+msgid "Neues Passwort"
+msgstr "Nueva contraseña"
+
+msgid "Dieser Link ist ungültig oder abgelaufen."
+msgstr "Este enlace no es válido o ha caducado."
+
+msgid "Neuen Link anfordern"
+msgstr "Solicitar un enlace nuevo"
+
+msgid "Neues Passwort (min. 12 Zeichen)"
+msgstr "Nueva contraseña (mín. 12 caracteres)"
+
+msgid "Wiederholen"
+msgstr "Repetir"
+
+msgid "Passwort speichern"
+msgstr "Guardar contraseña"
+
+msgid "Automatisch (Browser)"
+msgstr "Automático (navegador)"
+
+msgid "Passwort vergessen"
+msgstr "Contraseña olvidada"
+
+msgid "Falls ein Account mit hinterlegter E-Mail-Adresse existiert, ist ein Link unterwegs. Er ist 30 Minuten gültig."
+msgstr "Si existe una cuenta con una dirección de correo guardada, el enlace ya va en camino. Es válido durante 30 minutos."
+
+msgid "Zur Anmeldung"
+msgstr "Ir a iniciar sesión"
+
+msgid "Auf diesem Server ist kein E-Mail-Versand eingerichtet."
+msgstr "En este servidor no se ha configurado el envío de correos."
+
+msgid "Ein anderes Elternteil kann dir unter „Eltern“ helfen, oder der Server-Admin setzt das Passwort per Kommandozeile zurück"
+msgstr "Otro progenitor puede ayudarte en “Padres”, o el administrador del servidor puede restablecer la contraseña desde la línea de comandos"
+
+msgid "Benutzername oder E-Mail"
+msgstr "Nombre de usuario o correo"
+
+msgid "Du bekommst einen Link, mit dem du ein neues Passwort setzt. Zum Anmelden brauchst du danach weiterhin deine Authenticator-App."
+msgstr "Recibirás un enlace para establecer una nueva contraseña. Para iniciar sesión seguirás necesitando tu aplicación de autenticación."
+
+msgid "Link senden"
+msgstr "Enviar enlace"
+
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+msgid "Authenticator einrichten"
+msgstr "Configurar autenticador"
+
+msgid "Dieser Link ist ungültig, abgelaufen oder wurde schon verwendet."
+msgstr "Este enlace no es válido, ha caducado o ya se ha usado."
+
+msgid "Ein anderes Elternteil kann unter „Eltern“ einen neuen Link erzeugen."
+msgstr "Otro progenitor puede crear un enlace nuevo en “Padres”."
+
+msgid "Account {name}: QR-Code mit der Authenticator-App scannen, dann Passwort und den angezeigten Code eingeben."
+msgstr "Cuenta {name}: escanea el código QR con la aplicación de autenticación y luego introduce tu contraseña y el código mostrado."
+
+msgid "Ohne Kamera: Schlüssel"
+msgstr "Sin cámara: clave"
+
+msgid "Code aus der App"
+msgstr "Código de la aplicación"
+
+msgid "Einrichten"
+msgstr "Configurar"
+
+msgid "Neuer Authenticator"
+msgstr "Nuevo autenticador"
+
+msgid "QR-Code mit der neuen Authenticator-App scannen, dann Passwort und den Code der neuen App eingeben."
+msgstr "Escanea el código QR con la nueva aplicación de autenticación y luego introduce tu contraseña y el código de la nueva aplicación."
+
+msgid "Diese Seite gilt {minutes} Minuten."
+msgstr "Esta página es válida durante {minutes} minutos."
+
+msgid "Aktuelles Passwort"
+msgstr "Contraseña actual"
+
+msgid "Code aus der neuen App"
+msgstr "Código de la nueva aplicación"
+
+msgid "Bestätigen"
+msgstr "Confirmar"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Einstellungen"
+msgstr "Ajustes"
+
+msgid "Statistik"
+msgstr "Estadísticas"
+
+msgid "Protokoll"
+msgstr "Registro de actividad"
+
+msgid "{name} ist noch keinem Benutzerkonto zugeordnet – Nachrichten werden erst nach der Zuordnung zugestellt."
+msgstr "{name} aún no está asignado a ninguna cuenta de usuario – los mensajes se entregarán una vez asignado."
+
+msgid "Nachricht an {name}"
+msgstr "Mensaje para {name}"
+
+msgid "Senden"
+msgstr "Enviar"
+
+msgid "Gerät"
+msgstr "Dispositivo"
+
+msgid "Host"
+msgstr "Host"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Zuletzt gesehen"
+msgstr "Visto por última vez"
+
+msgid "widerrufen"
+msgstr "revocado"
+
+msgid "Integritätsfehler"
+msgstr "Error de integridad"
+
+msgid "Agent veraltet"
+msgstr "Agente desactualizado"
+
+msgid "Noch keine Geräte gekoppelt."
+msgstr "Aún no hay dispositivos vinculados."
+
+msgid "Gerät hinzufügen"
+msgstr "Añadir dispositivo"
+
+msgid "Gerätename, z. B. Laptop Max"
+msgstr "Nombre del dispositivo, p. ej. portátil de Max"
+
+msgid "Gerätename"
+msgstr "Nombre del dispositivo"
+
+msgid "Kopplungscode erzeugen"
+msgstr "Crear código de vinculación"
+
+msgid "Web Push ist auf dem Server nicht konfiguriert."
+msgstr "Web Push no está configurado en el servidor."
+
+msgid "VAPID-Schlüssel erzeugen und in .env eintragen, dann Container neu starten:"
+msgstr "Genera las claves VAPID, añádelas a .env y reinicia el contenedor:"
+
+msgid "Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone: Seite erst zum Home-Bildschirm hinzufügen und von dort öffnen."
+msgstr "Este navegador no admite notificaciones push. En iPhone: añade primero la página a la pantalla de inicio y ábrela desde allí."
+
+msgid "Benachrichtigungen sind im Browser blockiert – bitte in den Website-Einstellungen erlauben."
+msgstr "Las notificaciones están bloqueadas en el navegador – permítelas en los ajustes del sitio web."
+
+msgid "Auf diesem Gerät aktiv."
+msgstr "Activo en este dispositivo."
+
+msgid "Auf diesem Gerät nicht aktiv."
+msgstr "No activo en este dispositivo."
+
+msgid "Aktivieren fehlgeschlagen:"
+msgstr "Error al activar:"
+
+msgid "Deaktivieren fehlgeschlagen:"
+msgstr "Error al desactivar:"
+
+msgid "Push-Benachrichtigungen bei neuen Nachrichten und Anfragen – pro Gerät/Browser einzeln aktivieren."
+msgstr "Notificaciones push para mensajes y solicitudes nuevas – actívalas por separado en cada dispositivo/navegador."
+
+msgid "Prüfe …"
+msgstr "Comprobando …"
+
+msgid "Auf diesem Gerät aktivieren"
+msgstr "Activar en este dispositivo"
+
+msgid "Auf diesem Gerät deaktivieren"
+msgstr "Desactivar en este dispositivo"
+
+msgid "iPhone/iPad: Seite zuerst über „Teilen → Zum Home-Bildschirm“ als App installieren und von dort öffnen."
+msgstr "iPhone/iPad: instala primero la página como aplicación con “Compartir → Añadir a pantalla de inicio” y ábrela desde allí."
+
+msgid "Test"
+msgstr "Prueba"
+
+msgid "Aktive Geräte für deinen Account:"
+msgstr "Dispositivos activos de tu cuenta:"
+
+msgid "Test-Benachrichtigung senden"
+msgstr "Enviar notificación de prueba"
+
+msgid "{n} zugestellt"
+msgstr "{n} entregadas"
+
+msgid "offene Anfragen"
+msgstr "solicitudes abiertas"
+
+msgid "Kind mit allen Regeln löschen?"
+msgstr "¿Eliminar hijo con todas las reglas?"
+
+msgid "Löschen"
+msgstr "Eliminar"
+
+msgid "Noch keine Kinder angelegt."
+msgstr "Aún no hay hijos añadidos."
+
+msgid "Kind anlegen"
+msgstr "Añadir hijo"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Anlegen"
+msgstr "Añadir"
+
+msgid "Kind"
+msgstr "Hijo"
+
+msgid "Rest"
+msgstr "Restante"
+
+msgid "Spielt gerade"
+msgstr "Jugando ahora"
+
+msgid "gesperrt bis {time}"
+msgstr "bloqueado hasta {time}"
+
+msgid "gesperrt"
+msgstr "bloqueado"
+
+msgid "überzogen um {n} min"
+msgstr "excedido en {n} min"
+
+msgid "Freigeben"
+msgstr "Desbloquear"
+
+msgid "Sperrt alle Rechner von {name} bis zur Freigabe (Abmeldung nach 1 Minute Vorwarnung)"
+msgstr "Bloquea todos los equipos de {name} hasta que se desbloquee (cierre de sesión tras 1 minuto de aviso)"
+
+msgid "Jetzt sperren"
+msgstr "Bloquear ahora"
+
+msgid "Summe über alle Geräte, Stand der letzten Meldungen. Überziehung durch gleichzeitige Offline-Nutzung wird nur angezeigt, nicht verrechnet."
+msgstr "Total de todos los dispositivos, según los últimos informes. El exceso por uso simultáneo sin conexión solo se muestra, no se descuenta."
+
+msgid "Eltern-Accounts"
+msgstr "Cuentas de padres"
+
+msgid "keine E-Mail hinterlegt"
+msgstr "sin correo guardado"
+
+msgid "Authenticator von {name} zurücksetzen? Der bisherige wird sofort ungültig, du bekommst einen Einrichtungslink zum Weitergeben."
+msgstr "¿Restablecer el autenticador de {name}? El actual dejará de funcionar de inmediato y recibirás un enlace de configuración para que se lo pases."
+
+msgid "Authenticator zurücksetzen"
+msgstr "Restablecer autenticador"
+
+msgid "Account löschen?"
+msgstr "¿Eliminar cuenta?"
+
+msgid "angemeldet"
+msgstr "sesión iniciada"
+
+msgid "Anzeigename"
+msgstr "Nombre visible"
+
+msgid "Passwort (min. 12 Zeichen)"
+msgstr "Contraseña (mín. 12 caracteres)"
+
+msgid "Angaben"
+msgstr "Datos"
+
+msgid "Sprache"
+msgstr "Idioma"
+
+msgid "(bei neuem Benutzernamen oder neuer E-Mail)"
+msgstr "(al cambiar el nombre de usuario o el correo)"
+
+msgid "Die Sprache gilt für das WebUI, E-Mails und Push-Benachrichtigungen. „Automatisch“ folgt der Sprache des Browsers."
+msgstr "El idioma se aplica a la interfaz web, los correos y las notificaciones push. “Automático” sigue el idioma del navegador."
+
+msgid "Auf diesem Server ist kein E-Mail-Versand eingerichtet (SMTP in .env) – „Passwort vergessen“ ist dann nicht verfügbar."
+msgstr "En este servidor no se ha configurado el envío de correos (SMTP en .env) – en ese caso, “Contraseña olvidada” no está disponible."
+
+msgid "Speichern"
+msgstr "Guardar"
+
+msgid "Nutzungsbericht per E-Mail"
+msgstr "Informe de uso por correo"
+
+msgid "Eine Zusammenfassung je Kind: Bildschirmzeit je Tag, Tage über dem Limit, meistgenutzte Programme und Spiele, gesperrte Aktionen und Verlängerungsanfragen."
+msgstr "Un resumen por hijo: tiempo de pantalla por día, días por encima del límite, aplicaciones y juegos más usados, acciones bloqueadas y solicitudes de más tiempo."
+
+msgid "Versand ab {hour} Uhr für die abgelaufene Woche bzw. den abgelaufenen Monat."
+msgstr "Envío a partir de las {hour}:00 de la semana o el mes anterior."
+
+msgid "Dafür zuerst im Profil eine E-Mail-Adresse eintragen."
+msgstr "Para ello, introduce primero una dirección de correo en tu perfil."
+
+msgid "Auf diesem Server ist kein E-Mail-Versand eingerichtet (SMTP in .env)."
+msgstr "En este servidor no se ha configurado el envío de correos (SMTP en .env)."
+
+msgid "Bericht"
+msgstr "Informe"
+
+msgid "Vorschau"
+msgstr "Vista previa"
+
+msgid "Jetzt an {email} senden"
+msgstr "Enviar ahora a {email}"
+
+msgid "Vorschau und „Jetzt senden“ zeigen die letzte Woche."
+msgstr "La vista previa y “Enviar ahora” muestran la última semana."
+
+msgid "Vorschau und „Jetzt senden“ zeigen den letzten Monat."
+msgstr "La vista previa y “Enviar ahora” muestran el último mes."
+
+msgid "Passwort ändern"
+msgstr "Cambiar contraseña"
+
+msgid "Neues Passwort wiederholen"
+msgstr "Repetir la nueva contraseña"
+
+msgid "Andere angemeldete Geräte werden danach abgemeldet."
+msgstr "Después se cerrará la sesión en los demás dispositivos."
+
+msgid "Authenticator"
+msgstr "Autenticador"
+
+msgid "Für ein neues Handy oder eine andere App: neuen QR-Code erzeugen und mit einem Code bestätigen. Bis zur Bestätigung gilt der bisherige Authenticator."
+msgstr "Para un móvil nuevo u otra aplicación: genera un código QR nuevo y confírmalo con un código. Hasta la confirmación sigue valiendo el autenticador actual."
+
+msgid "Authenticator verloren und nicht mehr angemeldet? Ein anderes Elternteil kann ihn unter „Eltern“ zurücksetzen."
+msgstr "¿Has perdido el autenticador y ya no tienes la sesión iniciada? Otro progenitor puede restablecerlo en “Padres”."
+
+msgid "Neuen Authenticator einrichten"
+msgstr "Configurar un nuevo autenticador"
+
+msgid "Alle Geräte"
+msgstr "Todos los dispositivos"
+
+msgid "Hostname"
+msgstr "Nombre de host"
+
+msgid "Token widerrufen am {when}"
+msgstr "Token revocado el {when}"
+
+msgid "Agent"
+msgstr "Agente"
+
+msgid "veraltet – Server unterstützt {versions}. Agent per Systemupdate (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update) aktualisieren; Durchsetzung läuft mit letzter Policy weiter."
+msgstr "desactualizado – el servidor admite {versions}. Actualiza el agente con una actualización del sistema (pacman -Syu, apt upgrade, dnf upgrade o zypper update); la aplicación de las normas continúa con la última política."
+
+msgid "Policy"
+msgstr "Política"
+
+msgid "aktuell"
+msgstr "actualizado"
+
+msgid "veraltet"
+msgstr "desactualizado"
+
+msgid "wird beim nächsten Verbinden übertragen"
+msgstr "se enviará en la próxima conexión"
+
+msgid "noch nicht übertragen"
+msgstr "aún no enviada"
+
+msgid "Gekoppelt am"
+msgstr "Vinculado el"
+
+msgid "Integrität"
+msgstr "Integridad"
+
+msgid "Fehler"
+msgstr "Error"
+
+msgid "alle Schutzmaßnahmen intakt"
+msgstr "todas las protecciones intactas"
+
+msgid "Stand {when}"
+msgstr "Estado a {when}"
+
+msgid "Benutzer-Zuordnung"
+msgstr "Asignación de usuarios"
+
+msgid "Nicht zugeordnete Linux-Benutzer werden nie eingeschränkt."
+msgstr "Los usuarios de Linux no asignados nunca se restringen."
+
+msgid "Linux-Benutzer"
+msgstr "Usuario de Linux"
+
+msgid "nicht mehr vorhanden"
+msgstr "ya no existe"
+
+msgid "nicht eingeschränkt"
+msgstr "sin restricciones"
+
+msgid "Zuordnung speichern"
+msgstr "Guardar asignación"
+
+msgid "Der Agent hat noch keine Benutzer gemeldet."
+msgstr "El agente aún no ha informado de ningún usuario."
+
+msgid "Alarm, wenn länger als"
+msgstr "Avisar si pasan más de"
+
+msgid "Stunden ohne Meldung"
+msgstr "horas sin informe"
+
+msgid "Geräte-Token widerrufen? Das Gerät muss danach neu gekoppelt werden."
+msgstr "¿Revocar el token del dispositivo? Después habrá que vincularlo de nuevo."
+
+msgid "Token widerrufen"
+msgstr "Revocar token"
+
+msgid "Gerät entfernen"
+msgstr "Quitar dispositivo"
+
+msgid "Entfernt das Gerät aus der Übersicht. Die Nutzungsstatistik der Kinder bleibt erhalten. Soll der Rechner wieder überwacht werden, muss er neu gekoppelt werden; sonst den Agenten auf dem Rechner deinstallieren."
+msgstr "Quita el dispositivo del resumen. Las estadísticas de uso de los hijos se conservan. Para volver a supervisar el equipo, hay que vincularlo de nuevo; si no, desinstala el agente en el equipo."
+
+msgid "Gerät endgültig entfernen? Es muss danach neu gekoppelt werden."
+msgstr "¿Quitar el dispositivo definitivamente? Después habrá que vincularlo de nuevo."
+
+msgid " und "
+msgstr " y "
+
+msgid "(keine)"
+msgstr "(ninguno)"
+
+msgid "(optional)"
+msgstr "(opcional)"
+
+msgid "+{n} min"
+msgstr "+{n} min"
+
+msgid "+{n} min Spielzeit"
+msgstr "+{n} min de tiempo de juego"
+
+msgid "+{time} Gutschrift"
+msgstr "+{time} de tiempo extra"
+
+msgid "1 Stunde"
+msgstr "1 hora"
+
+msgid "2 Stunden"
+msgstr "2 horas"
+
+msgid "30 Minuten"
+msgstr "30 minutos"
+
+msgid "30 Tage"
+msgstr "30 días"
+
+msgid "7 Tage"
+msgstr "7 días"
+
+msgid "ANTON (Lern-App)"
+msgstr "ANTON (app de aprendizaje)"
+
+msgid "Abgelehnt"
+msgstr "Rechazada"
+
+msgid "Ablehnen"
+msgstr "Rechazar"
+
+msgid "Abmeldung in"
+msgstr "Cierre de sesión en"
+
+msgid "Aktuelles Passwort ist falsch."
+msgstr "La contraseña actual es incorrecta."
+
+msgid "Alle"
+msgstr "Todos"
+
+msgid "Alles (90 Tage)"
+msgstr "Todo (90 días)"
+
+msgid "Als Tabelle"
+msgstr "Como tabla"
+
+msgid "Anfrage für das Programm {name}"
+msgstr "Solicitud para la aplicación {name}"
+
+msgid "Anfrage für die Website {name}"
+msgstr "Solicitud para el sitio web {name}"
+
+msgid "Anfrage ist bereits verfallen."
+msgstr "La solicitud ya ha caducado."
+
+msgid "Angepasst genehmigen"
+msgstr "Aprobar con cambios"
+
+msgid "Anmeldung fehlgeschlagen."
+msgstr "Error al iniciar sesión."
+
+msgid "Anpassen …"
+msgstr "Ajustar …"
+
+msgid "Anzahl"
+msgstr "Cantidad"
+
+msgid "Anzeigen"
+msgstr "Mostrar"
+
+msgid "Art"
+msgstr "Tipo"
+
+msgid "Aus"
+msgstr "Desactivado"
+
+msgid "Ausnahmen (trotz Sperrliste erlaubt)"
+msgstr "Excepciones (permitidas a pesar de la lista de bloqueados)"
+
+msgid "Authenticator eingerichtet"
+msgstr "Authenticator configurado"
+
+msgid "Authenticator eingerichtet. Bitte mit Passwort und dem neuen Code anmelden."
+msgstr "Authenticator configurado. Inicia sesión con tu contraseña y el nuevo código."
+
+msgid "Authenticator geändert"
+msgstr "Authenticator cambiado"
+
+msgid "Bekannte DNS-over-HTTPS-Anbieter sind immer gesperrt; verschlüsseltes DNS (Port 853) ebenso."
+msgstr "Los proveedores conocidos de DNS sobre HTTPS siempre están bloqueados, igual que el DNS cifrado (puerto 853)."
+
+msgid "Benutzer"
+msgstr "Usuario"
+
+msgid "Benutzername existiert bereits."
+msgstr "El nombre de usuario ya existe."
+
+msgid "Benutzername: 1–64 Zeichen, nur Buchstaben, Ziffern und . _ @ -"
+msgstr "Nombre de usuario: 1–64 caracteres, solo letras, dígitos y . _ @ -"
+
+msgid "Bericht ändern oder abbestellen"
+msgstr "Cambiar o cancelar el informe"
+
+msgid "Bildschirmzeit"
+msgstr "Tiempo de pantalla"
+
+msgid "Bildschirmzeit aller Geräte zusammen; Programme laufen teils parallel und zählen jeweils voll. Das Limit ist das aktuell eingestellte Tageslimit inklusive Gutschriften."
+msgstr "Tiempo de pantalla de todos los dispositivos en conjunto; las aplicaciones a veces se ejecutan en paralelo y cada una cuenta completa. El límite es el límite diario configurado actualmente, incluido el tiempo extra."
+
+msgid "Bildschirmzeit der letzten {n} Tage"
+msgstr "Tiempo de pantalla de los últimos {n} días"
+
+msgid "Bildschirmzeit je Tag"
+msgstr "Tiempo de pantalla por día"
+
+msgid "Bitte Minuten, Spielzeit und/oder ein späteres Fensterende angeben."
+msgstr "Indica minutos, tiempo de juego y/o un final del horario permitido más tarde."
+
+msgid "Bitte einen absoluten Programmpfad angeben, z. B. /usr/bin/git"
+msgstr "Indica una ruta absoluta de programa, p. ej. /usr/bin/git"
+
+msgid "Browser-Policies gegen DNS-over-HTTPS"
+msgstr "Políticas del navegador contra DNS sobre HTTPS"
+
+msgid "Büro"
+msgstr "Oficina"
+
+msgid "Container: Datei weicht vom System ab"
+msgstr "Contenedor: el archivo difiere del sistema"
+
+msgid "DNS-over-HTTPS-Anbieter"
+msgstr "Proveedor de DNS sobre HTTPS"
+
+msgid "Das Fensterende muss nach dem regulären Ende ({time}) liegen."
+msgstr "El final del horario permitido debe ser posterior al final habitual ({time})."
+
+msgid "Datum"
+msgstr "Fecha"
+
+msgid "Dauer"
+msgstr "Duración"
+
+msgid "Dauerhaft erlauben"
+msgstr "Permitir siempre"
+
+msgid "Dauerhaft erlaubt"
+msgstr "Permitido siempre"
+
+msgid "Der Code passt nicht zum neuen QR-Code."
+msgstr "El código no coincide con el nuevo código QR."
+
+msgid "Die Anfrage wurde bereits entschieden."
+msgstr "La solicitud ya se ha decidido."
+
+msgid "Die E-Mail-Adresse des KidCTL-Accounts „{username}“ wurde von dieser Adresse auf „{email}“ geändert."
+msgstr "La dirección de correo de la cuenta de KidCTL “{username}” se cambió de esta dirección a “{email}”."
+
+msgid "Die Einrichtung ist abgelaufen. Bitte neu starten."
+msgstr "La configuración ha caducado. Vuelve a empezar."
+
+msgid "Die Passwörter stimmen nicht überein."
+msgstr "Las contraseñas no coinciden."
+
+msgid "Diese Woche"
+msgstr "Esta semana"
+
+msgid "Du erhältst diese Mail, weil du im Profil den Nutzungsbericht „{interval}“ aktiviert hast."
+msgstr "Recibes este correo porque activaste el informe de uso “{interval}” en tu perfil."
+
+msgid "Eigene Programme"
+msgstr "Aplicaciones propias"
+
+msgid "Eigenes Programm hinzufügen"
+msgstr "Añadir aplicación propia"
+
+msgid "Eigenes Programm „{name}“ entfernen? Die Freigabe wird entzogen."
+msgstr "¿Eliminar la aplicación propia “{name}”? Se le retirará el permiso."
+
+msgid "Ein Kind namens „{name}“ existiert bereits."
+msgstr "Ya existe un niño llamado “{name}”."
+
+msgid "Eintrag entfernen"
+msgstr "Eliminar entrada"
+
+msgid "Einträge werden nach {n} Tagen gelöscht"
+msgstr "Las entradas se eliminan después de {n} días"
+
+msgid "Electron mit fremdem Code ({arg})"
+msgstr "Electron con código ajeno ({arg})"
+
+msgid "Electron ohne freigegebene App"
+msgstr "Electron sin aplicación permitida"
+
+msgid "Electron-App ({arg})"
+msgstr "Aplicación Electron ({arg})"
+
+msgid "Entfernen"
+msgstr "Eliminar"
+
+msgid "Entwicklung"
+msgstr "Desarrollo"
+
+msgid "Erfasst werden Spiele aus Steam und Heroic, etwa minutengenau. Der Spielname stammt vom Rechner des Kindes."
+msgstr "Se registran los juegos de Steam y Heroic, con una precisión de aproximadamente un minuto. El nombre del juego procede del equipo del niño."
+
+msgid "Erwachseneninhalte"
+msgstr "Contenido para adultos"
+
+msgid "Falls du das nicht warst, kannst du diese Mail ignorieren."
+msgstr "Si no has sido tú, puedes ignorar este correo."
+
+msgid "Falls du das nicht warst, melde dich sofort an, ändere dein Passwort und prüfe die Eltern-Accounts."
+msgstr "Si no has sido tú, inicia sesión de inmediato, cambia tu contraseña y revisa las cuentas de padres."
+
+msgid "Falls du das nicht warst, melde dich sofort an."
+msgstr "Si no has sido tú, inicia sesión de inmediato."
+
+msgid "Fehler:"
+msgstr "Error:"
+
+msgid "Fensterende"
+msgstr "Fin del horario permitido"
+
+msgid "Freigabe-Anfrage:"
+msgstr "Solicitud de acceso:"
+
+msgid "Freigegebene Dienste"
+msgstr "Servicios permitidos"
+
+msgid "Für diesen Tag ist kein Spiele-Limit eingestellt – Spielzeit-Gutschrift nicht nötig."
+msgstr "Para este día no hay ningún límite de juego establecido – no hace falta añadir tiempo de juego extra."
+
+msgid "Ganzes Protokoll"
+msgstr "Registro de actividad completo"
+
+msgid "Genehmigen"
+msgstr "Aprobar"
+
+msgid "Genehmigt"
+msgstr "Aprobado"
+
+msgid "Gerät „{name}“ offline"
+msgstr "Dispositivo “{name}” sin conexión"
+
+msgid "Gesamt"
+msgstr "Total"
+
+msgid "Gesperrt"
+msgstr "Bloqueado"
+
+msgid "Gesperrt und angefragt"
+msgstr "Bloqueado y solicitado"
+
+msgid "Gesperrte Aktionen"
+msgstr "Acciones bloqueadas"
+
+msgid "Gestern"
+msgstr "Ayer"
+
+msgid "Glücksspiel"
+msgstr "Juegos de azar"
+
+msgid "Google, Bing, DuckDuckGo; YouTube im eingeschränkten Modus"
+msgstr "Google, Bing, DuckDuckGo; YouTube en modo restringido"
+
+msgid "Grafik"
+msgstr "Gráficos"
+
+msgid "Gutschreiben"
+msgstr "Añadir tiempo"
+
+msgid "Gutschriften"
+msgstr "Tiempo extra"
+
+msgid "Gutschriften sind nur für heute oder künftige Tage möglich."
+msgstr "El tiempo extra solo se puede añadir para hoy o para días futuros."
+
+msgid "HaGeZi Glücksspiel"
+msgstr "HaGeZi Juegos de azar"
+
+msgid "Hallo {name},"
+msgstr "Hola {name},"
+
+msgid "Heroic-Spieleordner"
+msgstr "Carpeta de juegos de Heroic"
+
+msgid "Heute"
+msgstr "Hoy"
+
+msgid "Heute erlaubt"
+msgstr "Permitido hoy"
+
+msgid "Hinzufügen und erlauben"
+msgstr "Añadir y permitir"
+
+msgid "Häufigste Einträge"
+msgstr "Entradas más frecuentes"
+
+msgid "In diesem Zeitraum wurde keine Bildschirmzeit erfasst."
+msgstr "No se ha registrado tiempo de pantalla en este periodo."
+
+msgid "Integritätsfehler auf „{name}“"
+msgstr "Error de integridad en “{name}”"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Internet & Kommunikation"
+msgstr "Internet y comunicación"
+
+msgid "Internet-Einstellungen gespeichert."
+msgstr "Ajustes de internet guardados."
+
+msgid "Interpreter ohne freigegebenes Skript"
+msgstr "Intérprete sin script permitido"
+
+msgid "Je Tag:"
+msgstr "Por día:"
+
+msgid "Je Zeile eine Domain, gilt inkl. Subdomains"
+msgstr "Un dominio por línea; incluye los subdominios"
+
+msgid "Jeder Tag einzeln"
+msgstr "Cada día por separado"
+
+msgid "Jetzt freigeben"
+msgstr "Desbloquear ahora"
+
+msgid "Kein Programm gefunden."
+msgstr "No se ha encontrado ninguna aplicación."
+
+msgid "Keine"
+msgstr "Ninguna"
+
+msgid "Keine Einträge für diese Filter."
+msgstr "No hay entradas para estos filtros."
+
+msgid "Keine Freigabe-Anfrage."
+msgstr "No es una solicitud de acceso."
+
+msgid "Keine Programmzeit erfasst."
+msgstr "No se ha registrado tiempo de aplicaciones."
+
+msgid "Keine Spiele für diese Filter."
+msgstr "No hay juegos para estos filtros."
+
+msgid "Keine Spiele in diesem Zeitraum."
+msgstr "No hay juegos en este periodo."
+
+msgid "Keine Verlängerungsanfrage."
+msgstr "No es una solicitud de más tiempo."
+
+msgid "Keine gesperrten Aktionen in diesem Zeitraum."
+msgstr "No hay acciones bloqueadas en este periodo."
+
+msgid "Keine gesperrten Aktionen."
+msgstr "No hay acciones bloqueadas."
+
+msgid "Lernen"
+msgstr "Aprendizaje"
+
+msgid "Letzte 7 Tage"
+msgstr "Últimos 7 días"
+
+msgid "Letzte Woche"
+msgstr "Semana pasada"
+
+msgid "Login-Sperre (PAM)"
+msgstr "Bloqueo de inicio de sesión (PAM)"
+
+msgid "Meistgenutzte Programme"
+msgstr "Aplicaciones más usadas"
+
+msgid "Meistgespielt"
+msgstr "Más jugados"
+
+msgid "Microsoft 365 / Teams (Schule)"
+msgstr "Microsoft 365 / Teams (escuela)"
+
+msgid "Monatlich (am 1.)"
+msgstr "Mensual (el día 1)"
+
+msgid "Monatsbericht"
+msgstr "Informe mensual"
+
+msgid "Musik & Video"
+msgstr "Música y vídeo"
+
+msgid "Nachricht muss 1 bis {max} Zeichen lang sein."
+msgstr "El mensaje debe tener entre 1 y {max} caracteres."
+
+msgid "Nachricht von {name}"
+msgstr "Mensaje de {name}"
+
+msgid "Namensauflösung über DNS-Filter (nsswitch)"
+msgstr "Resolución de nombres mediante el filtro DNS (nsswitch)"
+
+msgid "Neuer Authenticator eingerichtet. Andere Sitzungen wurden abgemeldet."
+msgstr "Nuevo authenticator configurado. Se han cerrado las demás sesiones."
+
+msgid "Neuere laden ({n} weitere)"
+msgstr "Cargar más recientes ({n} más)"
+
+msgid "Neueste zuerst"
+msgstr "Más recientes primero"
+
+msgid "Nicht gespeicherte Änderungen an der Programmliste gehen dabei verloren."
+msgstr "Los cambios no guardados en la lista de aplicaciones se perderán."
+
+msgid "Nicht mehr installiert"
+msgstr "Ya no instalada"
+
+msgid "Noch keine Nachrichten."
+msgstr "Todavía no hay mensajes."
+
+msgid "Noch keine Programmliste – sie erscheint, sobald ein Gerät mit zugeordnetem Benutzer verbunden ist."
+msgstr "Todavía no hay lista de aplicaciones – aparecerá en cuanto se conecte un dispositivo con un usuario asignado."
+
+msgid "Noch keine Programmzeit erfasst."
+msgstr "Todavía no se ha registrado tiempo de aplicaciones."
+
+msgid "Nur diesen Eintrag anzeigen"
+msgstr "Mostrar solo esta entrada"
+
+msgid "Nur dieses Spiel anzeigen"
+msgstr "Mostrar solo este juego"
+
+msgid "Nur heute"
+msgstr "Solo hoy"
+
+msgid "Nur protokollieren"
+msgstr "Solo registrar"
+
+msgid "Nur protokolliert"
+msgstr "Solo registrado"
+
+msgid "Nutzungsbericht gesendet."
+msgstr "Informe de uso enviado."
+
+msgid "Nutzungsbericht gespeichert."
+msgstr "Informe de uso guardado."
+
+msgid "Passwort darf höchstens 72 Bytes haben."
+msgstr "La contraseña puede tener como máximo 72 bytes."
+
+msgid "Passwort geändert"
+msgstr "Contraseña cambiada"
+
+msgid "Passwort geändert. Andere Sitzungen wurden abgemeldet."
+msgstr "Contraseña cambiada. Se han cerrado las demás sesiones."
+
+msgid "Passwort geändert. Bitte mit dem neuen Passwort und dem Authenticator-Code anmelden."
+msgstr "Contraseña cambiada. Inicia sesión con la nueva contraseña y el código del authenticator."
+
+msgid "Passwort muss mindestens 12 Zeichen haben."
+msgstr "La contraseña debe tener al menos 12 caracteres."
+
+msgid "Passwort oder Code falsch."
+msgstr "Contraseña o código incorrectos."
+
+msgid "Pfad oder Name eines Programms aus /usr/bin. Den Pfad zeigt auf dem Rechner des Kindes „which git“. Hilfsprogramme aus demselben Paket (bei git /usr/lib/git-core) sind mit erlaubt. Für Kommandozeilenprogramme zusätzlich Terminal und Shell freigeben."
+msgstr "Ruta o nombre de un programa de /usr/bin. En el equipo del niño, “which git” muestra la ruta. También se permiten los programas auxiliares del mismo paquete (en git, /usr/lib/git-core). Para programas de línea de comandos, permite además un terminal y una shell."
+
+msgid "Profil gespeichert."
+msgstr "Perfil guardado."
+
+msgid "Programm"
+msgstr "Aplicación"
+
+msgid "Programm / Website"
+msgstr "Aplicación / sitio web"
+
+msgid "Programm hinzufügen"
+msgstr "Añadir aplicación"
+
+msgid "Programm suchen"
+msgstr "Buscar aplicación"
+
+msgid "Programm suchen …"
+msgstr "Buscar aplicación …"
+
+msgid "Programm, Domain, Pfad …"
+msgstr "Aplicación, dominio, ruta …"
+
+msgid "Programm-Einstellungen gespeichert."
+msgstr "Ajustes de aplicación guardados."
+
+msgid "Programme"
+msgstr "Aplicaciones"
+
+msgid "Programmkontrolle"
+msgstr "Control de aplicaciones"
+
+msgid "Reihenfolge"
+msgstr "Orden"
+
+msgid "Seit {hours} Stunden keine Meldung."
+msgstr "Sin noticias desde hace {hours} horas."
+
+msgid "Sitzungen"
+msgstr "Sesiones"
+
+msgid "Skript ({arg})"
+msgstr "Script ({arg})"
+
+msgid "Sonstiges"
+msgstr "Otros"
+
+msgid "Sperren"
+msgstr "Bloquear"
+
+msgid "Sperrliste {arg}"
+msgstr "Lista de bloqueados {arg}"
+
+msgid "Sperrlisten"
+msgstr "Listas de bloqueados"
+
+msgid "Sperrt alle Rechner von {name}: {name} bekommt eine Benachrichtigung und wird nach der Vorwarnzeit abgemeldet (0 = sofort); neu anmelden ist ab sofort nicht möglich. Läuft eine Dauer ab, wird automatisch freigegeben – auch ohne Internetverbindung."
+msgstr "Bloquea todos los equipos de {name}: {name} recibe una notificación y se cierra su sesión tras el tiempo de aviso previo (0 = inmediato); desde ahora no es posible volver a iniciar sesión. Cuando termina una duración, se desbloquea automáticamente, incluso sin conexión a internet."
+
+msgid "Spiel"
+msgstr "Juego"
+
+msgid "Spiel …"
+msgstr "Juego …"
+
+msgid "Spiele"
+msgstr "Juegos"
+
+msgid "Spiele aus Steam und Heroic erscheinen einzeln (die Zeit des Launchers selbst steht separat)."
+msgstr "Los juegos de Steam y Heroic aparecen por separado (el tiempo del propio launcher figura aparte)."
+
+msgid "Spielzeit"
+msgstr "Tiempo de juego"
+
+msgid "Spielzeit-Anfrage für {day}:"
+msgstr "Solicitud de más tiempo de juego para {day}:"
+
+msgid "Statistik öffnen"
+msgstr "Abrir estadísticas"
+
+msgid "Steam-Bibliothek"
+msgstr "Biblioteca de Steam"
+
+msgid "Steam-Bibliothek (über Steam gestartet nötig)"
+msgstr "Biblioteca de Steam (es necesario iniciarlo desde Steam)"
+
+msgid "StevenBlack Glücksspiel"
+msgstr "StevenBlack Juegos de azar"
+
+msgid "Suche"
+msgstr "Buscar"
+
+msgid "Suche „{q}“"
+msgstr "Búsqueda “{q}”"
+
+msgid "System & Einstellungen"
+msgstr "Sistema y ajustes"
+
+msgid "Systemkomponenten (KDE/Plasma, KidCTL) sind immer erlaubt. Terminals, Shells und Interpreter sind gesperrt, solange sie nicht ausdrücklich freigegeben sind – für ein nutzbares Terminal das Terminal-Programm (z. B. Konsole) und die Shell des Kindes freigeben (Gruppe „Terminal & Shells“)."
+msgstr "Los componentes del sistema (KDE/Plasma, KidCTL) siempre están permitidos. Los terminales, las shells y los intérpretes están bloqueados mientras no se permitan explícitamente – para tener un terminal usable, permite el programa de terminal (p. ej. Konsole) y la shell del niño (grupo “Terminal y shells”)."
+
+msgid "Tag"
+msgstr "Día"
+
+msgid "Terminal & Shells"
+msgstr "Terminal y shells"
+
+msgid "Test-Benachrichtigung – Push funktioniert."
+msgstr "Notificación de prueba – la notificación push funciona."
+
+msgid "Unbekannte Entscheidung."
+msgstr "Decisión desconocida."
+
+msgid "Ungültige Dauer"
+msgstr "Duración no válida"
+
+msgid "Ungültige Domain(s):"
+msgstr "Dominio(s) no válidos:"
+
+msgid "Ungültige E-Mail-Adresse."
+msgstr "Dirección de correo no válida."
+
+msgid "Ungültiger Zeitraum."
+msgstr "Periodo no válido."
+
+msgid "Ungültiges Datum."
+msgstr "Fecha no válida."
+
+msgid "Unterschiedliche Tageswerte in: {groups}. Angezeigt sind die Werte von Montag bzw. Samstag; beim Speichern gelten sie für alle Tage der Gruppe."
+msgstr "Valores diarios diferentes en: {groups}. Se muestran los valores del lunes o del sábado; al guardar, se aplican a todos los días del grupo."
+
+msgid "Verfallen (Tag vorbei)"
+msgstr "Caducado (día terminado)"
+
+msgid "Verlängerungsanfrage für {day}:"
+msgstr "Solicitud de más tiempo para {day}:"
+
+msgid "Verlängerungsanfragen"
+msgstr "Solicitudes de más tiempo"
+
+msgid "Versand fehlgeschlagen (Details im Server-Log)."
+msgstr "Error al enviar (detalles en el registro del servidor)."
+
+msgid "Versand nicht möglich: keine E-Mail-Adresse bzw. kein SMTP eingerichtet."
+msgstr "No se puede enviar: no hay dirección de correo ni SMTP configurado."
+
+msgid "Videos laufen über YouTube – ggf. YouTube-Bundle zusätzlich wählen."
+msgstr "Los vídeos se reproducen a través de YouTube – si es necesario, selecciona también el paquete de YouTube."
+
+msgid "Vormonat"
+msgstr "Mes anterior"
+
+msgid "Vorwarnzeit muss eine ganze Zahl sein"
+msgstr "El tiempo de aviso previo debe ser un número entero"
+
+msgid "Vorwarnzeit muss zwischen 0 und {max} Minuten liegen"
+msgstr "El tiempo de aviso previo debe estar entre 0 y {max} minutos"
+
+msgid "Vorwoche"
+msgstr "Semana anterior"
+
+msgid "Website"
+msgstr "Sitio web"
+
+msgid "Website-Filter"
+msgstr "Filtro web"
+
+msgid "Website-Filter Kind {id}"
+msgstr "Filtro web del hijo {id}"
+
+msgid "Websites"
+msgstr "Sitios web"
+
+msgid "Weitere freigegebene Domains"
+msgstr "Más dominios permitidos"
+
+msgid "Weitere gesperrte Domains (je Zeile)"
+msgstr "Más dominios bloqueados (uno por línea)"
+
+msgid "Werbung, Malware"
+msgstr "Publicidad, malware"
+
+msgid "Werbung, Tracking, Malware"
+msgstr "Publicidad, rastreo, malware"
+
+msgid "Werktage (Mo–Fr)"
+msgstr "Días laborables (lun–vie)"
+
+msgid "Werktage / Wochenende"
+msgstr "Días laborables / fin de semana"
+
+msgid "Werkzeuge"
+msgstr "Utilidades"
+
+msgid "Wochenbericht"
+msgstr "Informe semanal"
+
+msgid "Wochenende (Sa–So)"
+msgstr "Fin de semana (sáb–dom)"
+
+msgid "Wochenvorlage"
+msgstr "Horario semanal"
+
+msgid "Wöchentlich (montags)"
+msgstr "Semanal (lunes)"
+
+msgid "Zeit gutschreiben"
+msgstr "Añadir tiempo"
+
+msgid "Zeit, in der ein Programm während der Bildschirmzeit geöffnet war. Parallel geöffnete Programme zählen jeweils voll."
+msgstr "Tiempo que un programa estuvo abierto durante el tiempo de pantalla. Los programas abiertos en paralelo cuentan cada uno por completo."
+
+msgid "Zeitraum"
+msgstr "Periodo"
+
+msgid "Zu viele Anfragen. Bitte später erneut versuchen."
+msgstr "Demasiadas solicitudes. Inténtalo de nuevo más tarde."
+
+msgid "Zu viele Fehlversuche. Bitte später erneut versuchen."
+msgstr "Demasiados intentos fallidos. Inténtalo de nuevo más tarde."
+
+msgid "Zuletzt"
+msgstr "Último"
+
+msgid "Zum Anmelden brauchst du danach weiterhin deine Authenticator-App."
+msgstr "Después seguirás necesitando tu aplicación de autenticación para iniciar sesión."
+
+msgid "Zurücksetzen"
+msgstr "Restablecer"
+
+msgid "Zusätzlich"
+msgstr "Adicional"
+
+msgid "Zusätzliche Minuten"
+msgstr "Minutos adicionales"
+
+msgid "Zusätzliche Spielzeit"
+msgstr "Tiempo de juego adicional"
+
+msgid "Zusätzliche Zeit (Gutschriften)"
+msgstr "Tiempo adicional (tiempo extra)"
+
+msgid "an {n} von {total} Tagen genutzt"
+msgstr "usado en {n} de {total} días"
+
+msgid "bis"
+msgstr "hasta"
+
+msgid "bis morgen (00:00 Uhr)"
+msgstr "hasta mañana (00:00)"
+
+msgid "bis zur Freigabe"
+msgstr "hasta el desbloqueo"
+
+msgid "bis {time} Uhr"
+msgstr "hasta las {time}"
+
+msgid "davon Spiele"
+msgstr "de ello, juegos"
+
+msgid "dein Passwort wurde im Profil geändert."
+msgstr "tu contraseña se cambió en el perfil."
+
+msgid "dein Passwort wurde über „Passwort vergessen“ neu gesetzt."
+msgstr "tu contraseña se restableció con “¿Olvidaste tu contraseña?”."
+
+msgid "eingeschleuster Code ({arg})"
+msgstr "código inyectado ({arg})"
+
+msgid "erlaubt"
+msgstr "permitido"
+
+msgid "für deinen Account wurde ein neuer Authenticator eingerichtet."
+msgstr "se ha configurado un nuevo autenticador para tu cuenta."
+
+msgid "für deinen KidCTL-Account „{username}“ wurde ein neues Passwort angefordert."
+msgstr "se ha solicitado una nueva contraseña para tu cuenta de KidCTL “{username}”."
+
+msgid "genutzt"
+msgstr "usado"
+
+msgid "genutzt (alle Geräte)"
+msgstr "usado (todos los dispositivos)"
+
+msgid "ggü. {period}"
+msgstr "vs. {period}"
+
+msgid "heute"
+msgstr "hoy"
+
+msgid "hier ist die Übersicht über die Nutzung der Woche."
+msgstr "aquí tienes el resumen del uso de la semana."
+
+msgid "hier ist die Übersicht über die Nutzung des Monats."
+msgstr "aquí tienes el resumen del uso del mes."
+
+msgid "innerhalb des Limits"
+msgstr "dentro del límite"
+
+msgid "interaktive Shell"
+msgstr "shell interactiva"
+
+msgid "kein Vergleich"
+msgstr "sin comparación"
+
+msgid "keine"
+msgstr "ninguna"
+
+msgid "keine Gutschrift"
+msgstr "sin tiempo extra"
+
+msgid "läuft"
+msgstr "en ejecución"
+
+msgid "läuft gerade"
+msgstr "en ejecución ahora"
+
+msgid "min"
+msgstr "min"
+
+msgid "nicht freigegeben"
+msgstr "no permitido"
+
+msgid "nicht freigegeben – {arg}"
+msgstr "no permitido – {arg}"
+
+msgid "nicht mehr installiert"
+msgstr "ya no está instalado"
+
+msgid "noexec für /tmp, /var/tmp, /dev/shm"
+msgstr "noexec para /tmp, /var/tmp, /dev/shm"
+
+msgid "noexec-Home von {user}"
+msgstr "home noexec de {user}"
+
+msgid "noexec-Spieleordner {path}"
+msgstr "carpeta de juegos noexec {path}"
+
+msgid "nur protokolliert"
+msgstr "solo supervisado"
+
+msgid "seit {time}"
+msgstr "desde {time}"
+
+msgid "spielt gerade: {games}"
+msgstr "jugando ahora: {games}"
+
+msgid "von Eltern gesperrt"
+msgstr "bloqueado por los padres"
+
+msgid "wie Normal, strenger"
+msgstr "como Normal, más estricto"
+
+msgid "{by} hat den Authenticator deines Accounts „{username}“ zurückgesetzt. Den Einrichtungslink bekommst du von dieser Person."
+msgstr "{by} restableció el autenticador de tu cuenta “{username}”. Esta persona te dará el enlace de configuración."
+
+msgid "{change} ggü. {period}"
+msgstr "{change} vs. {period}"
+
+msgid "{count} Domains, Stand {when}"
+msgstr "{count} dominios, a fecha de {when}"
+
+msgid "{day}: {used} von {allowed}"
+msgstr "{day}: {used} de {allowed}"
+
+msgid "{label} (Spiele)"
+msgstr "{label} (juegos)"
+
+msgid "{label}: Fensterbeginn muss vor dem Fensterende liegen (über Mitternacht: Ende spätestens 06:00 Uhr)."
+msgstr "{label}: el inicio del horario permitido debe ser anterior al final (pasada la medianoche: fin como muy tarde a las 06:00)."
+
+msgid "{label}: Minuten müssen zwischen 0 und {max} liegen."
+msgstr "{label}: los minutos deben estar entre 0 y {max}."
+
+msgid "{label}: ungültige Uhrzeit „{raw}“."
+msgstr "{label}: hora no válida “{raw}”."
+
+msgid "{library} von {user}"
+msgstr "{library} de {user}"
+
+msgid "{name} bittet um Freigabe: {what}"
+msgstr "{name} pide acceso: {what}"
+
+msgid "{name} bittet um Verlängerung ({what})"
+msgstr "{name} pide más tiempo ({what})"
+
+msgid "{name} bittet um mehr Spielzeit ({what})"
+msgstr "{name} pide más tiempo de juego ({what})"
+
+msgid "{name} entfernen"
+msgstr "Quitar {name}"
+
+msgid "{n} Eintrag"
+msgid_plural "{n} Einträge"
+msgstr[0] "{n} entrada"
+msgstr[1] "{n} entradas"
+
+msgid "{n} Geräte"
+msgstr "{n} dispositivos"
+
+msgid "{n} Sitzung"
+msgid_plural "{n} Sitzungen"
+msgstr[0] "{n} sesión"
+msgstr[1] "{n} sesiones"
+
+msgid "{n} Tag"
+msgid_plural "{n} Tage"
+msgstr[0] "{n} día"
+msgstr[1] "{n} días"
+
+msgid "{n} von {total} erlaubt"
+msgstr "{n} de {total} permitidos"
+
+msgid "{n}, davon {approved} genehmigt"
+msgstr "{n}, {approved} aprobados"
+
+msgid "{used} von {allowed}"
+msgstr "{used} de {allowed}"
+
+msgid "Ältere laden ({n} weitere)"
+msgstr "Cargar más antiguos ({n} más)"
+
+msgid "Älteste zuerst"
+msgstr "Más antiguos primero"
+
+msgid "Ø pro Tag"
+msgstr "Media por día"
+
+msgid "Ø pro Tag (14 Tage)"
+msgstr "Media por día (14 días)"
+
+msgid "Über dem Limit"
+msgstr "Por encima del límite"
+
+msgid "Über diesen Link kannst du es {minutes} Minuten lang einmal neu setzen:"
+msgstr "Con este enlace puedes establecer uno nuevo una vez en un plazo de {minutes} minutos:"
+
+msgid "über Limit"
+msgstr "por encima del límite"
+
+msgid "über dem Limit"
+msgstr "por encima del límite"
+
+msgid "– zurücknehmen unter „Programme“ in den Einstellungen"
+msgstr "– revocar en “Programas” de los Ajustes"
+
+msgid "– zurücknehmen unter „Websites“ in den Einstellungen"
+msgstr "– revocar en “Sitios web” de los Ajustes"
+
+msgid "„Nur protokollieren“ sperrt nichts, meldet aber, was gesperrt würde – zum gefahrlosen Einstieg."
+msgstr "“Solo supervisar” no bloquea nada, pero informa de lo que se bloquearía: una forma segura de empezar."
+
+msgid "„davon Spiele“: höchstens so viel Zeit mit Spielen (Steam, Heroic und Programme der Gruppe „Spiele“) – danach werden Spiele mit Vorwarnung geschlossen, der Rest des Rechners bleibt nutzbar. Leer = kein eigenes Limit."
+msgstr "“De ello, juegos”: como máximo este tiempo con juegos (Steam, Heroic y programas del grupo “Juegos”); después, los juegos se cierran tras un aviso y el resto del equipo sigue siendo utilizable. Vacío = sin límite propio."
+
+msgid "schule.de"
+msgstr "school.example"
+
+msgid "Agent {old} ist veraltet, verfügbar ist {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update)."
+msgstr "El agente {old} está desactualizado; la versión disponible es {new}. Ejecutar la actualización del sistema en el equipo (pacman -Syu, apt upgrade, dnf upgrade o zypper update)."
+
+msgid "Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update)"
+msgstr "Ejecutar la actualización del sistema en el equipo (pacman -Syu, apt upgrade, dnf upgrade o zypper update)"
+
+msgid "Backup erstellt."
+msgstr "Copia de seguridad creada."
+
+msgid "Backup fehlgeschlagen (Details im Server-Log)."
+msgstr "Error en la copia de seguridad (detalles en el registro del servidor)."
+
+msgid "Datenbank-Backup"
+msgstr "Copia de seguridad de la base de datos"
+
+msgid "Datenbank-Backup fehlgeschlagen"
+msgstr "Error en la copia de seguridad de la base de datos"
+
+msgid "Datenbank-Backup veraltet"
+msgstr "Copia de seguridad de la base de datos desactualizada"
+
+msgid "Jetzt sichern"
+msgstr "Crear copia ahora"
+
+msgid "Letzter Fehler:"
+msgstr "Último error:"
+
+msgid "Letztes Backup: {when} ({size})"
+msgstr "Última copia de seguridad: {when} ({size})"
+
+msgid "Noch kein Backup vorhanden."
+msgstr "Aún no hay ninguna copia de seguridad."
+
+msgid "Push-Benachrichtigungen"
+msgstr "Notificaciones push"
+
+msgid "Seit über 2 Tagen kein neues Backup."
+msgstr "Sin copia de seguridad nueva desde hace más de 2 días."
+
+msgid "Täglich ab {hour}:00 Uhr ein geprüfter Schnappschuss der Datenbank, die letzten {keep} bleiben erhalten. Bei einem Fehler oder ohne Backup seit 2 Tagen kommt eine Push-Nachricht. Das externe Backup des Servers sollte den Ordner data/ mitsichern."
+msgstr "Cada día a partir de las {hour}:00, una instantánea verificada de la base de datos; se conservan las últimas {keep}. Si hay un error o no hay copia desde hace 2 días, recibirás una notificación push. La copia de seguridad externa del servidor debería incluir también la carpeta data/."
+
+msgid "Update für „{name}“ verfügbar"
+msgstr "Actualización disponible para “{name}”"
+
+msgid "Update verfügbar: {new}. Auf dem Rechner das Systemupdate ausführen (pacman -Syu, apt upgrade, dnf upgrade bzw. zypper update)."
+msgstr "Actualización disponible: {new}. Ejecutar la actualización del sistema en el equipo (pacman -Syu, apt upgrade, dnf upgrade o zypper update)."
+
+msgid "Update: {old} → {new}"
+msgstr "Actualización: {old} → {new}"
+
+msgid "{n} Backup vorhanden"
+msgid_plural "{n} Backups vorhanden"
+msgstr[0] "{n} copia de seguridad disponible"
+msgstr[1] "{n} copias de seguridad disponibles"
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Herunterladen"
+msgstr "Descargar"
+
+msgid "Backup nicht gefunden."
+msgstr "No se encontró la copia de seguridad."
+
+msgid "Das Backup enthält Passwort-Hashes und Authenticator-Schlüssel aller Eltern – sicher aufbewahren."
+msgstr "La copia de seguridad contiene los hashes de contraseñas y las claves de autenticador de todos los padres: guárdala en un lugar seguro."
+
+msgid "Desktop-Paket kidctl-{desktop}"
+msgstr "Paquete de escritorio kidctl-{desktop}"
+
+msgid "Tray-Symbol von {user}"
+msgstr "Icono de bandeja de {user}"
+
+msgid "GDM-Autologin für {user}"
+msgstr "Inicio de sesión automático de GDM para {user}"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Wird automatisch installiert; klappt das nicht, den Installer auf dem Rechner erneut ausführen"
+msgstr "Se instala automáticamente; si no funciona, ejecutar de nuevo el instalador en el equipo"
+
+msgid "Update verfügbar: {new}. Wird automatisch installiert; klappt das nicht, den Installer auf dem Rechner erneut ausführen."
+msgstr "Actualización disponible: {new}. Se instala automáticamente; si no funciona, ejecutar de nuevo el instalador en el equipo."
+
+msgid "veraltet – Server unterstützt {versions}. Den Installer auf dem Rechner erneut ausführen; Durchsetzung läuft mit letzter Policy weiter."
+msgstr "desactualizado – el servidor admite {versions}. Ejecutar de nuevo el instalador en el equipo; la aplicación continúa con la última política."
+
+msgid "Agent {old} ist veraltet, verfügbar ist {new}. Das automatische Update hat nicht geklappt – den Installer auf dem Rechner erneut ausführen."
+msgstr "El agente {old} está desactualizado; la versión disponible es {new}. La actualización automática no funcionó: ejecutar de nuevo el instalador en el equipo."
+
+msgid "Dienst im abgesicherten Modus"
+msgstr "Servicio en modo seguro"
+
+msgid "Autostart der Tray-App"
+msgstr "Inicio automático de la aplicación de bandeja"
+
+msgid "Konto {user} ohne Administratorrechte"
+msgstr "Cuenta {user} sin derechos de administrador"
+
+msgid "Bitte einen absoluten Programmpfad angeben, z. B. /usr/bin/git oder C:\\Programme\\App\\app.exe"
+msgstr "Introduce una ruta de programa absoluta, p. ej. /usr/bin/git o C:\\Program Files\\App\\app.exe"
+
+msgid "eigene Programmdatei"
+msgstr "archivo de programa propio"
+
+msgid "Systemwerkzeug"
+msgstr "herramienta del sistema"
+
+msgid "fremde DLL ({arg})"
+msgstr "DLL ajena ({arg})"
+
+msgid "Zählt als Spiel (Spiele-Limit, Spielzeit)"
+msgstr "Cuenta como juego (límite de juego, tiempo de juego)"
+
+msgid "Kategorie „Spiele“ – zählt immer als Spiel"
+msgstr "Categoría “Juegos”: siempre cuenta como juego"
+
+msgid "KidCTL für Windows"
+msgstr "KidCTL para Windows"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Datei"
+msgstr "Archivo"
+
+msgid "Größe"
+msgstr "Tamaño"
+
+msgid "Veröffentlicht"
+msgstr "Publicado"
+
+msgid "Auf dem Kinderrechner als Administrator ausführen. Ist ein Installer nicht signiert, fragt Windows SmartScreen beim ersten Start nach."
+msgstr "Ejecutar en el equipo del niño como administrador. Si un instalador no está firmado, Windows SmartScreen preguntará en el primer inicio."
+
+msgid "Noch keine Installer veröffentlicht."
+msgstr "Aún no hay instaladores publicados."
+
+msgid "Bereiche von {name}"
+msgstr "Secciones de {name}"
+
+msgid "Stand heute"
+msgstr "Estado a día de hoy"
+
+msgid "bis {time}"
+msgstr "hasta {time}"
+
+msgid "heute noch übrig"
+msgstr "restante hoy"
+
+msgid "Genutzte Zeit"
+msgstr "Tiempo usado"
+
+msgid "{used} von {total} genutzt"
+msgstr "{used} de {total} usado"
+
+msgid "Erlaubt"
+msgstr "Permitido"
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "kein Rechner"
+msgstr "ningún equipo"
+
+msgid "Danach gelten wieder die eingestellten Zeiten."
+msgstr "Después vuelven a aplicarse los horarios configurados."
+
+msgid "Was passiert beim Sperren?"
+msgstr "¿Qué pasa al bloquear?"
+
+msgid "Zeit gutgeschrieben."
+msgstr "Tiempo añadido."
+
+msgid "Davon Spielzeit"
+msgstr "De ello, tiempo de juego"
+
+msgid "Anderer Tag oder länger erlaubt"
+msgstr "Otro día o permitir más tiempo"
+
+msgid "Erlaubt bis"
+msgstr "Permitido hasta"
+
+msgid "Eingestellt"
+msgstr "Configuración actual"
+
+msgid "{n} erlaubt"
+msgstr "{n} permitidos"
+
+msgid "Ändern"
+msgstr "Cambiar"
+
+msgid "Zuletzt gesperrt"
+msgstr "Bloqueado recientemente"
+
+msgid "Zeit pro Tag"
+msgstr "Tiempo por día"
+
+msgid "Erlaubt von"
+msgstr "Permitido desde"
+
+msgid "Zeiten gespeichert."
+msgstr "Horarios guardados."
+
+msgid "Wie wirken diese Werte?"
+msgstr "¿Cómo funcionan estos valores?"
+
+msgid "Die Nutzung endet, wenn die Zeit pro Tag aufgebraucht ist oder die erlaubte Zeitspanne vorbei ist. Der Tag wechselt um 00:00 Uhr."
+msgstr "El uso termina cuando se agota el tiempo por día o cuando acaba el periodo permitido. El día cambia a medianoche."
+
+msgid "Zeiten speichern"
+msgstr "Guardar horarios"
+
+msgid "Geplante Gutschriften"
+msgstr "Tiempo extra planificado"
+
+msgid "Keine geplanten Gutschriften. Zeit schreibst du unter „Heute“ gut."
+msgstr "No hay tiempo extra planificado. Puedes añadir tiempo en “Hoy”."
+
+msgid "Zeiten"
+msgstr "Horarios"
+
+msgid "Sichere Suche erzwingen"
+msgstr "Forzar búsqueda segura"
+
+msgid "Was ist immer gesperrt?"
+msgstr "¿Qué está siempre bloqueado?"
+
+msgid "Internet-Einstellungen speichern"
+msgstr "Guardar ajustes de internet"
+
+msgid "Was bedeuten die Modi?"
+msgstr "¿Qué significan los modos?"
+
+msgid "Windows-Bestandteile wie Explorer und Einstellungen sind immer erlaubt. Eingabeaufforderung, PowerShell und ähnliche Werkzeuge bleiben gesperrt, solange sie nicht freigegeben sind."
+msgstr "Los componentes de Windows como el Explorador y Configuración están siempre permitidos. El Símbolo del sistema, PowerShell y herramientas similares siguen bloqueados mientras no los permitas."
+
+msgid "Nur erlaubte"
+msgstr "Solo permitidos"
+
+msgid "Programme speichern"
+msgstr "Guardar programas"
+
+msgid "Nicht gespeicherte Änderungen"
+msgstr "Cambios sin guardar"
+
+msgid "Unter Windows der vollständige Pfad der .exe-Datei, der Programmordner wird mit freigegeben."
+msgstr "En Windows, la ruta completa del archivo .exe; su carpeta de programa también se permite."
+
+msgid "Nur freigegebene Websites"
+msgstr "Solo sitios web permitidos"
+
+msgid "Alle Websites außer gesperrten"
+msgstr "Todos los sitios web excepto los bloqueados"
+
+msgid "Windows"
+msgstr "Windows"
+
+msgid "Linux"
+msgstr "Linux"
+
+msgid "Server"
+msgstr "Servidor"
+
+msgid "Installer von der {link} als Administrator ausführen und auf der Seite „Kopplung“ eingeben:"
+msgstr "Ejecutar el instalador desde la {link} como administrador e introducirlo en la página “Vinculación”:"
+
+msgid "Download-Seite"
+msgstr "página de descarga"
+
+msgid "Installer herunterladen"
+msgstr "Descargar instalador"
+
+msgid "Installer als Administrator ausführen und auf der Seite „Kopplung“ eingeben (ältere Versionen auf der {link}):"
+msgstr "Ejecutar el instalador como administrador e introducirlo en la página “Vinculación” (versiones anteriores en la {link}):"
+
+msgid "KidCTL ist schon installiert?"
+msgstr "¿KidCTL ya está instalado?"
+
+msgid "In einer Eingabeaufforderung als Administrator:"
+msgstr "En un símbolo del sistema como administrador:"
+
+msgid "Paketquelle einrichten und das Paket kidctl installieren ({link}), danach im Terminal ausführen:"
+msgstr "Configurar el repositorio de paquetes e instalar el paquete kidctl ({link}); después, ejecutar en un terminal:"
+
+msgid "Anleitung"
+msgstr "guía"
+
+msgid "Nicht zugeordnete Windows-Benutzer werden nie eingeschränkt."
+msgstr "Los usuarios de Windows no asignados nunca se restringen."
+
+msgid "Windows-Benutzer"
+msgstr "Usuario de Windows"
+
+msgid "Kopplungscode"
+msgstr "Código de vinculación"
+
+msgid "Quellcode"
+msgstr "Código fuente"
+
+msgid "Darstellung wechseln"
+msgstr "Cambiar apariencia"
+
+msgid "Darstellung: automatisch (wie das System)"
+msgstr "Apariencia: automática (como el sistema)"
+
+msgid "Darstellung: hell"
+msgstr "Apariencia: claro"
+
+msgid "Darstellung: dunkel"
+msgstr "Apariencia: oscuro"
+
+msgid "Hauptnavigation"
+msgstr "Navegación principal"
+
+msgid "Inhaber"
+msgstr "Propietario"
+
+msgid "Anmeldung ohne E-Mail-Adresse"
+msgstr "Inicio de sesión sin dirección de correo"
+
+msgid "Bestätigungslink erneut senden"
+msgstr "Reenviar enlace de confirmación"
+
+msgid "Bestätigungslink gesendet – bitte das Postfach prüfen."
+msgstr "Enlace de confirmación enviado – revisa tu bandeja de entrada."
+
+msgid "Bitte eine E-Mail-Adresse angeben."
+msgstr "Introduce una dirección de correo."
+
+msgid "Danach kannst du dich mit ihr anmelden und bekommst Hinweise und Berichte."
+msgstr "Después podrás iniciar sesión con ella y recibir avisos e informes."
+
+msgid "Der Bestätigungslink ist ungültig oder abgelaufen. Im Profil kannst du einen neuen anfordern."
+msgstr "El enlace de confirmación no es válido o ha caducado. Puedes solicitar uno nuevo en tu perfil."
+
+msgid "Die Adresse ist noch nicht bestätigt – bis dahin gehen keine Mails an sie und die Anmeldung mit ihr ist noch nicht möglich."
+msgstr "Esta dirección aún no está confirmada – hasta entonces no se envían correos a ella y no puedes iniciar sesión con ella."
+
+msgid "Diese E-Mail-Adresse wird schon verwendet."
+msgstr "Esta dirección de correo ya está en uso."
+
+msgid "E-Mail-Adresse"
+msgstr "Dirección de correo"
+
+msgid "E-Mail-Adresse (Anmeldung)"
+msgstr "Dirección de correo (inicio de sesión)"
+
+msgid "E-Mail-Adresse bestätigt. Du kannst dich jetzt mit ihr anmelden."
+msgstr "Dirección de correo confirmada. Ya puedes iniciar sesión con ella."
+
+msgid "Für den Nutzungsbericht zuerst eine E-Mail-Adresse eintragen und bestätigen."
+msgstr "Para recibir el informe de uso, primero introduce y confirma una dirección de correo."
+
+msgid "bitte bestätige diese Adresse für deinen KidCTL-Account. Der Link gilt {hours} Stunden:"
+msgstr "confirma esta dirección para tu cuenta de KidCTL. El enlace es válido durante {hours} horas:"
+
+msgid "nicht bestätigt"
+msgstr "no confirmada"
+
+msgid "E-Mail-Adresse oder Benutzername"
+msgstr "Dirección de correo o nombre de usuario"
+
+msgid "Den ganzen Chat mit {name} löschen? Das lässt sich nicht rückgängig machen."
+msgstr "¿Eliminar todo el chat con {name}? Esto no se puede deshacer."
+
+msgid "Nachrichten werden nach 12 Monaten automatisch gelöscht."
+msgstr "Los mensajes se eliminan automáticamente después de 12 meses."
+
+msgid "Chat leeren"
+msgstr "Vaciar chat"
+
+msgid "Chat geleert."
+msgstr "Chat vaciado."
+
+# Einladungen (Etappe 4.1)
+msgid "Bitte um eine neue Einladung."
+msgstr "Pide una nueva invitación."
+
+msgid "Damit legt die eingeladene Person ihr Passwort und ihren Authenticator selbst fest."
+msgstr "Con ella, la persona invitada establece su propia contraseña y su autenticador."
+
+msgid "Die Einladung wurde per E-Mail verschickt."
+msgstr "La invitación se ha enviado por correo."
+
+msgid "Die eingeladene Person bekommt einen Link und legt Passwort und Authenticator selbst fest."
+msgstr "La persona invitada recibe un enlace y establece su propia contraseña y su autenticador."
+
+msgid "Dieser Link wird nur jetzt angezeigt. Bei Bedarf die Einladung löschen und neu erstellen."
+msgstr "Este enlace solo se muestra ahora. Si es necesario, retira la invitación y crea una nueva."
+
+msgid "Du wirst eingeladen, die Kinder dieser Familie mitzuverwalten. Lege dein Passwort fest; danach richtest du den Authenticator ein."
+msgstr "Te han invitado a ayudar a gestionar los hijos de esta familia. Elige tu contraseña; después configurarás el autenticador."
+
+msgid "Einladen"
+msgstr "Invitar"
+
+msgid "Einladung"
+msgstr "Invitación"
+
+msgid "Einladung annehmen"
+msgstr "Aceptar invitación"
+
+msgid "Einladung erstellt"
+msgstr "Invitación creada"
+
+msgid "Einladung für {email}"
+msgstr "Invitación para {email}"
+
+msgid "Elternteil einladen"
+msgstr "Invitar a un progenitor"
+
+msgid "Falls du damit nichts anfangen kannst, ignoriere diese Mail."
+msgstr "Si no sabes de qué va esto, ignora este correo."
+
+msgid "Gib diesen Link weiter (persönlich oder per Messenger). Er ist {days} Tage gültig und nur einmal verwendbar."
+msgstr "Pasa este enlace (en persona o por mensajería). Es válido durante {days} días y solo se puede usar una vez."
+
+msgid "Offene Einladungen"
+msgstr "Invitaciones abiertas"
+
+msgid "Weiter zum Authenticator"
+msgstr "Continuar al autenticador"
+
+msgid "Zurückziehen"
+msgstr "Retirar"
+
+msgid "gültig bis {date}"
+msgstr "válido hasta {date}"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "{by} lädt dich ein, die Kinder eurer Familie in KidCTL mitzuverwalten."
+msgstr "{by} te invita a ayudar a gestionar los hijos de tu familia en KidCTL."
+
+msgid "Über diesen Link legst du Passwort und Authenticator fest ({days} Tage gültig):"
+msgstr "Usa este enlace para establecer tu contraseña y tu autenticador (válido durante {days} días):"
+
+# Verwaltungsbereich (Etappe 4.2)
+
+msgid "Code erzeugen"
+msgstr "Crear código"
+
+msgid "Der Code wird nur jetzt angezeigt. Er ist {days} Tage gültig und einmal verwendbar."
+msgstr "El código solo se muestra ahora. Es válido durante {days} días y se puede usar una vez."
+
+msgid "Einladungscodes"
+msgstr "Códigos de invitación"
+
+msgid "Erzeugen"
+msgstr "Crear"
+
+msgid "Familie"
+msgstr "Familia"
+
+msgid "Familien"
+msgstr "Familias"
+
+msgid "Für die Registrierung mit REGISTRATION=invite: Wer den Code hat, kann eine Familie anlegen."
+msgstr "Para el registro con REGISTRATION=invite: quien tenga el código puede crear una familia."
+
+msgid "Letzte Aktivität"
+msgstr "Última actividad"
+
+msgid "Neuer Code"
+msgstr "Nuevo código"
+
+msgid "Notiz (für wen)"
+msgstr "Nota (para quién)"
+
+msgid "Ruhemodus"
+msgstr "En pausa"
+
+msgid "Verwaltung"
+msgstr "Administración"
+
+msgid "Zustand"
+msgstr "Estado"
+
+msgid "abgelaufen"
+msgstr "caducado"
+
+msgid "eingelöst {date}"
+msgstr "canjeado {date}"
+
+msgid "erstellt {date}"
+msgstr "creado {date}"
+
+msgid "offen bis {date}"
+msgstr "abierto hasta {date}"
+
+msgid "ohne Notiz"
+msgstr "sin nota"
+
+msgid "ok"
+msgstr "ok"
+
+msgid "seit {date}"
+msgstr "desde {date}"
+
+msgid "{n} Gerät offline"
+msgid_plural "{n} Geräte offline"
+msgstr[0] "{n} dispositivo sin conexión"
+msgstr[1] "{n} dispositivos sin conexión"
+
+# Registrierung (Etappe 4.3)
+msgid "Account anlegen"
+msgstr "Crear cuenta"
+
+msgid "Account einrichten"
+msgstr "Configura tu cuenta"
+
+msgid "Der Code passt nicht. Bitte die Uhrzeit des Handys prüfen und den aktuellen Code eingeben."
+msgstr "El código no coincide. Revisa la hora del móvil e introduce el código actual."
+
+msgid "Der Einladungscode ist ungültig, abgelaufen oder schon eingelöst."
+msgstr "El código de invitación no es válido, ha caducado o ya se ha usado."
+
+msgid "Die Registrierung braucht E-Mail-Versand, der auf diesem Server nicht eingerichtet ist."
+msgstr "El registro requiere envío de correo, que no está configurado en este servidor."
+
+msgid "Die Registrierung ist geschlossen."
+msgstr "El registro está cerrado."
+
+msgid "Du bekommst einen Link per E-Mail. Darüber legst du Passwort und Authenticator fest; danach legst du dein erstes Kind an und koppelst seinen Computer."
+msgstr "Recibirás un enlace por correo. Con él estableces tu contraseña y tu autenticador; después añades a tu primer hijo y vinculas su equipo."
+
+msgid "E-Mail-Adresse {email} bestätigt. Jetzt Passwort festlegen und den Authenticator einrichten – er ist bei jeder Anmeldung nötig."
+msgstr "Dirección de correo {email} confirmada. Ahora elige una contraseña y configura el autenticador – es necesario cada vez que inicies sesión."
+
+msgid "Einladungscode"
+msgstr "Código de invitación"
+
+msgid "Falls du dich nicht registriert hast, ignoriere diese Mail."
+msgstr "Si no te has registrado, ignora este correo."
+
+msgid "Familie registrieren"
+msgstr "Registra tu familia"
+
+msgid "Fast geschafft: Wir haben dir an {email} einen Link geschickt. Er ist 24 Stunden gültig."
+msgstr "Casi listo: te hemos enviado un enlace a {email}. Es válido durante 24 horas."
+
+msgid "Für diese E-Mail-Adresse gibt es schon einen Account. Bitte anmelden oder „Passwort vergessen“ nutzen."
+msgstr "Ya existe una cuenta para esta dirección de correo. Inicia sesión o usa \"He olvidado la contraseña\"."
+
+msgid "Keine Mail bekommen? Spam-Ordner prüfen. Gibt es für die Adresse schon einen Account, kommt keine Mail – dann einfach anmelden."
+msgstr "¿No recibes correo? Revisa la carpeta de spam. Si la dirección ya tiene una cuenta, no se envía ningún correo – simplemente inicia sesión."
+
+msgid "Link schicken"
+msgstr "Enviar enlace"
+
+msgid "Neu hier? Familie registrieren"
+msgstr "¿Eres nuevo? Registra tu familia"
+
+msgid "QR-Code mit einer Authenticator-App scannen (z. B. Aegis, 2FAS, Google Authenticator):"
+msgstr "Escanea el código QR con una aplicación de autenticación (p. ej. Aegis, 2FAS, Google Authenticator):"
+
+msgid "Registrieren"
+msgstr "Registrarse"
+
+msgid "Schon registriert? Anmelden"
+msgstr "¿Ya estás registrado? Inicia sesión"
+
+msgid "Willkommen bei KidCTL!"
+msgstr "¡Bienvenido a KidCTL!"
+
+msgid "Über diesen Link bestätigst du deine E-Mail-Adresse und legst Passwort und Authenticator fest ({hours} Stunden gültig):"
+msgstr "Usa este enlace para confirmar tu dirección de correo y establecer tu contraseña y tu autenticador (válido durante {hours} horas):"
+
+# Support-Freigabe (Etappe 4.4)
+msgid "Ansehen"
+msgstr "Ver"
+
+msgid "Betreiber"
+msgstr "Operador"
+
+msgid "Freigabe beenden"
+msgstr "Finalizar acceso"
+
+msgid "Freigeben kann nur der Inhaber der Familie."
+msgstr "Solo el propietario de la familia puede conceder acceso."
+
+msgid "Für eine Supportanfrage kann der Betreiber eure Seiten zeitlich begrenzt ansehen – nur lesend: Er kann nichts ändern, keine Nachrichten senden und keine Profile sehen. Jeder Zugriff steht unten im Protokoll."
+msgstr "Para una solicitud de soporte, el operador puede ver tus páginas durante un tiempo limitado – solo lectura: no puede cambiar nada, enviar mensajes ni ver perfiles. Cada acceso queda registrado en el registro de abajo."
+
+msgid "Protokoll der Support-Zugriffe"
+msgstr "Registro de accesos de soporte"
+
+msgid "Seite"
+msgstr "Página"
+
+msgid "Support"
+msgstr "Soporte"
+
+msgid "Support-Ansicht (nur lesend) · Familie #{family} · {operator} · bis {until}"
+msgstr "Vista de soporte (solo lectura) · familia #{family} · {operator} · hasta {until}"
+
+msgid "Support-Ansicht beenden"
+msgstr "Finalizar vista de soporte"
+
+msgid "Support-Zugriff"
+msgstr "Acceso de soporte"
+
+msgid "Support-Zugriff freigeben"
+msgstr "Conceder acceso de soporte"
+
+msgid "aus"
+msgstr "desactivado"
+
+msgid "freigegeben bis {until}"
+msgstr "concedido hasta {until}"
+
+msgid "{n} Stunde"
+msgid_plural "{n} Stunden"
+msgstr[0] "{n} hora"
+msgstr[1] "{n} horas"
+
+# Export/Import, Familie löschen (Etappe 4.5)
+msgid "Das ist keine KidCTL-Export-Datei."
+msgstr "Este no es un archivo de exportación de KidCTL."
+
+msgid "Daten der Familie"
+msgstr "Datos de tu familia"
+
+msgid "Die Datei ist zu groß."
+msgstr "El archivo es demasiado grande."
+
+msgid "Die Export-Datei ist beschädigt; es wurde nichts übernommen."
+msgstr "El archivo de exportación está dañado; no se ha importado nada."
+
+msgid "Die Export-Datei stammt von einer neueren KidCTL-Version. Bitte zuerst den Server aktualisieren."
+msgstr "El archivo de exportación proviene de una versión más reciente de KidCTL. Actualiza primero el servidor."
+
+msgid "Die Familie und alle ihre Daten wurden gelöscht."
+msgstr "La familia y todos sus datos se han eliminado."
+
+msgid "Export, Import und Löschen der Familie: nur der Inhaber."
+msgstr "Exportar, importar y eliminar la familia: solo el propietario."
+
+msgid "Export-Datei"
+msgstr "Archivo de exportación"
+
+msgid "Export: ZIP mit allen Daten eurer Familie (Kinder, Regeln, Geräte, Nutzung, Protokoll, Chat) – lesbar, für ein eigenes Backup oder den Umzug zu einem anderen KidCTL-Server. Eltern-Accounts und Passwörter sind nicht enthalten."
+msgstr "Exportación: ZIP con todos los datos de tu familia (hijos, reglas, dispositivos, uso, registro, chat) – legible, para tu propia copia de seguridad o para mudarte a otro servidor de KidCTL. Las cuentas de padres y las contraseñas no están incluidas."
+
+msgid "Exportieren"
+msgstr "Exportar"
+
+msgid "Familie endgültig löschen"
+msgstr "Eliminar familia definitivamente"
+
+msgid "Familie löschen"
+msgstr "Eliminar familia"
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import abgeschlossen. Geräte bitte neu koppeln – ihre Kopplung gilt nur auf dem alten Server."
+msgstr "Importación completada. Vuelve a vincular los dispositivos – su vinculación solo es válida en el servidor antiguo."
+
+msgid "Import nur in eine leere Familie (ohne Kinder und Geräte)."
+msgstr "Solo se puede importar en una familia vacía (sin hijos ni dispositivos)."
+
+msgid "Importieren"
+msgstr "Importar"
+
+msgid "Löscht eure Familie endgültig: alle Eltern-Accounts, Kinder, Geräte und Daten. Der Schlüssel der Familie wird verworfen, dadurch sind die Daten auch in Backups des Servers nicht mehr lesbar. Verbundene Agenten heben dabei alle Einschränkungen auf; Computer, die gerade aus sind, behalten die letzten Regeln – dort KidCTL deinstallieren."
+msgstr "Elimina tu familia definitivamente: todas las cuentas de padres, hijos, dispositivos y datos. La clave de la familia se descarta, por lo que los datos ya no se podrán leer ni en las copias de seguridad del servidor. Los agentes conectados levantan todas las restricciones; los equipos que están apagados conservan las últimas reglas – desinstala KidCTL en ellos."
+
+msgid "Zur Bestätigung LÖSCHEN eingeben"
+msgstr "Escribe ELIMINAR para confirmar"
+
+msgid "Zur Bestätigung bitte LÖSCHEN eingeben."
+msgstr "Escribe ELIMINAR para confirmar."
+
+msgid "Übernimmt einen Export in diese noch leere Familie. Geräte kommen getrennt an und müssen neu gekoppelt werden."
+msgstr "Importa una exportación en esta familia aún vacía. Los dispositivos llegan sin vincular y deben vincularse de nuevo."
+
+# Abo (Etappe 5)
+msgid "Ab {date} ist KidCTL pausiert, falls das Abo nicht verlängert wird."
+msgstr "A partir del {date}, KidCTL se pausará si no se renueva la suscripción."
+
+msgid "Abo"
+msgstr "Suscripción"
+
+msgid "Abo abgelaufen"
+msgstr "Suscripción caducada"
+
+msgid "Abo aktiv"
+msgstr "Suscripción activa"
+
+msgid "Bezahlt bis"
+msgstr "Pagado hasta"
+
+msgid "Danke! KidCTL ist wieder aktiv, die Regeln gelten ab sofort wieder."
+msgstr "¡Gracias! KidCTL vuelve a estar activo, tus reglas se aplican de nuevo de inmediato."
+
+msgid "Dein Tarif umfasst höchstens {n} Kinder."
+msgstr "Tu plan incluye como máximo {n} hijos."
+
+msgid "Die Online-Bezahlung wird gerade vorbereitet. Zum Abschließen oder Verlängern bitte beim Betreiber dieses Servers melden."
+msgstr "El pago en línea se está preparando. Para suscribirte o renovar, contacta con el operador de este servidor."
+
+msgid "Die Testphase endet am {date}."
+msgstr "La prueba termina el {date}."
+
+msgid "Euer Abo ist abgelaufen. Ab {date} ist KidCTL pausiert."
+msgstr "Tu suscripción ha caducado. A partir del {date}, KidCTL se pausará."
+
+msgid "Eure Testphase bzw. euer Abo ist abgelaufen. Ab {date} ist KidCTL pausiert: Die Computer heben dann alle Einschränkungen auf."
+msgstr "Tu prueba o suscripción ha caducado. A partir del {date}, KidCTL se pausará: los equipos levantarán entonces todas las restricciones."
+
+msgid "Familie #{id}"
+msgstr "Familia #{id}"
+
+msgid "Gespeichert."
+msgstr "Guardado."
+
+msgid "KidCTL ist pausiert – die Computer eurer Kinder sind ohne Einschränkungen. Ohne Abo werden eure Daten am {date} gelöscht."
+msgstr "KidCTL está en pausa – los equipos de tus hijos no tienen restricciones. Sin suscripción, tus datos se eliminarán el {date}."
+
+msgid "KidCTL ist pausiert: Die Computer eurer Kinder heben alle Einschränkungen auf. Mit einem Abo gelten die Regeln sofort wieder. Ohne Abo werden eure Daten am {date} gelöscht."
+msgstr "KidCTL está en pausa: los equipos de tus hijos levantan todas las restricciones. Con una suscripción, las reglas se aplican de nuevo de inmediato. Sin ella, tus datos se eliminarán el {date}."
+
+msgid "KidCTL ist pausiert: Die Computer eurer Kinder heben alle Einschränkungen auf. Mit einem Abo gelten eure Regeln sofort wieder. Ohne Abo werden eure Daten am {date} gelöscht – vorher könnt ihr sie unten exportieren."
+msgstr "KidCTL está en pausa: los equipos de tus hijos levantan todas las restricciones. Con una suscripción, tus reglas se aplican de nuevo de inmediato. Sin ella, tus datos se eliminarán el {date} – antes puedes exportarlos abajo."
+
+msgid "KidCTL pausiert"
+msgstr "KidCTL en pausa"
+
+msgid "Kostenlos"
+msgstr "Gratis"
+
+msgid "Kundennummer"
+msgstr "Número de cliente"
+
+msgid "Löschung eurer Daten"
+msgstr "Eliminación de tus datos"
+
+msgid "Ohne Abo werden eure KidCTL-Daten am {date} endgültig gelöscht. Vorher könnt ihr sie unter Einstellungen exportieren."
+msgstr "Sin suscripción, tus datos de KidCTL se eliminarán definitivamente el {date}. Antes puedes exportarlos en Ajustes."
+
+msgid "Schonfrist"
+msgstr "Periodo de gracia"
+
+msgid "Standard"
+msgstr "Estándar"
+
+msgid "Tarif"
+msgstr "Plan"
+
+msgid "Tarif „Kostenlos“ (sonst Testphase)"
+msgstr "Plan \"Gratis\" (si no, prueba)"
+
+msgid "Tarif: {plan}"
+msgstr "Plan: {plan}"
+
+msgid "Testphase"
+msgstr "Prueba"
+
+msgid "Testphase bis"
+msgstr "Prueba hasta"
+
+msgid "Ungültige Eingabe."
+msgstr "Entrada no válida."
+
+msgid "Wirkt sofort: Ist die Familie danach nicht mehr abgelaufen, endet ein Ruhemodus und die Computer bekommen ihre Regeln zurück."
+msgstr "Surte efecto de inmediato: si la familia ya no está caducada después, termina la pausa y los equipos recuperan sus reglas."
+
+msgid "Zahlungsanbieter"
+msgstr "Proveedor de pagos"
+
+msgid "Zum Abo"
+msgstr "Ir a la suscripción"
+
+msgid "aktiv"
+msgstr "activa"
+
+msgid "bis {date}"
+msgstr "hasta {date}"
+
+msgid "gekündigt"
+msgstr "cancelada"
+
+msgid "leer bei „aktiv“ = ohne Ende"
+msgstr "vacío con \"activa\" = sin fin"
+
+msgid "pausiert"
+msgstr "pausada"
+
+msgid "{parents} Eltern · {children} Kinder · {devices} Geräte"
+msgstr "{parents} padres · {children} hijos · {devices} dispositivos"
+
+msgid "überfällig"
+msgstr "vencida"
+
+# Familienname, Rechnungsangaben
+msgid "Außer Familienname und Rechnungsangaben nur Metadaten: Namen der Kinder und alle Inhalte sind mit dem Schlüssel der Familie verschlüsselt und hier nicht lesbar."
+msgstr "Aparte del nombre de la familia y los datos de facturación, solo metadatos: los nombres de los hijos y todo el contenido están cifrados con la clave de la familia y aquí no se pueden leer."
+
+msgid "Bitte alle Pflichtfelder ausfüllen."
+msgstr "Rellena todos los campos obligatorios."
+
+msgid "Bitte hinterlegt eure Rechnungsangaben."
+msgstr "Introduce tus datos de facturación."
+
+msgid "Der Name hilft dem Betreiber, eure Familie bei Fragen zuzuordnen."
+msgstr "El nombre ayuda al operador a identificar tu familia cuando tengas preguntas."
+
+msgid "Deutschland"
+msgstr "Alemania"
+
+msgid "Diese Angaben sieht der Betreiber, damit er Rechnungen stellen kann. Sie werden mit eurer Familie gelöscht."
+msgstr "El operador ve estos datos para poder emitir facturas. Se eliminan junto con tu familia."
+
+msgid "E-Mail für Rechnungen"
+msgstr "Correo para facturas"
+
+msgid "Für das Abo brauchen wir eure Rechnungsangaben."
+msgstr "Necesitamos tus datos de facturación para la suscripción."
+
+msgid "Land"
+msgstr "País"
+
+msgid "Name bzw. Firma"
+msgstr "Nombre o empresa"
+
+msgid "Name der Familie"
+msgstr "Nombre de la familia"
+
+msgid "Noch keine Rechnungsangaben hinterlegt."
+msgstr "Aún no hay datos de facturación."
+
+msgid "Ort"
+msgstr "Ciudad"
+
+msgid "PLZ"
+msgstr "Código postal"
+
+msgid "Rechnungsangaben"
+msgstr "Datos de facturación"
+
+msgid "Rechnungsangaben fehlen"
+msgstr "Faltan datos de facturación"
+
+msgid "Rechnungsangaben hinterlegt der Inhaber der Familie."
+msgstr "El propietario de la familia introduce los datos de facturación."
+
+msgid "Rechnungsangaben speichern"
+msgstr "Guardar datos de facturación"
+
+msgid "Straße und Hausnummer"
+msgstr "Calle y número"
+
+msgid "USt-IdNr."
+msgstr "NIF-IVA"
+
+msgid "ohne Namen"
+msgstr "sin nombre"
+
+msgid "optional, nur für Firmen"
+msgstr "opcional, solo para empresas"
+
+msgid "unvollständig"
+msgstr "incompleto"
+
+msgid "z. B. Familie Müller"
+msgstr "p. ej. Familia García"
+
+msgid "zuletzt geändert {date}"
+msgstr "última modificación {date}"
+
+# Verwaltungsbereich 2 – Rollen, Protokoll
+msgid "Filtern"
+msgstr "Filtrar"
+
+msgid "Für Ticket-Mails bitte eine E-Mail-Adresse angeben."
+msgstr "Introduce una dirección de correo para los correos de tickets."
+
+msgid "Keine Einträge."
+msgstr "No hay entradas."
+
+msgid "Preisliste"
+msgstr "Lista de precios"
+
+msgid "Rechnung"
+msgstr "Factura"
+
+msgid "Rechnungs-Einstellungen"
+msgstr "Ajustes de facturación"
+
+msgid "Seite {page} von {pages}"
+msgstr "Página {page} de {pages}"
+
+msgid "Ticket"
+msgstr "Ticket"
+
+msgid "Ticket-Mails erhalten"
+msgstr "Recibir correos de tickets"
+
+msgid "Verwaltungsprotokoll"
+msgstr "Registro de administración"
+
+msgid "Was"
+msgstr "Qué"
+
+msgid "Weiter"
+msgstr "Siguiente"
+
+msgid "Wer"
+msgstr "Quién"
+
+msgid "Zeit"
+msgstr "Hora"
+
+msgid "Zurück"
+msgstr "Volver"
+
+msgid "alle"
+msgstr "todos"
+
+msgid "alles"
+msgstr "todo"
+
+msgid "für Familien nicht sichtbar"
+msgstr "no visible para las familias"
+
+msgid "Änderung"
+msgstr "Cambio"
+
+# Verwaltungsbereich 2 – Übersicht
+msgid "Geräte offline"
+msgstr "Dispositivos sin conexión"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Keine Familie passt zur Suche."
+msgstr "Ninguna familia coincide con la búsqueda."
+
+msgid "Kennzahlen"
+msgstr "Cifras clave"
+
+msgid "Kinder / Geräte"
+msgstr "Hijos / dispositivos"
+
+msgid "Letztes Backup"
+msgstr "Última copia de seguridad"
+
+msgid "Seit"
+msgstr "Desde"
+
+msgid "Suchen"
+msgstr "Buscar"
+
+msgid "Support-Freigabe aktiv"
+msgstr "Acceso de soporte activo"
+
+msgid "Testphase endet ≤ 7 Tage"
+msgstr "La prueba termina en ≤ 7 días"
+
+msgid "im Ruhemodus"
+msgstr "en pausa"
+
+msgid "in Testphase"
+msgstr "en prueba"
+
+msgid "keins"
+msgstr "ninguno"
+
+msgid "offene Tickets"
+msgstr "tickets abiertos"
+
+msgid "offenes Ticket"
+msgstr "ticket abierto"
+
+msgid "offline"
+msgstr "sin conexión"
+
+msgid "{n} von {total} Familien"
+msgstr "{n} de {total} familias"
+
+msgid "gerade eben"
+msgstr "ahora mismo"
+
+msgid "vor {n} Min."
+msgid_plural "vor {n} Min."
+msgstr[0] "hace {n} min"
+msgstr[1] "hace {n} min"
+
+msgid "vor {n} Std."
+msgid_plural "vor {n} Std."
+msgstr[0] "hace {n} h"
+msgstr[1] "hace {n} h"
+
+msgid "vor {n} Tag"
+msgid_plural "vor {n} Tagen"
+msgstr[0] "hace {n} día"
+msgstr[1] "hace {n} días"
+
+# Verwaltungsbereich 2 – Detailansicht
+msgid "Alle Einträge"
+msgstr "Todas las entradas"
+
+msgid "Bearbeiten"
+msgstr "Editar"
+
+msgid "Keine Freigabe – die Familie gibt sie unter Einstellungen → Support-Zugriff."
+msgstr "Sin acceso – la familia lo concede en Ajustes → Acceso de soporte."
+
+msgid "Letzte Freigabe: {date}"
+msgstr "Última concesión: {date}"
+
+msgid "Löschung am"
+msgstr "Eliminación el"
+
+msgid "Noch keine Rechnungen."
+msgstr "Aún no hay facturas."
+
+msgid "Noch keine Änderungen."
+msgstr "Aún no hay cambios."
+
+msgid "Nur Metadaten – Namen von Kindern und Geräten sind mit dem Schlüssel der Familie verschlüsselt."
+msgstr "Solo metadatos – los nombres de hijos y dispositivos están cifrados con la clave de la familia."
+
+msgid "Nutzung"
+msgstr "Uso"
+
+msgid "Plattform"
+msgstr "Plataforma"
+
+msgid "Rechnungen"
+msgstr "Facturas"
+
+msgid "Ruhemodus ab"
+msgstr "En pausa a partir de"
+
+msgid "Ruhemodus seit"
+msgstr "En pausa desde"
+
+msgid "Verlauf"
+msgstr "Historial"
+
+msgid "Zugriffsprotokoll"
+msgstr "Registro de acceso"
+
+msgid "fehlen"
+msgstr "faltan"
+
+msgid "freigegeben"
+msgstr "concedido"
+
+msgid "gepflegt von der Familie"
+msgstr "mantenido por la familia"
+
+msgid "getrennt"
+msgstr "desconectado"
+
+msgid "zuletzt gesehen"
+msgstr "visto por última vez"
+
+# Verwaltungsbereich 2 – Tickets
+msgid "Abo & Rechnung"
+msgstr "Suscripción y factura"
+
+msgid "Agenten"
+msgstr "Agentes"
+
+msgid "Alle Tickets der Familie"
+msgstr "Todos los tickets de la familia"
+
+msgid "Antwort"
+msgstr "Respuesta"
+
+msgid "Antworten"
+msgstr "Responder"
+
+msgid "Betreff"
+msgstr "Asunto"
+
+msgid "Bitte Betreff, Kategorie und Nachricht angeben."
+msgstr "Indica un asunto, una categoría y un mensaje."
+
+msgid "Bitte eine Nachricht eingeben."
+msgstr "Escribe un mensaje."
+
+msgid "Der Support hat auf euer Ticket geantwortet."
+msgstr "El soporte ha respondido a tu ticket."
+
+msgid "Die Familie bekommt nur einen Hinweis mit Link, nicht den Inhalt."
+msgstr "La familia solo recibe un aviso con un enlace, no el contenido."
+
+msgid "Diese Nachricht kann der Support lesen. Für Einsicht in deine Einstellungen gib zusätzlich eine Support-Freigabe."
+msgstr "El soporte puede leer este mensaje. Para que vea tus ajustes, concede también acceso de soporte."
+
+msgid "Dieses Ticket ist seit über {days} Tagen geschlossen. Bitte lege ein neues Ticket an."
+msgstr "Este ticket está cerrado desde hace más de {days} días. Crea un ticket nuevo."
+
+msgid "Erstellt"
+msgstr "Creado"
+
+msgid "Euer Ticket wurde geschlossen, weil 14 Tage keine Antwort kam. Ihr könnt es noch 14 Tage lang mit einer Antwort wieder öffnen."
+msgstr "Tu ticket se cerró porque no hubo respuesta durante 14 días. Puedes reabrirlo con una respuesta durante los próximos 14 días."
+
+msgid "Familie #{family} hat auf ein Ticket geantwortet."
+msgstr "La familia #{family} ha respondido a un ticket."
+
+msgid "Familie #{family} hat ein neues Ticket angelegt."
+msgstr "La familia #{family} ha creado un ticket nuevo."
+
+msgid "Geschlossen am {date}. Eine Antwort öffnet das Ticket wieder – bis {days} Tage nach dem Schließen, danach bitte ein neues Ticket anlegen."
+msgstr "Cerrado el {date}. Una respuesta reabre el ticket – hasta {days} días después del cierre; pasado ese plazo, crea un ticket nuevo."
+
+msgid "Interne Notiz (nur für den Support, keine Benachrichtigung)"
+msgstr "Nota interna (solo para el soporte, sin notificación)"
+
+msgid "Kategorie"
+msgstr "Categoría"
+
+msgid "Keine Tickets."
+msgstr "No hay tickets."
+
+msgid "Nachricht"
+msgstr "Mensaje"
+
+msgid "Neue Antwort auf Ticket #{id}"
+msgstr "Nueva respuesta al ticket #{id}"
+
+msgid "Neues Ticket"
+msgstr "Ticket nuevo"
+
+msgid "Sortierung"
+msgstr "Ordenar por"
+
+msgid "Status danach"
+msgstr "Estado después"
+
+msgid "Status setzen"
+msgstr "Establecer estado"
+
+msgid "Technik"
+msgstr "Técnica"
+
+msgid "Ticket #{id}"
+msgstr "Ticket #{id}"
+
+msgid "Ticket #{id} geschlossen"
+msgstr "Ticket #{id} cerrado"
+
+msgid "Ticket schließen"
+msgstr "Cerrar ticket"
+
+msgid "Ticket senden"
+msgstr "Enviar ticket"
+
+msgid "Tickets"
+msgstr "Tickets"
+
+msgid "Ungültiger Status."
+msgstr "Estado no válido."
+
+msgid "geschlossen"
+msgstr "cerrado"
+
+msgid "in Bearbeitung"
+msgstr "en curso"
+
+msgid "interne Notiz"
+msgstr "nota interna"
+
+msgid "neu"
+msgstr "nuevo"
+
+msgid "neueste zuerst"
+msgstr "más recientes primero"
+
+msgid "offen"
+msgstr "abierto"
+
+msgid "wartend"
+msgstr "en espera"
+
+msgid "wartend (auf die Familie)"
+msgstr "en espera (de la familia)"
+
+msgid "zuletzt aktiv"
+msgstr "activo recientemente"
+
+msgid "zuletzt bearbeitet von"
+msgstr "última gestión por"
+
+msgid "Übernehmen"
+msgstr "Aplicar"
+
+msgid "älteste zuerst"
+msgstr "más antiguos primero"
+
+msgid "{n} Ticket"
+msgid_plural "{n} Tickets"
+msgstr[0] "{n} ticket"
+msgstr[1] "{n} tickets"
+
+# Verwaltungsbereich 2 – Rechnungen
+msgid "(Entwurf)"
+msgstr "(borrador)"
+
+msgid "19 % USt"
+msgstr "19 % IVA"
+
+msgid "Absender"
+msgstr "Remitente"
+
+msgid "Als bezahlt markieren"
+msgstr "Marcar como pagada"
+
+msgid "Als bezahlt markiert – Abo aktualisiert."
+msgstr "Marcada como pagada – suscripción actualizada."
+
+msgid "Aufbewahren bis"
+msgstr "Conservar hasta"
+
+msgid "Aus der Server-Konfiguration"
+msgstr "De la configuración del servidor"
+
+msgid "Ausgestellt. Die Rechnung geht mit PDF an die Rechnungs-E-Mail der Familie."
+msgstr "Emitida. La factura se envía con el PDF al correo de facturación de la familia."
+
+msgid "Ausgestellte Rechnungen sind unveränderlich – Korrektur nur per Storno-Rechnung."
+msgstr "Las facturas emitidas son inmutables – solo se corrigen con una factura de anulación."
+
+msgid "Ausstellen und senden"
+msgstr "Emitir y enviar"
+
+msgid "Bankverbindung"
+msgstr "Datos bancarios"
+
+msgid "Betrag"
+msgstr "Importe"
+
+msgid "Beträge netto bei Regelbesteuerung, sonst Endbetrag."
+msgstr "Importes netos con tributación estándar; si no, importe final."
+
+msgid "Bezahlt am"
+msgstr "Pagada el"
+
+msgid "Bezeichnung"
+msgstr "Descripción"
+
+msgid "Bitte Bezeichnung, Betrag und Laufzeit (1–120 Monate) angeben."
+msgstr "Indica una descripción, un importe y un plazo (1–120 meses)."
+
+msgid "Bitte Datum, Menge und Betrag prüfen."
+msgstr "Revisa la fecha, la cantidad y el importe."
+
+msgid "Brutto"
+msgstr "Bruto"
+
+msgid "Die Rechnungs-Einstellungen sind unvollständig – ausstellen geht erst danach."
+msgstr "Los ajustes de facturación están incompletos – solo se podrá emitir después."
+
+msgid "Einzelpreis"
+msgstr "Precio unitario"
+
+msgid "Einzelpreis (€)"
+msgstr "Precio unitario (€)"
+
+msgid "Entwurf"
+msgstr "Borrador"
+
+msgid "Entwurf bearbeiten"
+msgstr "Editar borrador"
+
+msgid "Entwurf löschen"
+msgstr "Eliminar borrador"
+
+msgid "Entwurf löschen?"
+msgstr "¿Eliminar borrador?"
+
+msgid "Entwurf speichern"
+msgstr "Guardar borrador"
+
+msgid "Erneut gesendet."
+msgstr "Enviada de nuevo."
+
+msgid "Erneut senden"
+msgstr "Enviar de nuevo"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Fußzeile / Zahlungshinweis"
+msgstr "Pie de página / aviso de pago"
+
+msgid "Fällig bis"
+msgstr "Vence el"
+
+msgid "Fälligkeit"
+msgstr "Plazo de pago"
+
+msgid "Für das Ausstellen fehlen noch Pflichtangaben."
+msgstr "Aún faltan datos obligatorios para emitir."
+
+msgid "Gesendet"
+msgstr "Enviada"
+
+msgid "Hinzufügen"
+msgstr "Añadir"
+
+msgid "Jahr"
+msgstr "Año"
+
+msgid "Keine Rechnungen."
+msgstr "No hay facturas."
+
+msgid "Kleinunternehmer"
+msgstr "Pequeña empresa"
+
+msgid "Kleinunternehmer (§ 19 UStG)"
+msgstr "Pequeña empresa (§ 19 UStG)"
+
+msgid "Kontakt (E-Mail, Telefon, Web)"
+msgstr "Contacto (correo, teléfono, web)"
+
+msgid "Kontoinhaber"
+msgstr "Titular de la cuenta"
+
+msgid "Leistung"
+msgstr "Servicio"
+
+msgid "Leistung von"
+msgstr "Servicio desde"
+
+msgid "Leistungszeitraum"
+msgstr "Periodo del servicio"
+
+msgid "Mail konnte nicht gesendet werden (SMTP prüfen)."
+msgstr "No se pudo enviar el correo (revisa SMTP)."
+
+msgid "Menge"
+msgstr "Cantidad"
+
+msgid "Monate"
+msgstr "Meses"
+
+msgid "Netto"
+msgstr "Neto"
+
+msgid "Noch keine ausgestellten Rechnungen."
+msgstr "Aún no hay facturas emitidas."
+
+msgid "Nummer"
+msgstr "Número"
+
+msgid "Nummernformat"
+msgstr "Formato del número"
+
+msgid "Pos."
+msgstr "Pos."
+
+msgid "Rechnung ausstellen? Danach ist sie unveränderlich und geht per Mail an die Familie."
+msgstr "¿Emitir la factura? Después será inmutable y se enviará por correo a la familia."
+
+msgid "Rechnung erstellen"
+msgstr "Crear factura"
+
+msgid "Rechnungsadresse"
+msgstr "Dirección de facturación"
+
+msgid "Rechnungsdatum"
+msgstr "Fecha de la factura"
+
+msgid "Rechnungsentwurf"
+msgstr "Borrador de factura"
+
+msgid "Regelbesteuerung, 19 % USt"
+msgstr "Tributación estándar, 19 % IVA"
+
+msgid "Steuermodus"
+msgstr "Modo de impuestos"
+
+msgid "Steuernummer oder USt-IdNr."
+msgstr "Número fiscal o NIF-IVA"
+
+msgid "Stornieren"
+msgstr "Anular"
+
+msgid "Storno"
+msgstr "Anulación"
+
+msgid "Storno ausgestellt."
+msgstr "Anulación emitida."
+
+msgid "Storno ausgestellt. Die stornierte Rechnung war bezahlt: Abo prüfen."
+msgstr "Anulación emitida. La factura anulada estaba pagada: revisa la suscripción."
+
+msgid "Storno zu"
+msgstr "Anula a"
+
+msgid "Storno-Rechnung ausstellen? Sie hebt diese Rechnung vollständig auf."
+msgstr "¿Emitir una factura de anulación? Anula esta factura por completo."
+
+msgid "Stornorechnung"
+msgstr "Factura de anulación"
+
+msgid "Summen inklusive Stornorechnungen (negativ)."
+msgstr "Totales incluidas las facturas de anulación (negativas)."
+
+msgid "Summen je Jahr"
+msgstr "Totales por año"
+
+msgid "USt"
+msgstr "IVA"
+
+msgid "Vorlage"
+msgstr "Plantilla"
+
+msgid "Wird beim Ausstellen aus den Rechnungsangaben der Familie übernommen."
+msgstr "Se toma de los datos de facturación de la familia al emitir."
+
+msgid "Zahlungsdatum"
+msgstr "Fecha de pago"
+
+msgid "gelöschte Familie #{id}"
+msgstr "familia eliminada #{id}"
+
+msgid "netto"
+msgstr "neto"
+
+msgid "ohne Vorlage"
+msgstr "sin plantilla"
+
+msgid "optional, bis 4 Zeilen"
+msgstr "opcional, hasta 4 líneas"
+
+msgid "weitere Position (z. B. Rabatt mit negativem Betrag)"
+msgstr "otra línea (p. ej., descuento con importe negativo)"
+
+msgid "z. B. KidCTL Jahresabo"
+msgstr "p. ej., suscripción anual de KidCTL"
+
+msgid "Ändern über INVOICE_TAX_MODE, INVOICE_NUMBER_FORMAT und INVOICE_DUE_DAYS in der .env. Der Steuermodus wird je Rechnung beim Ausstellen gespeichert."
+msgstr "Se cambia con INVOICE_TAX_MODE, INVOICE_NUMBER_FORMAT e INVOICE_DUE_DAYS en el .env. El modo de impuestos se guarda por factura al emitir."
+
+msgid "bezahlt"
+msgstr "pagada"
+
+msgid "storniert"
+msgstr "anulada"
+
+msgid "{n} Rechnung"
+msgid_plural "{n} Rechnungen"
+msgstr[0] "{n} factura"
+msgstr[1] "{n} facturas"
+
+# Verwaltung: Suche mit „Erweitert“
+msgid "Familie suchen – Name oder #ID"
+msgstr "Buscar familias – nombre o #ID"
+
+msgid "Auffälligkeit"
+msgstr "Incidencia"
+
+msgid "Ohne Aktivität seit"
+msgstr "Sin actividad desde hace"
+
+msgid "über 7 Tagen"
+msgstr "más de 7 días"
+
+msgid "über 30 Tagen"
+msgstr "más de 30 días"
+
+msgid "über 90 Tagen"
+msgstr "más de 90 días"
+
+msgid "Registriert ab"
+msgstr "Registradas desde"
+
+msgid "Registriert bis"
+msgstr "Registradas hasta"
+
+msgid "Erweitert"
+msgstr "Avanzado"
+
+msgid "egal"
+msgstr "cualquiera"
+
+msgid "Filter anwenden"
+msgstr "Aplicar filtros"
+
+msgid "Filter zurücksetzen"
+msgstr "Restablecer filtros"
+
+msgid "Aktive Filter"
+msgstr "Filtros activos"
+
+msgid "Filter entfernen"
+msgstr "Quitar filtro"
+
+msgid "Alle entfernen"
+msgstr "Quitar todos"
+
+# Verwaltung: eigenes Profil (Passwort, Authenticator, Sitzungen)
+msgid "Alle anderen Sitzungen abmelden?"
+msgstr "¿Cerrar sesión en todas las demás sesiones?"
+
+msgid "Alle anderen Sitzungen wurden abgemeldet."
+msgstr "Se ha cerrado la sesión en todas las demás sesiones."
+
+msgid "An diese Adresse gehen auch Sicherheitshinweise (Passwort oder Authenticator geändert). Ticket-Mails enthalten nur einen Hinweis und einen Link, keinen Inhalt."
+msgstr "Las notas de seguridad (contraseña o autenticador cambiados) también se envían a esta dirección. Los correos de tickets solo contienen un aviso y un enlace, ningún contenido."
+
+msgid "Andere Sitzungen abmelden"
+msgstr "Cerrar sesión en las demás sesiones"
+
+msgid "Benutzername und Rolle ändert ein Admin per Kommandozeile (create-operator --reset, set-operator-role)."
+msgstr "Un admin cambia el nombre de usuario y el rol desde la línea de comandos (create-operator --reset, set-operator-role)."
+
+msgid "Betreiber-Zugang"
+msgstr "Cuenta de operador"
+
+msgid "Du bist nur hier angemeldet."
+msgstr "Solo has iniciado sesión aquí."
+
+msgid "Falls du das nicht warst, setze den Zugang sofort per Kommandozeile zurück (create-operator --reset) und prüfe das Verwaltungsprotokoll."
+msgstr "Si no has sido tú, restablece la cuenta de inmediato desde la línea de comandos (create-operator --reset) y revisa el registro de actividad."
+
+msgid "Konto"
+msgstr "Cuenta"
+
+msgid "Rolle"
+msgstr "Rol"
+
+msgid "Neues Handy oder App verloren? Richte einen neuen Authenticator ein. Der bisherige gilt, bis du den neuen mit einem Code bestätigt hast."
+msgstr "¿Teléfono nuevo o has perdido la app? Configura un nuevo autenticador. El actual sigue siendo válido hasta que confirmes el nuevo con un código."
+
+msgid "Passwort- und Authenticator-Änderungen melden alle anderen Sitzungen ab."
+msgstr "Cambiar la contraseña o el autenticador cierra la sesión en todas las demás sesiones."
+
+msgid "das Passwort deines Betreiber-Zugangs wurde geändert."
+msgstr "se ha cambiado la contraseña de tu cuenta de operador."
+
+msgid "für deinen Betreiber-Zugang wurde ein neuer Authenticator eingerichtet."
+msgstr "se ha configurado un nuevo autenticador para tu cuenta de operador."
+
+msgid "Du bist noch an {n} weiteren Gerät angemeldet."
+msgid_plural "Du bist noch an {n} weiteren Geräten angemeldet."
+msgstr[0] "También tienes la sesión iniciada en {n} dispositivo más."
+msgstr[1] "También tienes la sesión iniciada en {n} dispositivos más."
+
+# Verwaltung: Erscheinungsbild (Whitelabel)
+msgid "App-Icon / Favicon (quadratisch)"
+msgstr "Icono de la app / favicon (cuadrado)"
+
+msgid "App-Icon entfernen"
+msgstr "Quitar icono de la app"
+
+msgid "App-Icon und Favicon"
+msgstr "Icono de la app y favicon"
+
+msgid "Bitte ein Bild als PNG, JPEG, WebP, GIF oder ICO hochladen."
+msgstr "Sube una imagen en PNG, JPEG, WebP, GIF o ICO."
+
+msgid "Das Bild ist zu groß (höchstens 2 MB und 25 Megapixel)."
+msgstr "La imagen es demasiado grande (como máximo 2 MB y 25 megapíxeles)."
+
+msgid "Erscheinungsbild"
+msgstr "Apariencia"
+
+msgid "Gespeichert. Familien sehen die Änderung nach spätestens einer Minute."
+msgstr "Guardado. Las familias verán el cambio en un minuto como máximo."
+
+msgid "Gilt für die Eltern-Oberfläche, die App auf dem Handy, Anmeldung und Registrierung sowie alle Mails an Familien. Mit eigenem Namen steht überall „powered by KidCTL“. Die Programme auf den Computern der Kinder heißen weiterhin KidCTL."
+msgstr "Se aplica a la interfaz de padres, a la app del móvil, al inicio de sesión y al registro, y a todos los correos a las familias. Con un nombre propio, en todas partes aparece \"powered by KidCTL\". Los programas en los equipos de los hijos siguen llamándose KidCTL."
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Logo entfernen"
+msgstr "Quitar logo"
+
+msgid "Name und Bilder"
+msgstr "Nombre e imágenes"
+
+msgid "Nur das Logo zeigen (es enthält den Namen)"
+msgstr "Mostrar solo el logo (contiene el nombre)"
+
+msgid "PNG, JPEG, WebP, GIF oder ICO, höchstens {mb} MB. Das Logo wird auf höchstens 512 × 128 Pixel verkleinert, das Icon auf 512 × 512 (am besten quadratisch, mindestens 512 Pixel). Leerer Name: KidCTL."
+msgstr "PNG, JPEG, WebP, GIF o ICO, como máximo {mb} MB. El logo se reduce a 512 × 128 píxeles como máximo, el icono a 512 × 512 (mejor cuadrado, al menos 512 píxeles). Nombre vacío: KidCTL."
+
+msgid "entfernt"
+msgstr "eliminado"
+
+# Navigation: Kurzform Einstellungen (6 Einträge)
+msgid "Optionen"
+msgstr "Ajustes"
+
+# Newsletter (Verwaltung, Opt-in, Abmeldung)
+msgid "(Testversand – an Familien steht hier der Abmeldelink.)"
+msgstr "(Envío de prueba: en los correos a las familias aquí va el enlace de baja.)"
+
+msgid "(ohne Betreff)"
+msgstr "(sin asunto)"
+
+msgid "Abbestellen"
+msgstr "Darse de baja"
+
+msgid "Abbestellt"
+msgstr "Dado de baja"
+
+msgid "Abonniert seit {date}."
+msgstr "Suscrito desde {date}."
+
+msgid "Alle Newsletter"
+msgstr "Todos los boletines"
+
+msgid "Bitte mindestens Betreff und Text auf Deutsch angeben."
+msgstr "Indica al menos un asunto y un texto en alemán."
+
+msgid "Danach lässt sich der Newsletter nicht mehr ändern."
+msgstr "Después, el boletín ya no se puede cambiar."
+
+msgid "Der Versand läuft im Hintergrund. Die Zahlen erscheinen, sobald er fertig ist."
+msgstr "El envío se ejecuta en segundo plano. Las cifras aparecen cuando termina."
+
+msgid "Deutsch"
+msgstr "Alemán"
+
+msgid "Du bekommst diese Mail, weil eure Familie Neuigkeiten per E-Mail abonniert hat."
+msgstr "Recibes este correo porque vuestra familia se ha suscrito a las novedades por correo electrónico."
+
+msgid "Empfänger"
+msgstr "Destinatarios"
+
+msgid "Englisch"
+msgstr "Inglés"
+
+msgid "Englisch bitte mit Betreff und Text – oder beides leer lassen."
+msgstr "Para el inglés, indica asunto y texto – o deja ambos vacíos."
+
+msgid "Eure Familie bekommt dann keine Neuigkeiten mehr per E-Mail. Wichtige Mails zu eurem Account (z. B. Sicherheitshinweise, Rechnungen) kommen weiterhin."
+msgstr "Vuestra familia dejará de recibir novedades por correo electrónico. Los correos importantes sobre vuestra cuenta (p. ej. avisos de seguridad, facturas) se seguirán enviando."
+
+msgid "Eure Familie bekommt keine Neuigkeiten per E-Mail mehr. Wieder anmelden könnt ihr in den Einstellungen."
+msgstr "Vuestra familia ya no recibe novedades por correo electrónico. Podéis volver a suscribiros en los Ajustes."
+
+msgid "Für den Testversand bitte im Profil eine E-Mail-Adresse hinterlegen."
+msgstr "Para el envío de prueba, añade una dirección de correo en tu perfil."
+
+msgid "Gespeichert und als Test an {email} gesendet."
+msgstr "Guardado y enviado como prueba a {email}."
+
+msgid "Mails"
+msgstr "Correos"
+
+msgid "Neuer Newsletter"
+msgstr "Nuevo boletín"
+
+msgid "Neuigkeiten abbestellen"
+msgstr "Darse de baja de las novedades"
+
+msgid "Neuigkeiten an Familien"
+msgstr "Novedades para las familias"
+
+msgid "Neuigkeiten erhalten"
+msgstr "Recibir novedades"
+
+msgid "Neuigkeiten per E-Mail"
+msgstr "Novedades por correo electrónico"
+
+msgid "Neuigkeiten per E-Mail erhalten (neue Versionen und Funktionen, selten; jederzeit abbestellbar)"
+msgstr "Recibir novedades por correo electrónico (nuevas versiones y funciones, con poca frecuencia; puedes darte de baja cuando quieras)"
+
+msgid "Newsletter"
+msgstr "Boletín"
+
+msgid "Noch kein Newsletter."
+msgstr "Todavía no hay ningún boletín."
+
+msgid "Selten und kurz: neue Versionen, neue Funktionen und wichtige Hinweise zum Dienst. Die Mail geht an alle Eltern eurer Familie mit bestätigter Adresse, jeweils in ihrer Sprache. Abbestellen geht jederzeit hier oder über den Link in jeder Mail."
+msgstr "Pocos y breves: nuevas versiones, nuevas funciones y avisos importantes sobre el servicio. El correo llega a todos los padres de vuestra familia con dirección confirmada, cada uno en su idioma. Puedes darte de baja cuando quieras aquí o mediante el enlace de cada correo."
+
+msgid "Speichern und Test an mich"
+msgstr "Guardar y enviarme una prueba"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Ungesicherte Änderungen oben bitte vorher speichern."
+msgstr "Guarda primero los cambios sin guardar de arriba."
+
+msgid "Versand"
+msgstr "Envío"
+
+msgid "an"
+msgstr "el"
+
+msgid "gesendet"
+msgstr "enviado"
+
+msgid "wird gesendet"
+msgstr "enviando"
+
+msgid "Geht an alle Eltern mit bestätigter Adresse in {n} Familie mit Zustimmung."
+msgid_plural "Geht an alle Eltern mit bestätigter Adresse in {n} Familien mit Zustimmung."
+msgstr[0] "Llega a todos los padres con dirección confirmada de {n} familia que ha dado su consentimiento."
+msgstr[1] "Llega a todos los padres con dirección confirmada de {n} familias que han dado su consentimiento."
+
+msgid "Jetzt an {n} Familie senden?"
+msgid_plural "Jetzt an {n} Familien senden?"
+msgstr[0] "¿Enviar ahora a {n} familia?"
+msgstr[1] "¿Enviar ahora a {n} familias?"
+
+msgid "An {n} Familie senden"
+msgid_plural "An {n} Familien senden"
+msgstr[0] "Enviar a {n} familia"
+msgstr[1] "Enviar a {n} familias"
+
+msgid "{n} Mail"
+msgid_plural "{n} Mails"
+msgstr[0] "{n} correo"
+msgstr[1] "{n} correos"
+
+msgid "{n} Familie"
+msgid_plural "{n} Familien"
+msgstr[0] "{n} familia"
+msgstr[1] "{n} familias"
+
+msgid "{n} Familie hat Neuigkeiten per E-Mail abonniert (Opt-in in den Einstellungen bzw. bei der Registrierung)."
+msgid_plural "{n} Familien haben Neuigkeiten per E-Mail abonniert (Opt-in in den Einstellungen bzw. bei der Registrierung)."
+msgstr[0] "{n} familia se ha suscrito a las novedades por correo electrónico (consentimiento en los Ajustes o al registrarse)."
+msgstr[1] "{n} familias se han suscrito a las novedades por correo electrónico (consentimiento en los Ajustes o al registrarse)."
+
+# Einheitliche HTML-Mails
+msgid "Adresse bestätigen"
+msgstr "Confirmar dirección"
+
+msgid "Anleitungen"
+msgstr "Guías"
+
+msgid "Antwort auf Ticket #{id}"
+msgstr "Responder al ticket #{id}"
+
+msgid "Beispiel: Euer Abo ist abgelaufen."
+msgstr "Ejemplo: vuestra suscripción ha caducado."
+
+msgid "Bitte bestätige deine E-Mail-Adresse."
+msgstr "Confirma tu dirección de correo electrónico."
+
+msgid "Bitte überweise den Betrag bis {date} auf folgendes Konto:"
+msgstr "Transfiere el importe antes del {date} a la siguiente cuenta:"
+
+msgid "Datenschutz"
+msgstr "Privacidad"
+
+msgid "Du bekommst diese Mail als Hinweis zum Abo eurer Familie."
+msgstr "Recibes este correo como aviso sobre la suscripción de vuestra familia."
+
+msgid "Du bekommst diese Mail als Sicherheitshinweis zu deinem Account."
+msgstr "Recibes este correo como aviso de seguridad sobre tu cuenta."
+
+msgid "Du bekommst diese Mail als Sicherheitshinweis zu deinem Betreiber-Zugang."
+msgstr "Recibes este correo como aviso de seguridad sobre tu cuenta de operador."
+
+msgid "Du bekommst diese Mail, weil dich jemand in eine Familie eingeladen hat."
+msgstr "Recibes este correo porque alguien te ha invitado a una familia."
+
+msgid "Du bekommst diese Mail, weil diese Adresse als Rechnungs-E-Mail eurer Familie hinterlegt ist."
+msgstr "Recibes este correo porque esta dirección es el correo de facturación de vuestra familia."
+
+msgid "Du bekommst diese Mail, weil diese Adresse bei einem Account hinterlegt wurde."
+msgstr "Recibes este correo porque esta dirección se ha añadido a una cuenta."
+
+msgid "Du bekommst diese Mail, weil diese Adresse bisher bei dem Account hinterlegt war."
+msgstr "Recibes este correo porque esta dirección estaba antes asociada a la cuenta."
+
+msgid "Du bekommst diese Mail, weil du im Verwaltungsbereich Ticket-Mails aktiviert hast oder die Adresse als Sammeladresse für Tickets eingetragen ist."
+msgstr "Recibes este correo porque has activado los correos de tickets en el área de administración o esta dirección está registrada como dirección colectiva para los tickets."
+
+msgid "Du bekommst diese Mail, weil eure Familie ein Support-Ticket hat."
+msgstr "Recibes este correo porque vuestra familia tiene un ticket de soporte."
+
+msgid "Du bekommst diese Mail, weil für deinen Account ein neues Passwort angefordert wurde."
+msgstr "Recibes este correo porque se ha solicitado una nueva contraseña para tu cuenta."
+
+msgid "Du bekommst diese Mail, weil mit dieser Adresse eine Registrierung begonnen wurde."
+msgstr "Recibes este correo porque se ha iniciado un registro con esta dirección."
+
+msgid "E-Mail-Adresse bestätigen"
+msgstr "Confirmar dirección de correo electrónico"
+
+msgid "E-Mail-Adresse geändert"
+msgstr "Dirección de correo electrónico cambiada"
+
+msgid "Einladung zur Familie"
+msgstr "Invitación a la familia"
+
+msgid "Guten Tag {name},"
+msgstr "Hola {name}:"
+
+msgid "Guten Tag,"
+msgstr "Hola:"
+
+msgid "Impressum"
+msgstr "Aviso legal"
+
+msgid "Link zum Zurücksetzen deines Passworts."
+msgstr "Enlace para restablecer tu contraseña."
+
+msgid "Neues Passwort setzen"
+msgstr "Establecer nueva contraseña"
+
+msgid "Neues Ticket #{id}"
+msgstr "Nuevo ticket #{id}"
+
+msgid "Neuigkeiten"
+msgstr "Novedades"
+
+msgid "Oder diesen Link öffnen:"
+msgstr "O abre este enlace:"
+
+msgid "Passwort zurücksetzen"
+msgstr "Restablecer contraseña"
+
+msgid "Registrierung abschließen"
+msgstr "Completar el registro"
+
+msgid "Ticket öffnen"
+msgstr "Abrir ticket"
+
+msgid "Verwendungszweck"
+msgstr "Concepto del pago"
+
+msgid "Viele Grüße"
+msgstr "Un saludo"
+
+msgid "Zum Verwaltungsbereich"
+msgstr "Ir al área de administración"
+
+msgid "anbei die {kind} {number} vom {date} über {amount}."
+msgstr "adjuntamos {kind} {number} del {date} por {amount}."
+
+msgid "{kind} {number} vom {date} über {amount}."
+msgstr "{kind} {number} del {date} por {amount}."
+
+# Verwaltung: Anbieter, Mail-Vorschau
+msgid "Anbieter"
+msgstr "Proveedor"
+
+msgid "Anschrift (eine Zeile)"
+msgstr "Dirección (una línea)"
+
+msgid "Beispieldaten. HTML {kb} KB (Gmail kürzt ab etwa 100 KB)."
+msgstr "Datos de ejemplo. HTML {kb} KB (Gmail recorta a partir de unos 100 KB)."
+
+msgid "Datenschutz (Link)"
+msgstr "Privacidad (enlace)"
+
+msgid "Erscheint in der Fußzeile aller Mails. Leere Felder entfallen. „Anleitungen“ verlinkt immer das Wiki der Projektseite."
+msgstr "Aparece en el pie de todos los correos. Los campos vacíos se omiten. \"Guías\" siempre enlaza al wiki del sitio del proyecto."
+
+msgid "HTML-Fassung"
+msgstr "Versión HTML"
+
+msgid "Impressum (Link)"
+msgstr "Aviso legal (enlace)"
+
+msgid "Kontakt-E-Mail"
+msgstr "Correo de contacto"
+
+msgid "Links bitte mit https:// angeben."
+msgstr "Indica los enlaces con https://."
+
+msgid "Mail-Vorschau"
+msgstr "Vista previa del correo"
+
+msgid "Mailtyp"
+msgstr "Tipo de correo"
+
+msgid "Neuigkeiten (Link)"
+msgstr "Novedades (enlace)"
+
+msgid "Straße 1, 12345 Ort"
+msgstr "Calle 1, 12345 Ciudad"
+
+msgid "Testmail an mich"
+msgstr "Correo de prueba para mí"
+
+msgid "Testmail an {email} gesendet."
+msgstr "Correo de prueba enviado a {email}."
+
+msgid "Testmail nicht gesendet – SMTP-Einstellungen prüfen (Server-Log)."
+msgstr "Correo de prueba no enviado: revisa la configuración de SMTP (registro del servidor)."
+
+msgid "Textfassung"
+msgstr "Versión de texto sin formato"
+
+msgid "leer: News der Projektseite"
+msgstr "vacío: novedades del sitio del proyecto"
+
+msgid "z. B. Muster GmbH"
+msgstr "p. ej. Ejemplo S. L."
+
+# Newsletter: Markdown, Vorschau
+msgid "Formatierung mit Markdown: ## Überschrift, ### Unterüberschrift, **fett**, *kursiv*, - Liste, 1. Liste, [Text](https://…), --- für eine Trennlinie. Anrede, Abmeldehinweis und – bei eigenem Erscheinungsbild – „powered by KidCTL“ fügt das System hinzu. Ohne englischen Text bekommen alle die deutsche Fassung."
+msgstr "Formato con Markdown: ## título, ### subtítulo, **negrita**, *cursiva*, - lista, 1. lista, [texto](https://…), --- para una línea divisoria. El saludo, la nota de baja y –con apariencia propia– \"powered by KidCTL\" los añade el sistema. Sin texto en inglés, todos reciben la versión en alemán."
+
+msgid "So sieht die Mail aus (gespeicherter Stand, Abmeldelink als Beispiel)."
+msgstr "Así se ve el correo (versión guardada, enlace de baja como ejemplo)."
+
+msgid "Gib den Code aus deiner Authenticator-App ein."
+msgstr "Introduce el código de tu app de autenticación."
+
+msgid "Code falsch. Bitte erneut versuchen."
+msgstr "Código incorrecto. Inténtalo de nuevo."
+
+msgid "Die Anmeldung wurde abgebrochen oder ist abgelaufen. Bitte noch einmal anmelden."
+msgstr "El inicio de sesión se ha cancelado o ha caducado. Vuelve a iniciar sesión."
+
+msgid "Adresse"
+msgstr "Dirección"
+
+msgid "Dein Einladungscode: {code} (gültig bis {date}, einmal verwendbar)."
+msgstr "Tu código de invitación: {code} (válido hasta el {date}, de un solo uso)."
+
+msgid "Deine Einladung"
+msgstr "Tu invitación"
+
+msgid "Der Link setzt den Code schon ein. Falls du damit nichts anfangen kannst, ignoriere diese Mail."
+msgstr "El enlace ya rellena el código. Si no sabes de qué se trata, ignora este correo."
+
+msgid "Die Homepage bitte mit https:// angeben."
+msgstr "Indica la página principal con https://."
+
+msgid "Die Mail an {email} ließ sich nicht senden (SMTP prüfen). Der Code gilt trotzdem."
+msgstr "No se ha podido enviar el correo a {email} (revisa SMTP). El código sigue siendo válido."
+
+msgid "Die ersten {days} Tage sind kostenlos."
+msgstr "Los primeros {days} días son gratis."
+
+msgid "Du bekommst diese Mail, weil dich der Betreiber eingeladen hat."
+msgstr "Recibes este correo porque el operador te ha invitado."
+
+msgid "E-Mail-Adresse (optional)"
+msgstr "Dirección de correo electrónico (opcional)"
+
+msgid "Einladung per Mail an {email} geschickt."
+msgstr "Invitación enviada por correo a {email}."
+
+msgid "Einladung zu KidCTL"
+msgstr "Invitación a KidCTL"
+
+msgid "Erscheint unter Anmeldung, Registrierung, „Passwort vergessen“ und Authenticator-Einrichtung. Leer: Link zur Projektseite von KidCTL."
+msgstr "Aparece debajo del inicio de sesión, del registro, de \"He olvidado mi contraseña\" y de la configuración del autenticador. Vacío: enlace a la página del proyecto de KidCTL."
+
+msgid "Homepage"
+msgstr "Página principal"
+
+msgid "Jetzt registrieren"
+msgstr "Registrarse ahora"
+
+msgid "Linktext (Deutsch)"
+msgstr "Texto del enlace (alemán)"
+
+msgid "Linktext (Englisch)"
+msgstr "Texto del enlace (inglés)"
+
+msgid "Mit deinem Einladungscode richtest du KidCTL für deine Familie ein."
+msgstr "Con tu código de invitación configuras KidCTL para tu familia."
+
+msgid "Sprache der Mail"
+msgstr "Idioma del correo"
+
+msgid "Tarif: Kostenlos."
+msgstr "Plan: gratuito."
+
+msgid "per Mail an {email}"
+msgstr "por correo a {email}"
+
+msgid "Über KidCTL"
+msgstr "Acerca de KidCTL"
+
+msgid "Mehr"
+msgstr "Más"
+
+msgid "Weitere Bereiche"
+msgstr "Más secciones"
+
+msgid "Anmeldung mit Passkey fehlgeschlagen."
+msgstr "El inicio de sesión con passkey ha fallado."
+
+msgid "Bestätigt bis {time}."
+msgstr "Confirmado hasta {time}."
+
+msgid "Bestätigt. Für 5 Minuten kannst du Passwort, Authenticator und Passkeys ändern."
+msgstr "Confirmado. Durante 5 minutos puedes cambiar tu contraseña, el autenticador y las passkeys."
+
+msgid "Bestätigung fehlgeschlagen: Passwort oder Code falsch."
+msgstr "La confirmación ha fallado: contraseña o código incorrectos."
+
+msgid "Bestätigung mit Passkey fehlgeschlagen."
+msgstr "La confirmación con passkey ha fallado."
+
+msgid "Bitte zuerst bestätigen."
+msgstr "Confirma primero."
+
+msgid "Der Passkey ließ sich nicht anlegen."
+msgstr "No se ha podido crear la passkey."
+
+msgid "Du bekommst diese Mail, weil sich die Anmeldedaten deines Kontos geändert haben."
+msgstr "Recibes este correo porque han cambiado los datos de acceso de tu cuenta."
+
+msgid "Mit Passkey anmelden"
+msgstr "Iniciar sesión con passkey"
+
+msgid "Mit Passkey bestätigen"
+msgstr "Confirmar con passkey"
+
+msgid "Mit einem Passkey meldest du dich per Fingerabdruck, Gesicht oder Geräte-PIN an – ohne Passwort und Authenticator-Code. Passwort und Authenticator bleiben als zweiter Weg erhalten."
+msgstr "Con una passkey inicias sesión con tu huella, tu cara o el PIN del dispositivo, sin contraseña ni código de autenticador. La contraseña y el autenticador siguen disponibles como segunda vía."
+
+msgid "Name des Passkeys"
+msgstr "Nombre de la passkey"
+
+msgid "Neuer Passkey"
+msgstr "Nueva passkey"
+
+msgid "Noch kein Passkey angelegt."
+msgstr "Todavía no hay ninguna passkey."
+
+msgid "Passkey angelegt."
+msgstr "Passkey creada."
+
+msgid "Passkey entfernt"
+msgstr "Passkey eliminada"
+
+msgid "Passkey entfernt."
+msgstr "Passkey eliminada."
+
+msgid "Passkey hinzufügen"
+msgstr "Añadir passkey"
+
+msgid "Passkey umbenannt."
+msgstr "Passkey renombrada."
+
+msgid "Passkeys"
+msgstr "Passkeys"
+
+msgid "Passkeys anlegen geht nur in einem Browser mit Passkey-Unterstützung und mit JavaScript."
+msgstr "Para crear passkeys necesitas un navegador compatible con passkeys y con JavaScript."
+
+msgid "Passkeys entfernt"
+msgstr "Passkeys eliminadas"
+
+msgid "QR-Code mit der neuen Authenticator-App scannen, dann den Code der neuen App eingeben (ohne Bestätigung der letzten Minuten zusätzlich Passwort und Code der bisherigen App)."
+msgstr "Escanea el código QR con la nueva app de autenticación y luego introduce el código de la nueva app (si no has confirmado en los últimos minutos, también tu contraseña y el código de la app anterior)."
+
+msgid "Umbenennen"
+msgstr "Renombrar"
+
+msgid "Warst du das nicht? Ändere sofort dein Passwort und melde dich beim Betreiber."
+msgstr "¿No has sido tú? Cambia tu contraseña de inmediato y ponte en contacto con el operador."
+
+msgid "Zum Hinzufügen oder Löschen eines Passkeys (und zum Ändern von Passwort und Authenticator) bestätige kurz, dass du es bist – gilt dann 5 Minuten."
+msgstr "Para añadir o eliminar una passkey (y para cambiar tu contraseña y el autenticador), confirma brevemente que eres tú; esta confirmación vale 5 minutos."
+
+msgid "Zum Profil"
+msgstr "Ir al perfil"
+
+msgid "angelegt {date}"
+msgstr "creada el {date}"
+
+msgid "deine Passkeys wurden entfernt, weil Passwort oder Authenticator neu eingerichtet wurden. Bitte lege sie bei Bedarf im Profil neu an."
+msgstr "se han eliminado tus passkeys porque se ha vuelto a configurar la contraseña o el autenticador. Vuelve a crearlas en tu perfil si las necesitas."
+
+msgid "der Passkey „{passkey}“ wurde aus deinem Konto entfernt."
+msgstr "el passkey \"{passkey}\" se ha eliminado de tu cuenta."
+
+msgid "für dein Konto wurde der Passkey „{passkey}“ angelegt. Damit kann man sich ohne Passwort und Authenticator-Code anmelden."
+msgstr "se ha creado el passkey \"{passkey}\" para tu cuenta. Con él puedes iniciar sesión sin contraseña ni código del autenticador."
+
+msgid "noch nicht benutzt"
+msgstr "aún sin usar"
+
+msgid "synchronisiert"
+msgstr "sincronizado"
+
+msgid "z. B. iPhone oder Laptop"
+msgstr "p. ej. iPhone o portátil"
+
+msgid "zuletzt benutzt {date}"
+msgstr "último uso {date}"
+
+msgid "Update verfügbar: {new}."
+msgstr "Actualización disponible: {new}."
+
+msgid "Update"
+msgstr "Actualización"
+
+msgid "Gerät offline – das Update ist möglich, sobald es verbunden ist."
+msgstr "Dispositivo sin conexión – la actualización es posible en cuanto se conecte."
+
+msgid "Update läuft"
+msgstr "Actualización en curso"
+
+msgid "angestoßen {when} – Seite später neu laden"
+msgstr "iniciada {when} – recarga la página más tarde"
+
+msgid "Update ohne Rückmeldung (angestoßen {when}). Auf dem Rechner prüfen: journalctl -u kidctl-update bzw. Installer-Protokoll."
+msgstr "Sin respuesta a la actualización (iniciada {when}). Comprueba en el equipo: journalctl -u kidctl-update o el registro del instalador."
+
+msgid "Update fehlgeschlagen: {detail}"
+msgstr "Error en la actualización: {detail}"
+
+msgid "Kein neueres Paket in der Quelle des Rechners gefunden ({when})."
+msgstr "No se ha encontrado un paquete más reciente en la fuente de paquetes del equipo ({when})."
+
+msgid "Aktualisiert von {old} auf {new} (angestoßen {when})."
+msgstr "Actualizado de {old} a {new} (iniciada {when})."
+
+msgid "Im Gerät per Knopf „Update“ aktualisieren"
+msgstr "Actualiza con el botón “Actualización” en la página del dispositivo"
+
+msgid "Info"
+msgstr "Información"
+
+msgid "Lizenz"
+msgstr "Licencia"
+
+msgid "Sicherheit"
+msgstr "Seguridad"
+
+msgid "Protokollversion"
+msgstr "Versión del protocolo"
+
+msgid "Dokumentation"
+msgstr "Documentación"
+
+msgid "Projektseite"
+msgstr "Sitio web del proyecto"
+
+msgid "Release Notes"
+msgstr "Notas de la versión"
+
+msgid "Alle Änderungen"
+msgstr "Todos los cambios"
+
+msgid "Verstanden"
+msgstr "Entendido"
+
+msgid "Dienst"
+msgstr "Servicio"
+
+msgid "{name} basiert auf KidCTL"
+msgstr "{name} se basa en KidCTL"
+
+msgid "Neu in Version {version}"
+msgstr "Novedades de la versión {version}"
+
+msgid "Version {version}"
+msgstr "Versión {version}"
+
+msgid "Version {version} ist verfügbar."
+msgstr "La versión {version} está disponible."
+
+msgid "Die Prüfung auf neue Versionen ist abgeschaltet (UPDATE_CHECK=0)."
+msgstr "La búsqueda de nuevas versiones está desactivada (UPDATE_CHECK=0)."
+
+msgid "Der Ferienzeitraum liegt in der Vergangenheit."
+msgstr "Este periodo de vacaciones ya ha pasado."
+
+msgid "Der letzte Ferientag darf nicht vor dem ersten liegen."
+msgstr "El último día no puede ser anterior al primero."
+
+msgid "Die nächsten 14 Tage"
+msgstr "Los próximos 14 días"
+
+msgid "Ein Ferienzeitraum darf höchstens {days} Tage lang sein."
+msgstr "Un periodo de vacaciones puede durar como máximo {days} días."
+
+msgid "Erster Tag"
+msgstr "Primer día"
+
+msgid "Letzter Tag"
+msgstr "Último día"
+
+msgid "Feiertag gilt wie"
+msgstr "El festivo cuenta como"
+
+msgid "Feiertag: {name}"
+msgstr "Festivo: {name}"
+
+msgid "Ferien"
+msgstr "Vacaciones"
+
+msgid "Ferien & Feiertage"
+msgstr "Vacaciones y festivos"
+
+msgid "Ferien hinzufügen"
+msgstr "Añadir vacaciones"
+
+msgid "Ferien: {name}"
+msgstr "Vacaciones: {name}"
+
+msgid "Ferienvorlage"
+msgstr "Plantilla de vacaciones"
+
+msgid "Ferienvorlage gespeichert."
+msgstr "Plantilla de vacaciones guardada."
+
+msgid "Ferienvorlage speichern"
+msgstr "Guardar plantilla de vacaciones"
+
+msgid "Ferienzeiträume"
+msgstr "Periodos de vacaciones"
+
+msgid "Gesetzliche Feiertage"
+msgstr "Festivos"
+
+msgid "Gilt an Tagen in einem Ferienzeitraum der Familie. Ferien und gesetzliche Feiertage stellst du unter Einstellungen → Ferien & Feiertage ein."
+msgstr "Se aplica en los días de un periodo de vacaciones de la familia. Configura las vacaciones y los festivos en Ajustes → Vacaciones y festivos."
+
+msgid "In den Ferien gilt für jedes Kind seine Ferienvorlage (Kind → Zeiten). Gesetzliche Feiertage gelten wie der gewählte Wochentag."
+msgstr "Durante las vacaciones se aplica la plantilla de vacaciones de cada hijo (hijo → Horarios). Los festivos cuentan como el día de la semana elegido."
+
+msgid "Keine Feiertage"
+msgstr "No hay festivos"
+
+msgid "Keine Ferien eingetragen."
+msgstr "No hay vacaciones registradas."
+
+msgid "Keine Ferien oder Feiertage in den nächsten 14 Tagen."
+msgstr "No hay vacaciones ni festivos en los próximos 14 días."
+
+msgid "Noch nicht gespeichert: In den Ferien gilt bis dahin die Wochenvorlage (unten vorbelegt)."
+msgstr "Aún sin guardar: hasta entonces, durante las vacaciones se aplica el horario semanal (precargado abajo)."
+
+msgid "Region"
+msgstr "Región"
+
+msgid "Schweiz"
+msgstr "Suiza"
+
+msgid "Österreich"
+msgstr "Austria"
+
+msgid "Unbekanntes Land oder Bundesland."
+msgstr "País o región desconocidos."
+
+msgid "Ungültiger Wochentag."
+msgstr "Día de la semana no válido."
+
+msgid "wie {weekday}"
+msgstr "como {weekday}"
+
+msgid "z. B. Sommerferien"
+msgstr "p. ej. vacaciones de verano"
+
+msgid "{country} – nur landesweite"
+msgstr "{country} – solo nacionales"
+
+msgid "Liegt „bis“ vor „Erlaubt von“ (z. B. 16:00 bis 01:00), reicht die Zeitspanne über Mitternacht – höchstens bis 06:00 Uhr. Die Zeit nach Mitternacht zählt schon zum Kontingent des neuen Tages."
+msgstr "Si “hasta” es anterior a “Permitido desde” (p. ej. 16:00 a 01:00), el horario permitido pasa de medianoche, como máximo hasta las 06:00. El tiempo después de medianoche ya cuenta para el cupo del día siguiente."
+
+msgid "Name, z. B. Schule"
+msgstr "Nombre, p. ej. Colegio"
+
+msgid "Sperrzeit {n}"
+msgstr "Franja bloqueada {n}"
+
+msgid "Sperrzeiten"
+msgstr "Franjas bloqueadas"
+
+msgid "Sperrzeiten (z. B. Schule, Abendessen) sperren den Rechner innerhalb der erlaubten Zeitspanne – mit Vorwarnung wie am Ende der Zeit. Gutschriften heben Sperrzeiten nicht auf. Leere Felder = keine Sperrzeit."
+msgstr "Las franjas bloqueadas (p. ej. colegio, cena) bloquean el equipo dentro del horario permitido, con un aviso como al final del tiempo. El tiempo extra no anula las franjas bloqueadas. Campos vacíos = sin franja bloqueada."
+
+msgid "von"
+msgstr "desde"
+
+msgid "{devices} kennt Sperrzeiten und Zeiten über Mitternacht noch nicht und setzt nur den Rahmen bis höchstens 23:59 Uhr durch – bitte KidCTL dort aktualisieren."
+msgstr "{devices} todavía no admite franjas bloqueadas ni horarios que pasan de medianoche y solo aplica el horario permitido hasta las 23:59 – actualiza KidCTL en ese dispositivo."
+
+msgid "{label}: Beginn muss vor dem Ende liegen (nicht über Mitternacht)."
+msgstr "{label}: el inicio debe ser anterior al final (sin pasar de medianoche)."
+
+msgid "{label}: Beginn und Ende angeben."
+msgstr "{label}: indica inicio y fin."
+
+msgid "{label}: Name höchstens 40 Zeichen."
+msgstr "{label}: el nombre puede tener como máximo 40 caracteres."
+
+msgid "{label}: Sperrzeit {n}"
+msgstr "{label}: franja bloqueada {n}"
+
+msgid "Zu viele Domains: höchstens {max} je Feld (freigegeben: {allow}, gesperrt: {deny})."
+msgstr "Demasiados dominios: como máximo {max} por campo (permitidos: {allow}, bloqueados: {deny})."
+
+msgid "Zählt nicht: Läuft nur dieses Programm (und andere, die nicht zählen), wird keine Bildschirmzeit verbraucht"
+msgstr "No cuenta: mientras solo se ejecuta este programa (y otros que no cuentan), no se consume tiempo de pantalla"
+
+msgid "Zählt nicht"
+msgstr "No cuenta"
+
+msgid "Was heißt „Zählt nicht“?"
+msgstr "¿Qué significa “No cuenta”?"
+
+msgid "Programme mit „Zählt nicht“ (z. B. Lern-Apps, Office) verbrauchen keine Bildschirmzeit, solange außer ihnen kein anderes Programm aus dieser Liste und kein Spiel geöffnet ist. Sie laufen nur im erlaubten Zeitfenster; ist die Bildschirmzeit aufgebraucht, endet die Sitzung wie gewohnt."
+msgstr "Los programas marcados como “No cuenta” (p. ej. apps de aprendizaje, ofimática) no consumen tiempo de pantalla mientras no haya abierto otro programa de esta lista ni ningún juego además de ellos. Solo se ejecutan dentro del horario permitido; cuando se agota el tiempo de pantalla, la sesión termina como siempre."
+
+msgid "Browser, Terminals, Dateimanager, Entwicklungswerkzeuge und Spiele-Launcher lassen sich nicht ausnehmen – mit ihnen ließe sich alles andere öffnen. Am zuverlässigsten wirkt „Zählt nicht“ mit der Programmkontrolle „Sperren“."
+msgstr "Los navegadores, terminales, gestores de archivos, herramientas de desarrollo y lanzadores de juegos no se pueden excluir – con ellos se podría abrir cualquier otra cosa. “No cuenta” funciona de forma más fiable con el control de programas en “Bloquear”."
+
+msgid "Unter Windows gilt „Zählt nicht“ nur für Programme unter „Programme“ und Store-Apps, nicht für Programme im Benutzerordner (dort könnte das Kind sie austauschen)."
+msgstr "En Windows, “No cuenta” solo se aplica a los programas de “Program Files” y a las apps de la Store, no a los programas de la carpeta del usuario (el hijo podría cambiarlos ahí)."
+
+msgid "{devices} kennt „Zählt nicht“ noch nicht und zählt dort weiter jede Minute – bitte KidCTL dort aktualisieren."
+msgstr "{devices} todavía no admite “No cuenta” y allí sigue contando cada minuto – actualiza KidCTL en ese dispositivo."
+
+msgid "Zeitkonto"
+msgstr "Banco de tiempo"
+
+msgid "Zeitkonto gespeichert."
+msgstr "Banco de tiempo guardado."
+
+msgid "Nicht genutzte Minuten werden teilweise gutgeschrieben und an den Folgetagen zusätzlich erlaubt. Es zählt nur die Zeit pro Tag der Vorlage – Gutschriften und Spielzeit nicht; Zeitfenster und Sperrzeiten bleiben gleich."
+msgstr "Una parte de los minutos no usados se acumula y se permite además en los días siguientes. Solo cuenta el tiempo diario de la plantilla, no el tiempo extra ni el tiempo de juego; el horario permitido y las franjas bloqueadas no cambian."
+
+msgid "Eingeschaltet – gutgeschrieben wird ab {day}."
+msgstr "Activado – los minutos se acumulan desde el {day}."
+
+msgid "Kontostand: {balance} – heute zusätzlich erlaubt: {today}."
+msgstr "Saldo: {balance} – hoy permitido además: {today}."
+
+msgid "Zeitkonto verwenden"
+msgstr "Usar banco de tiempo"
+
+msgid "Ausschalten löscht das Guthaben."
+msgstr "Si lo desactivas, se borra el saldo."
+
+msgid "Anteil der nicht genutzten Minuten"
+msgstr "Proporción de minutos no usados"
+
+msgid "Höchstens pro Tag"
+msgstr "Como máximo por día"
+
+msgid "Verfällt nach"
+msgstr "Caduca tras"
+
+msgid "Tagen"
+msgstr "días"
+
+msgid "Wie rechnet das Zeitkonto?"
+msgstr "¿Cómo funciona el banco de tiempo?"
+
+msgid "Beispiel: 60 min erlaubt, 40 min genutzt, Anteil 50 % → 10 min auf das Konto. An jedem Folgetag gibt es höchstens den eingestellten Wert zusätzlich, das älteste Guthaben zuerst; das Konto fasst höchstens das Dreifache davon. Guthaben verfällt nach der eingestellten Zahl von Tagen. Ein Rechner ohne Internetverbindung bekommt neues Guthaben erst, wenn er wieder verbunden ist."
+msgstr "Ejemplo: 60 min permitidos, 40 min usados, proporción 50 % → 10 min van al banco. Cada día siguiente se permite además como máximo la cantidad configurada, empezando por el saldo más antiguo; el banco admite como máximo el triple de esa cantidad. El saldo caduca tras el número de días configurado. Un equipo sin conexión a internet solo recibe saldo nuevo cuando vuelve a estar conectado."
+
+msgid "Zeitkonto speichern"
+msgstr "Guardar banco de tiempo"
+
+msgid "heute +{today} (Konto {balance})"
+msgstr "hoy +{today} (saldo {balance})"
+
+msgid "Zeitkonto: ungültige Eingabe."
+msgstr "Banco de tiempo: entrada no válida."
+
+msgid "Zeitkonto: ungültiger Anteil."
+msgstr "Banco de tiempo: proporción no válida."
+
+msgid "Zeitkonto: höchstens pro Tag muss zwischen {min} und {max} Minuten liegen."
+msgstr "Banco de tiempo: el máximo por día debe estar entre {min} y {max} minutos."
+
+msgid "Zeitkonto: Verfall muss zwischen {min} und {max} Tagen liegen."
+msgstr "Banco de tiempo: la caducidad debe estar entre {min} y {max} días."
+
+# Limit je Programm/Kategorie (K4)
+msgid "Browser"
+msgstr "Navegador"
+
+msgid "{used} von {limit}"
+msgstr "{used} de {limit}"
+
+msgid "Bitte ein Programm oder eine Kategorie auswählen."
+msgstr "Elige un programa o una categoría."
+
+msgid "Bitte die Minuten pro Tag angeben."
+msgstr "Indica los minutos por día."
+
+msgid "Das Limit muss zwischen 0 und {max} Minuten liegen."
+msgstr "El límite debe estar entre 0 y {max} minutos."
+
+msgid "Höchstens {n} Limits je Kind."
+msgstr "Como máximo {n} límites por hijo."
+
+msgid "Limits für Programme"
+msgstr "Límites de programas"
+
+msgid "Limits gespeichert."
+msgstr "Límites guardados."
+
+msgid "Eigenes Tageslimit für ein Programm oder eine Kategorie, innerhalb der Bildschirmzeit. Kurz vorher gibt es eine Warnung, danach wird das Programm für heute geschlossen; der restliche Rechner bleibt nutzbar. Gutschriften und Zeitkonto gelten nur für die Bildschirmzeit."
+msgstr "Un límite diario propio para un programa o una categoría, dentro del tiempo de pantalla. Aviso un poco antes; después el programa se cierra por hoy y el resto del equipo sigue disponible. Los créditos y el banco de tiempo solo se aplican al tiempo de pantalla."
+
+msgid "{devices} kennt Limits für Programme noch nicht – bitte KidCTL dort aktualisieren."
+msgstr "{devices} todavía no admite límites de programas – actualiza KidCTL en ese dispositivo."
+
+msgid "Pro Tag"
+msgstr "Por día"
+
+msgid "Heute genutzt"
+msgstr "Usado hoy"
+
+msgid "Minuten pro Tag für {name}"
+msgstr "Minutos por día para {name}"
+
+msgid "Programm oder Kategorie"
+msgstr "Programa o categoría"
+
+msgid "Bitte wählen …"
+msgstr "Elige …"
+
+msgid "Kategorien"
+msgstr "Categorías"
+
+msgid "Was zählt zu einer Kategorie?"
+msgstr "¿Qué entra en una categoría?"
+
+msgid "Browser: alle Webbrowser, auch ohne Eintrag in der Programmliste (erkannt am Programmnamen). Chat und Musik & Video: Programme mit dieser Kategorie in der Programmliste. Laufen mehrere passende Programme gleichzeitig, zählt die Zeit einmal. Spiele begrenzt du mit „davon Spiele“ in der Wochenvorlage."
+msgstr "Navegador: todos los navegadores web, incluso sin entrada en la lista de programas (se detectan por el nombre del programa). Chat y Música y vídeo: programas con esta categoría en la lista de programas. Si varios programas coincidentes se ejecutan a la vez, el tiempo cuenta una sola vez. Los juegos se limitan con “de ellos, juegos” en el horario semanal."
+
+msgid "Limit hinzufügen"
+msgstr "Añadir límite"
+
+msgid "Wechseldatenträger"
+msgstr "unidad extraíble"
+
+msgid "Programme auf USB-Sticks und anderen Wechseldatenträgern lassen sich nicht freigeben."
+msgstr "Los programas en memorias USB y otras unidades extraíbles no se pueden permitir."
+
+# Nintendo Switch (experimentell)
+
+msgid "Auf der Seite „Verknüpfung mit einem externen Account“: Rechtsklick auf „Diese Person auswählen“ → „Link-Adresse kopieren“. Den Button nicht anklicken."
+msgstr "En la página “Vincular una cuenta externa”: haz clic derecho en “Seleccionar esta persona” → “Copiar dirección del enlace”. No hagas clic en el botón."
+
+msgid "Bei Nintendo anmelden"
+msgstr "Iniciar sesión con Nintendo"
+
+msgid "Das ist nicht der kopierte Link. Er beginnt mit npf54789befb391a838://auth – bitte den Link hinter „Diese Person auswählen“ kopieren, nicht die Adresse der Seite."
+msgstr "Ese no es el enlace copiado. Empieza por npf54789befb391a838://auth – copia el enlace que hay detrás de “Seleccionar esta persona”, no la dirección de la página."
+
+msgid "Neuen Link erzeugen"
+msgstr "Generar enlace nuevo"
+
+msgid "Jeder Link funktioniert nur einmal. Hat die Anmeldung nicht geklappt, einen neuen Link erzeugen und von vorn beginnen; der alte Link wird damit ungültig."
+msgstr "Cada enlace funciona una sola vez. Si el inicio de sesión no ha funcionado, genera un enlace nuevo y empieza de nuevo; el enlace antiguo deja de ser válido."
+
+msgid "Der Link gilt 30 Minuten. KidCTL speichert danach nur die Anmeldung bei Nintendo, verschlüsselt; euer Nintendo-Passwort sieht KidCTL nie."
+msgstr "El enlace es válido durante 30 minutos. Después, KidCTL solo guarda el inicio de sesión de Nintendo, cifrado; KidCTL nunca ve vuestra contraseña de Nintendo."
+
+msgid "Der Login-Link ist abgelaufen. Bitte einen neuen Link erzeugen."
+msgstr "El enlace de inicio de sesión ha caducado. Genera un enlace nuevo."
+
+msgid "Die Anmeldung bei Nintendo ist nicht mehr gültig (z. B. Passwort geändert oder Zugriff widerrufen). Bitte neu anmelden."
+msgstr "El inicio de sesión de Nintendo ya no es válido (p. ej. contraseña cambiada o acceso revocado). Vuelve a iniciar sesión."
+
+msgid "Experimentell: Nintendo bietet dafür keine offizielle Schnittstelle. KidCTL nutzt dieselbe Cloud-Schnittstelle wie die App „Nintendo Switch Parental Controls“; das kann jederzeit ausfallen. Die Werte sind nur so aktuell wie die letzte Verbindung der Switch mit dem Internet."
+msgstr "Experimental: Nintendo no ofrece una interfaz oficial para esto. KidCTL usa la misma interfaz en la nube que la app “Nintendo Switch Parental Controls”; puede dejar de funcionar en cualquier momento. Los valores solo están actualizados hasta la última conexión de la Switch a internet."
+
+msgid "Füge den kopierten Link hier ein. Er beginnt mit npf54789befb391a838://auth."
+msgstr "Pega aquí el enlace copiado. Empieza por npf54789befb391a838://auth."
+
+msgid "Heute gespielt"
+msgstr "Jugado hoy"
+
+msgid "Konsole"
+msgstr "Consola"
+
+msgid "Konsole gesamt"
+msgstr "Total de la consola"
+
+msgid "Kopierter Link"
+msgstr "Enlace copiado"
+
+msgid "Letzter Abruf fehlgeschlagen ({code}). KidCTL versucht es automatisch wieder; angezeigt werden die letzten bekannten Werte."
+msgstr "La última consulta ha fallado ({code}). KidCTL lo reintenta automáticamente; se muestran los últimos valores conocidos."
+
+msgid "Limit und Restzeit gelten für die ganze Konsole. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit. Die Switch meldet ihre Spielzeit nur ab und zu an Nintendo; „Neue Spielzeit zuletzt“ zeigt, wann zuletzt neue Minuten kamen. Die Restzeit kann trotzdem sinken, wenn die Schlafenszeit näher rückt."
+msgstr "El límite y el tiempo restante se aplican a toda la consola. El tiempo de la Switch cuenta para el cupo y para el límite de juegos. La Switch solo comunica su tiempo de juego a Nintendo de vez en cuando; “Último tiempo de juego nuevo” muestra cuándo llegaron nuevos minutos por última vez. El tiempo restante puede bajar igualmente cuando se acerca la hora de dormir."
+
+msgid "Melde dich mit dem Nintendo-Account an, mit dem ihr die Switch in der App verwaltet."
+msgstr "Inicia sesión con la cuenta de Nintendo con la que gestionáis la Switch en la app."
+
+msgid "Neu anmelden"
+msgstr "Volver a iniciar sesión"
+
+msgid "Nintendo Switch"
+msgstr "Nintendo Switch"
+
+msgid "Nintendo hat die Anmeldung abgelehnt. Der Link gilt nur kurz und nur einmal – bitte einen neuen Link erzeugen und von vorn beginnen."
+msgstr "Nintendo ha rechazado el inicio de sesión. El enlace solo es válido un momento y una sola vez – genera un enlace nuevo y empieza de nuevo."
+
+msgid "Nintendo ist gerade nicht erreichbar. Bitte später erneut versuchen."
+msgstr "Nintendo no está disponible en este momento. Inténtalo de nuevo más tarde."
+
+msgid "Noch keine Konsole gefunden. Die Switch muss in der App „Nintendo Switch Parental Controls“ verknüpft sein."
+msgstr "Aún no se ha encontrado ninguna consola. La Switch debe estar vinculada en la app “Nintendo Switch Parental Controls”."
+
+msgid "Noch keine Spielerprofile gemeldet."
+msgstr "Aún no se han recibido perfiles de jugador."
+
+msgid "Restzeit"
+msgstr "Restante"
+
+msgid "Spielzeit der zugeordneten Switch-Profile je Tag – nur zur Ansicht, nicht in der Bildschirmzeit oben enthalten."
+msgstr "Tiempo de juego de los perfiles de Switch asignados por día – solo informativo, no está incluido en el tiempo de pantalla de arriba."
+
+msgid "Neue Spielzeit zuletzt"
+msgstr "Último tiempo de juego nuevo"
+
+msgid "Abgerufen"
+msgstr "Consultado"
+
+msgid "Switch-Spielzeit der letzten {n} Tage"
+msgstr "Tiempo de juego de la Switch de los últimos {n} días"
+
+msgid "Trennen löscht die Anmeldung bei Nintendo, Konsolen und Zuordnungen. Die bisherige Spielzeit bleibt in der Statistik."
+msgstr "Al desconectar se borran el inicio de sesión de Nintendo, las consolas y las asignaciones. El tiempo de juego anterior se mantiene en las estadísticas."
+
+msgid "Verbinden"
+msgstr "Conectar"
+
+msgid "Verbindung einrichten"
+msgstr "Configurar conexión"
+
+msgid "Verbindung trennen"
+msgstr "Desconectar"
+
+msgid "Verbunden. Die ersten Daten kommen in etwa einer Minute."
+msgstr "Conectado. Los primeros datos llegarán en un minuto aproximadamente."
+
+msgid "Zeigt die Spielzeit der Switch im Tab „Heute“ und in der Statistik des Kindes. Die Switch-Zeit zählt ins Kontingent und ins Spiele-Limit des Kindes; auf Wunsch steuert KidCTL auch das Tageslimit der Switch."
+msgstr "Muestra el tiempo de juego de la Switch en la pestaña “Hoy” y en las estadísticas del hijo. El tiempo de la Switch cuenta para el cupo y el límite de juegos del hijo; si quieres, KidCTL también controla el límite diario de la Switch."
+
+msgid "Zuletzt abgerufen: {when}"
+msgstr "Última consulta: {when}"
+
+msgid "Zuordnen"
+msgstr "Asignar"
+
+msgid "experimentell"
+msgstr "experimental"
+
+msgid "gespielt"
+msgstr "jugado"
+
+msgid "kein Limit"
+msgstr "sin límite"
+
+msgid "keinem Kind"
+msgstr "sin hijo"
+
+msgid "neu anmelden"
+msgstr "volver a iniciar sesión"
+
+msgid "nicht zugeordnet"
+msgstr "sin asignar"
+
+msgid "unbekannt"
+msgstr "desconocido"
+
+msgid "verbunden"
+msgstr "conectado"
+
+msgid "Öffne den Anmeldelink – am besten an einem Computer. Auf einem Gerät mit der App „Nintendo Switch Parental Controls“ fängt die App den Schritt ab."
+msgstr "Abre el enlace de inicio de sesión, preferiblemente en un equipo. En un dispositivo con la app “Nintendo Switch Parental Controls”, la app intercepta este paso."
+
+msgid "Spiele heute"
+msgstr "Juegos hoy"
+
+msgid "Feature vorschlagen"
+msgstr "Proponer una función"
+
+msgid "Feature-Vorschlag"
+msgstr "Propuesta de función"
+
+msgid "Neue Plattform/Gerät"
+msgstr "Nueva plataforma/dispositivo"
+
+msgid "Bedienung"
+msgstr "Facilidad de uso"
+
+msgid "Regeln/Limits"
+msgstr "Reglas/límites"
+
+msgid "Benachrichtigungen"
+msgstr "Notificaciones"
+
+msgid "niedrig"
+msgstr "baja"
+
+msgid "mittel"
+msgstr "media"
+
+msgid "hoch"
+msgstr "alta"
+
+msgid "Titel"
+msgstr "Título"
+
+msgid "Beschreibung"
+msgstr "Descripción"
+
+msgid "Kontakt"
+msgstr "Contacto"
+
+msgid "Wichtigkeit"
+msgstr "Importancia"
+
+msgid "Bitte wählen"
+msgstr "Elige"
+
+msgid "Bitte Titel, Kategorie und Beschreibung angeben."
+msgstr "Indica un título, una categoría y una descripción."
+
+msgid "Der Titel darf höchstens {title} und die Beschreibung höchstens {text} Zeichen lang sein."
+msgstr "El título puede tener como máximo {title} y la descripción como máximo {text} caracteres."
+
+msgid "Ungültige Angabe zur Wichtigkeit."
+msgstr "Importancia no válida."
+
+msgid "Du hast heute schon {n} Vorschläge geschickt. Bitte versuche es morgen wieder."
+msgstr "Hoy ya has enviado {n} propuestas. Inténtalo de nuevo mañana."
+
+msgid "Der Vorschlag konnte gerade nicht gesendet werden. Bitte versuche es später noch einmal."
+msgstr "No se ha podido enviar la propuesta ahora mismo. Inténtalo de nuevo más tarde."
+
+msgid "Danke, dein Vorschlag ist angekommen."
+msgstr "Gracias, tu propuesta ha llegado."
+
+msgid "Wir lesen jeden Vorschlag. Eine Antwort bekommst du nur, wenn du Rückfragen erlaubt hast und wir etwas wissen möchten."
+msgstr "Leemos todas las propuestas. Solo recibirás respuesta si has permitido preguntas de seguimiento y queremos saber más."
+
+msgid "Weiteren Vorschlag schicken"
+msgstr "Enviar otra propuesta"
+
+msgid "Dir fehlt etwas in KidCTL? Beschreib uns deine Idee – sie geht per E-Mail an das Entwicklungsteam."
+msgstr "¿Te falta algo en KidCTL? Descríbenos tu idea – se envía por correo al equipo de desarrollo."
+
+msgid "Dir fehlt etwas? Schick uns deine Idee."
+msgstr "¿Te falta algo? Envíanos tu idea."
+
+msgid "Ein Wunsch für eine neue Funktion?"
+msgstr "¿Un deseo para una nueva función?"
+
+msgid "Wie wichtig ist dir das? (optional)"
+msgstr "¿Qué importancia tiene esto para ti? (opcional)"
+
+msgid "Rückfragen erlaubt: meine E-Mail-Adresse mitschicken"
+msgstr "Preguntas de seguimiento permitidas: incluir mi dirección de correo"
+
+msgid "Für Rückfragen hinterlege im Profil eine E-Mail-Adresse."
+msgstr "Para permitir preguntas de seguimiento, añade una dirección de correo en tu perfil."
+
+msgid "Ohne Häkchen schicken wir keine Kontaktdaten mit. Höchstens {n} Vorschläge pro Tag."
+msgstr "Sin la marca no enviamos datos de contacto. Como máximo {n} sugerencias por día."
+
+msgid "Vorschlag senden"
+msgstr "Enviar sugerencia"
+
+msgid "Du bekommst diese Mail, weil diese Adresse als FEATURE_REQUEST_EMAIL eingetragen ist."
+msgstr "Recibes este correo porque esta dirección está configurada como FEATURE_REQUEST_EMAIL."
+
+msgid "Spieler: {names}"
+msgstr "Jugadores: {names}"
+
+msgid "{n} Profil"
+msgid_plural "{n} Profile"
+msgstr[0] "{n} perfil"
+msgstr[1] "{n} perfiles"
+
+msgid "heute {used} min"
+msgstr "hoy {used} min"
+
+msgid "+{n} min heute"
+msgstr "+{n} min hoy"
+
+msgid "+{n} min nach deiner Bestätigung"
+msgstr "+{n} min tras tu confirmación"
+
+msgid "Angepasst bestätigen"
+msgstr "Confirmar ajuste"
+
+msgid "Aufgabe"
+msgstr "Tarea"
+
+msgid "Aufgabe erledigt:"
+msgstr "Tarea completada:"
+
+msgid "Aufgabe hinzufügen"
+msgstr "Añadir tarea"
+
+msgid "Aufgaben"
+msgstr "Tareas"
+
+msgid "Aufgaben und ihre Minuten legt ihr unter Einstellungen → Aufgaben fest."
+msgstr "Las tareas y sus minutos se configuran en Ajustes → Tareas."
+
+msgid "Bestätigt"
+msgstr "Confirmado"
+
+msgid "Bitte einen Namen für die Aufgabe angeben."
+msgstr "Introduce un nombre para la tarea."
+
+msgid "Die Meldung wurde bereits entschieden."
+msgstr "Esta notificación ya se ha decidido."
+
+msgid "Durch bestätigte Aufgaben gutgeschriebene Minuten je Tag."
+msgstr "Minutos acreditados por día por tareas confirmadas."
+
+msgid "Euer Kind meldet eine erledigte Aufgabe in der kidCTL-App, ihr bestätigt sie im Chat – dann gibt es die Minuten als Gutschrift. Nach dem Ende der heute erlaubten Zeit gilt die Gutschrift für morgen."
+msgstr "Tu hijo o hija avisa de una tarea completada en la app de kidCTL y tú la confirmas en el chat: entonces se acreditan los minutos. Cuando termina el tiempo permitido para hoy, el crédito se aplica a mañana."
+
+msgid "Für"
+msgstr "Para"
+
+msgid "Für Aufgaben braucht der Rechner von {name} kidCTL 0.50 oder neuer."
+msgstr "Para las tareas, el equipo de {name} necesita kidCTL 0.50 o más reciente."
+
+msgid "Höchstens pro Tag durch Aufgaben"
+msgstr "Como máximo por día por tareas"
+
+msgid "Höchstens {max} Aufgaben."
+msgstr "Como máximo {max} tareas."
+
+msgid "Höchstens {max}× pro Tag."
+msgstr "Como máximo {max}× por día."
+
+msgid "Keine Aufgaben-Meldung."
+msgstr "No es una notificación de tarea."
+
+msgid "Legt zuerst ein Kind an."
+msgstr "Primero añade un hijo."
+
+msgid "Minuten"
+msgstr "Minutos"
+
+msgid "Minuten bitte zwischen 0 und {max} angeben."
+msgstr "Introduce minutos entre 0 y {max}."
+
+msgid "Minuten bitte zwischen 1 und {max} angeben."
+msgstr "Introduce minutos entre 1 y {max}."
+
+msgid "Noch keine Aufgaben."
+msgstr "Aún no hay tareas."
+
+msgid "Obergrenze"
+msgstr "Límite máximo"
+
+msgid "Verfallen (nach 7 Tagen nicht bestätigt)"
+msgstr "Caducado (sin confirmar en 7 días)"
+
+msgid "Wie oft"
+msgstr "Con qué frecuencia"
+
+msgid "Zu den Aufgaben"
+msgstr "Ir a las tareas"
+
+msgid "auch Spiele"
+msgstr "también juegos"
+
+msgid "einmalig"
+msgstr "una vez"
+
+msgid "für morgen"
+msgstr "para mañana"
+
+msgid "gekappt, Tageshöchstwert erreicht"
+msgstr "limitado, máximo diario alcanzado"
+
+msgid "höchstens {n}× pro Tag"
+msgstr "como máximo {n}× por día"
+
+msgid "leer = keine Grenze"
+msgstr "vacío = sin límite"
+
+msgid "Gutschrift auch für das Spiele-Limit, falls eines gilt."
+msgstr "También acredita el límite de juego, si hay uno."
+
+msgid "niemand"
+msgstr "nadie"
+
+msgid "verdient"
+msgstr "ganado"
+
+msgid "z. B. Zimmer aufräumen"
+msgstr "p. ej. ordenar tu habitación"
+
+msgid "zählt auch für Spiele"
+msgstr "también cuenta para juegos"
+
+msgid "{name} hat eine Aufgabe erledigt: {what}"
+msgstr "{name} ha completado una tarea: {what}"
+
+msgid "Für ältere Kinder: Ist die Bildschirmzeit, die Spielzeit oder ein Limit für Programme aufgebraucht, wird nicht abgemeldet und nichts geschlossen. Das Kind wird alle 15 Minuten erinnert, ihr bekommt eine Push-Nachricht beim Überschreiten und nach einer Stunde. Zeitfenster, Sperrzeiten und „Jetzt sperren“ gelten weiter."
+msgstr "Para hijos mayores: si se agota el tiempo de pantalla, el tiempo de juego o un límite de programas, no se cierra la sesión y no se cierra nada. Se recuerda al hijo cada 15 minutos, y tú recibes una notificación push al superar el límite y otra al cabo de una hora. Los horarios permitidos, los bloqueos y «Bloquear ahora» se siguen aplicando."
+
+msgid "Gilt an allen Tagen."
+msgstr "Se aplica todos los días."
+
+msgid "Notbremse"
+msgstr "Freno de emergencia"
+
+msgid "Notbremse: spätestens nach so viel Überziehung doch abmelden"
+msgstr "Freno de emergencia: cerrar sesión como muy tarde tras este exceso"
+
+msgid "Vertrauensmodus"
+msgstr "Modo de confianza"
+
+msgid "Vertrauensmodus verwenden"
+msgstr "Usar el modo de confianza"
+
+msgid "Vertrauensmodus: +{n} min über der Zeit"
+msgstr "Modo de confianza: +{n} min por encima del tiempo"
+
+msgid "Vertrauensmodus: {what} ist aufgebraucht. Sperren kannst du auf der Seite des Kindes."
+msgstr "Modo de confianza: {what} se ha agotado. Puedes bloquear en la página del hijo."
+
+msgid "die Bildschirmzeit"
+msgstr "el tiempo de pantalla"
+
+msgid "die Spielzeit"
+msgstr "el tiempo de juego"
+
+msgid "{devices} kennt den Vertrauensmodus noch nicht und meldet weiter ab – bitte KidCTL dort aktualisieren."
+msgstr "{devices} aún no conoce el modo de confianza y sigue cerrando la sesión; actualiza KidCTL allí."
+
+msgid "{name} ist seit 1 Stunde über dem Limit"
+msgstr "{name} lleva 1 hora por encima del límite"
+
+msgid "{name} ist über dem Limit"
+msgstr "{name} está por encima del límite"
+
+msgid "Anfrage für den Datenträger {name}"
+msgstr "Solicitud para la unidad {name}"
+
+msgid "CD/DVD"
+msgstr "CD/DVD"
+
+msgid "Datenträger"
+msgstr "Unidades"
+
+msgid "Entziehen"
+msgstr "Retirar"
+
+msgid "Erlauben"
+msgstr "Permitir"
+
+msgid "Erlauben (alle Kinder)"
+msgstr "Permitir (todos los hijos)"
+
+msgid "Erlaubte Datenträger verwalten"
+msgstr "Gestionar unidades permitidas"
+
+msgid "Gesperrt sind USB-Sticks, externe Festplatten, Speicherkarten, CD/DVD, Abbilder (ISO) und Handys – außer den Datenträgern, die ihr unter Einstellungen → Datenträger erlaubt habt. Auf erlaubten Datenträgern sind nur Dateien nutzbar, Programme bleiben gesperrt. Tastatur, Maus, Headset und Controller sind nie betroffen."
+msgstr "Se bloquean las memorias USB, los discos duros externos, las tarjetas de memoria, los CD/DVD, las imágenes (ISO) y los móviles, excepto las unidades que hayas permitido en Ajustes → Unidades. En las unidades permitidas solo se pueden usar archivos; los programas siguen bloqueados. El teclado, el ratón, los auriculares y el mando nunca se ven afectados."
+
+msgid "Handy/Kamera"
+msgstr "Móvil/cámara"
+
+msgid "Hinweis: Programme aus dem Internet lassen sich weiter herunterladen und starten. Dagegen hilft die Programmkontrolle „Sperren“ oben."
+msgstr "Nota: los programas de internet se pueden seguir descargando y ejecutando. Para eso ayuda el control de programas «Bloquear» de arriba."
+
+msgid "Noch keine Datenträger gesehen. Sobald einer an einem Rechner eines Kindes steckt, erscheint er hier."
+msgstr "Todavía no se ha visto ninguna unidad. En cuanto una esté conectada a un equipo de un hijo, aparecerá aquí."
+
+msgid "Speicherkarte"
+msgstr "Tarjeta de memoria"
+
+msgid "Steckt das Kind einen gesperrten Datenträger ein, kann es ihn bei euch anfragen."
+msgstr "Si el hijo conecta una unidad bloqueada, puede pedirte que la permitas."
+
+msgid "USB-Datenträger"
+msgstr "Unidades USB"
+
+msgid "USB-Datenträger sperren"
+msgstr "Bloquear unidades USB"
+
+msgid "USB-Sticks, Festplatten, Speicherkarten und Handys, die an einem Rechner eurer Kinder angeschlossen waren. Erlaubte Datenträger können alle Kinder nutzen, auch wenn USB-Datenträger für sie gesperrt sind (nur Dateien, keine Programme). Erkannt wird ein Gerät an seiner Seriennummer; Geräte ohne eindeutige Seriennummer erscheinen hier nicht und bleiben gesperrt."
+msgstr "Memorias USB, discos duros, tarjetas de memoria y móviles que estuvieron conectados a un equipo de tus hijos. Las unidades permitidas las pueden usar todos los hijos, aunque las unidades USB estén bloqueadas para ellos (solo archivos, no programas). Un dispositivo se reconoce por su número de serie; los dispositivos sin número de serie único no aparecen aquí y siguen bloqueados."
+
+msgid "{devices} kann USB-Datenträger noch nicht sperren – bitte KidCTL dort aktualisieren."
+msgstr "{devices} aún no puede bloquear unidades USB; actualiza KidCTL allí."
+
+msgid "– zurücknehmen unter Einstellungen → Datenträger"
+msgstr "– retirar en Ajustes → Unidades"
+
+msgid "Bereiche der Einstellungen"
+msgstr "Secciones de Ajustes"
+
+msgid "Diese Einstellung gilt je Elternteil und ist in der Support-Ansicht nicht sichtbar."
+msgstr "Este ajuste es por padre y no se ve en la vista de soporte."
+
+msgid "Hier ist etwas zu tun"
+msgstr "Aquí hay algo que hacer"
+
+msgid "Konto & Daten"
+msgstr "Cuenta y datos"
+
+msgid "Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich."
+msgstr "Las notificaciones push son por dispositivo; el informe de uso es solo para ti."
+
+msgid "Push-Benachrichtigungen gelten je Gerät, der Nutzungsbericht nur für dich. Neuigkeiten per E-Mail gelten für die ganze Familie."
+msgstr "Las notificaciones push son por dispositivo; el informe de uso es solo para ti. Las novedades por correo son para toda la familia."
+
+msgid "kidCTL unterstützen"
+msgstr "Apoyar a kidCTL"
+
+msgid "kidCTL ist ein Freizeitprojekt und für zu Hause kostenlos. Deine Unterstützung hilft bei den Serverkosten und bei neuen Funktionen – danke!"
+msgstr "kidCTL es un proyecto de tiempo libre y gratuito para uso doméstico. Tu apoyo ayuda con los costes del servidor y con nuevas funciones. ¡Gracias!"
+
+msgid "Ein ⭐ auf GitHub oder ein Fehlerbericht hilft auch."
+msgstr "Una ⭐ en GitHub o un informe de error también ayuda."
+
+msgid "kidCTL ist kostenlos und quelloffen. Gefällt es dir? Dann unterstütze das Projekt:"
+msgstr "kidCTL es gratuito y de código abierto. ¿Te gusta? Entonces apoya el proyecto:"
+
+msgid "kidCTL ist kostenlos und quelloffen. Unterstützen:"
+msgstr "kidCTL es gratuito y de código abierto. Apóyalo:"
+
+msgid "Die Einstellungen der Switch ließen sich nicht zurücksetzen. Die Verbindung bleibt bestehen; bitte später erneut trennen."
+msgstr "No se pudo restablecer la configuración de la Switch. La conexión se mantiene; vuelve a desconectarla más tarde."
+
+msgid "Die Einstellungen von vorher werden auf der Switch wiederhergestellt …"
+msgstr "Restableciendo la configuración anterior en la Switch …"
+
+msgid "Diese Konsole lässt sich nicht steuern: Ihre Profile müssen genau einem Kind zugeordnet sein, und die Konsole muss schon einmal abgerufen worden sein."
+msgstr "Esta consola no se puede controlar: sus perfiles deben estar asignados a exactamente un hijo y la consola debe haberse consultado al menos una vez."
+
+msgid "In der Nintendo-App läuft gerade Bonuszeit – KidCTL kann das Limit erst danach ändern."
+msgstr "En la app de Nintendo se está ejecutando tiempo extra; KidCTL solo puede cambiar el límite después."
+
+msgid "Nintendo hat die Änderung abgelehnt."
+msgstr "Nintendo ha rechazado el cambio."
+
+msgid "Nintendo nicht erreichbar ({code}) – KidCTL versucht es beim nächsten Abruf wieder."
+msgstr "Nintendo no está disponible ({code}); KidCTL lo intentará de nuevo en la próxima consulta."
+
+msgid "Schreibfehler"
+msgstr "Error de escritura"
+
+msgid "Setzt auf der Switch den Timer „täglich“ und das Tageslimit auf den Rest von {name} (Bildschirmzeit, Spiele-Limit, Sperre und Zeitfenster). Solange das an ist, überschreibt KidCTL Änderungen aus der Nintendo-App. Schlafenszeit, PIN und Inhaltsbeschränkungen bleiben unverändert; beim Ausschalten stellt KidCTL die Einstellungen von vorher wieder her."
+msgstr "Configura en la Switch el temporizador «diario» y el límite diario con el tiempo restante de {name} (tiempo de pantalla, límite de juego, bloqueo y horario). Mientras esté activo, KidCTL sobrescribe los cambios hechos en la app de Nintendo. La hora de dormir, el PIN y las restricciones de contenido no cambian; al desactivarlo, KidCTL restaura la configuración anterior."
+
+msgid "Spielzeit von KidCTL steuern"
+msgstr "Permitir que KidCTL controle el tiempo de juego"
+
+msgid "davon Nintendo Switch: {time}"
+msgstr "de eso, Nintendo Switch: {time}"
+
+msgid "dem Kind"
+msgstr "el hijo"
+
+msgid "gesteuert"
+msgstr "controlado"
+
+msgid "geteilt – Limit wird nicht gesteuert. Die Switch-Zeit zählt hier nur am Computer."
+msgstr "compartido: el límite no se controla. El tiempo de Switch aquí solo cuenta en el equipo."
+
+# Benachrichtigungskanäle (ntfy, Matrix, Webhook)
+
+msgid "Abo, Support-Tickets, Betriebshinweise"
+msgstr "suscripción, tickets de soporte, avisos de operación"
+
+msgid "Access-Token (optional)"
+msgstr "Token de acceso (opcional)"
+
+msgid "Access-Token des Bot-Kontos"
+msgstr "Token de acceso de la cuenta del bot"
+
+msgid "Access-Token des Bot-Kontos fehlt."
+msgstr "Falta el token de acceso de la cuenta del bot."
+
+msgid "Adresse (URL)"
+msgstr "Dirección (URL)"
+
+msgid "Agent-Update auf einem Gerät nötig"
+msgstr "actualización del agente necesaria en un dispositivo"
+
+msgid "Alarme"
+msgstr "Alarmas"
+
+msgid "Anfragen und Nachrichten"
+msgstr "Solicitudes y mensajes"
+
+msgid "Angabe zu lang."
+msgstr "Valor demasiado largo."
+
+msgid "Aufgabe erledigt"
+msgstr "tarea completada"
+
+msgid "Benachrichtigen bei"
+msgstr "Notificar sobre"
+
+msgid "Benachrichtigen bei:"
+msgstr "Notificar sobre:"
+
+msgid "Benachrichtigungen zusätzlich über ntfy, Matrix oder einen eigenen Webhook. Diese Kanäle laufen über fremde Server und tragen deshalb nur die Art des Ereignisses und einen Link – keine Namen, keine Inhalte. Sie gelten nur für dich."
+msgstr "Notificaciones adicionales mediante ntfy, Matrix o tu propio webhook. Estos canales pasan por servidores de terceros y por eso solo llevan el tipo de evento y un enlace: ningún nombre, ningún contenido. Solo se aplican a ti."
+
+msgid "Benachrichtigungskanal gestört"
+msgstr "Canal de notificaciones con problemas"
+
+msgid "Bezeichnung (optional)"
+msgstr "Etiqueta (opcional)"
+
+msgid "Bis du ihn prüfst und erneut aktivierst, bekommst du über diesen Kanal keine Benachrichtigungen. Web Push und E-Mails sind davon nicht betroffen."
+msgstr "Hasta que lo compruebes y lo vuelvas a activar, no recibirás notificaciones por este canal. Web Push y los correos no se ven afectados."
+
+msgid "Chat, Verlängerung, Freigabe, Aufgabe erledigt"
+msgstr "chat, prórroga, aprobación, tarea completada"
+
+msgid "Dein Kanal „{label}“ ({kind}) war 24 Stunden lang nicht erreichbar und ist pausiert."
+msgstr "Tu canal «{label}» ({kind}) no estuvo disponible durante 24 horas y está pausado."
+
+msgid "Du bekommst diese Mail, weil du in den Einstellungen einen Benachrichtigungskanal eingerichtet hast."
+msgstr "Recibes este correo porque has configurado un canal de notificaciones en los ajustes."
+
+msgid "Ein Kanal ({kind}) ist seit 24 Stunden nicht erreichbar und pausiert."
+msgstr "Un canal ({kind}) no está disponible desde hace 24 horas y está pausado."
+
+msgid "Ein schwer zu erratendes Topic wählen – wer es kennt, kann mitlesen."
+msgstr "Elige un tema difícil de adivinar: quien lo conozca puede leerlo."
+
+msgid "Einstellungen unvollständig"
+msgstr "Ajustes incompletos"
+
+msgid "Erneut aktivieren"
+msgstr "Volver a activar"
+
+msgid "Geheimnis für die Signatur (optional)"
+msgstr "Secreto para la firma (opcional)"
+
+msgid "Gerät offline"
+msgstr "dispositivo sin conexión"
+
+msgid "Gespeichertes Geheimnis entfernen"
+msgstr "Eliminar el secreto guardado"
+
+msgid "Gespeichertes Token entfernen"
+msgstr "Eliminar el token guardado"
+
+msgid "Hinweis zum Abo"
+msgstr "aviso sobre la suscripción"
+
+msgid "Hinweis zum Datenbank-Backup"
+msgstr "aviso sobre la copia de seguridad de la base de datos"
+
+msgid "Homeserver"
+msgstr "Homeserver"
+
+msgid "Höchstens {n} Kanäle je Elternteil."
+msgstr "Como máximo {n} canales por padre."
+
+msgid "Integritätsfehler auf einem Gerät"
+msgstr "error de integridad en un dispositivo"
+
+msgid "Integritätsfehler, Gerät offline, Agent-Update, Vertrauensmodus"
+msgstr "error de integridad, dispositivo sin conexión, actualización del agente, modo de confianza"
+
+msgid "Kanal anlegen"
+msgstr "Crear canal"
+
+msgid "Kanal gelöscht."
+msgstr "Canal eliminado."
+
+msgid "Kanal gespeichert."
+msgstr "Canal guardado."
+
+msgid "Kanal prüfen"
+msgstr "Comprobar canal"
+
+msgid "Kanal wieder aktiv."
+msgstr "Canal activo de nuevo."
+
+msgid "Konto und Betrieb"
+msgstr "Cuenta y funcionamiento"
+
+msgid "Mindestens eine Ereignisgruppe wählen."
+msgstr "Selecciona al menos un grupo de eventos."
+
+msgid "Name nicht auflösbar"
+msgstr "No se pudo resolver el nombre"
+
+msgid "Neuer Kanal: {kind}"
+msgstr "Nuevo canal: {kind}"
+
+msgid "Neuigkeit zu einem Support-Ticket"
+msgstr "novedad sobre un ticket de soporte"
+
+msgid "Noch keine weiteren Kanäle eingerichtet."
+msgstr "Aún no hay canales adicionales configurados."
+
+msgid "Nur https-Adressen sind erlaubt."
+msgstr "Solo se permiten direcciones https."
+
+msgid "Nur öffentliche Adressen sind erlaubt."
+msgstr "Solo se permiten direcciones públicas."
+
+msgid "Pausiert: 24 Stunden lang keine erfolgreiche Zustellung. Einstellungen prüfen und erneut aktivieren."
+msgstr "Pausado: sin entregas correctas durante 24 horas. Comprueba los ajustes y vuelve a activarlo."
+
+msgid "Raum-ID"
+msgstr "ID de sala"
+
+msgid "Raum-ID im Format !abc123:example.org angeben (Raumeinstellungen → Erweitert)."
+msgstr "Introduce el ID de sala con el formato !abc123:example.org (ajustes de la sala → Avanzado)."
+
+msgid "Testnachricht nicht zugestellt: {error}"
+msgstr "Mensaje de prueba no entregado: {error}"
+
+msgid "Testnachricht senden"
+msgstr "Enviar mensaje de prueba"
+
+msgid "Testnachricht zugestellt."
+msgstr "Mensaje de prueba entregado."
+
+msgid "Testnachricht – der Kanal funktioniert."
+msgstr "Mensaje de prueba: el canal funciona."
+
+msgid "Topic"
+msgstr "Topic"
+
+msgid "Topic: 1–64 Zeichen, nur Buchstaben, Ziffern, - und _."
+msgstr "Topic: 1–64 caracteres, solo letras, dígitos, - y _."
+
+msgid "Unbekannter Kanaltyp."
+msgstr "Tipo de canal desconocido."
+
+msgid "Ungültige Adresse."
+msgstr "Dirección no válida."
+
+msgid "Verbindung fehlgeschlagen"
+msgstr "Error de conexión"
+
+msgid "Vertrauensmodus: Limit überschritten"
+msgstr "modo de confianza: límite superado"
+
+msgid "Weitere Kanäle"
+msgstr "Canales adicionales"
+
+msgid "Weiterleitung (nicht erlaubt)"
+msgstr "Redirección (no permitida)"
+
+msgid "Zeitüberschreitung"
+msgstr "Tiempo de espera agotado"
+
+msgid "Ziel nicht erlaubt (nur öffentliche https-Adressen)"
+msgstr "Destino no permitido (solo direcciones https públicas)"
+
+msgid "Zu viele Nachrichten in der letzten Stunde – bitte später erneut versuchen."
+msgstr "Demasiados mensajes en la última hora; inténtalo de nuevo más tarde."
+
+msgid "gespeichert – leer lassen zum Behalten"
+msgstr "guardado: déjalo vacío para conservarlo"
+
+msgid "gestört"
+msgstr "con problemas"
+
+msgid "letzter Fehler:"
+msgstr "último error:"
+
+msgid "neue Freigabe-Anfrage"
+msgstr "nueva solicitud de aprobación"
+
+msgid "neue Nachricht"
+msgstr "mensaje nuevo"
+
+msgid "neue Verlängerungsanfrage"
+msgstr "nueva solicitud de prórroga"
+
+msgid "noch nicht genutzt"
+msgstr "aún sin usar"
+
+msgid "z. B. Handy"
+msgstr "p. ej. móvil"
+
+msgid "zuletzt erfolgreich:"
+msgstr "último éxito:"
+
+msgid "{kind} hinzufügen"
+msgstr "Añadir {kind}"
+
+msgid "Fingerabdruck"
+msgstr "Huella"
+
+msgid "Pakete signiert von kidCTL (Adrian Noss)."
+msgstr "Paquetes firmados por kidCTL (Adrian Noss)."
+
+msgid "Pakete signiert vom Betreiber dieses Servers (eigenes Repository)."
+msgstr "Paquetes firmados por el operador de este servidor (repositorio propio)."
+
+msgid "Beim Einrichten der Paketquelle muss der Fingerabdruck übereinstimmen."
+msgstr "Al configurar la fuente de paquetes, la huella debe coincidir."
+
+msgid "Linux-Pakete"
+msgstr "Paquetes de Linux"
+
+msgid "Paketquelle für Arch, Debian/Ubuntu, Fedora und openSUSE:"
+msgstr "Fuente de paquetes para Arch, Debian/Ubuntu, Fedora y openSUSE:"
+
+msgid "Paketquelle"
+msgstr "Fuente de paquetes"
+
+msgid "Image (Version {version})"
+msgstr "Imagen (versión {version})"
+
+msgid "eigenes Repository"
+msgstr "repositorio propio"

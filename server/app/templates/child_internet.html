@@ -35,7 +35,7 @@
     {% for b in blocklists.values() %}{% set st = list_states.get(b.id) %}
     <label class="option"><input type="checkbox" name="list" value="{{ b.id }}"
       {% if b.id in web.lists or (not web.lists and b.id in default_lists) %} checked{% endif %}>
-      <span>{{ _(b.name) }}<small>{{ _(b.description) }}{% if st and st.count %} · {{ _("{count} Domains, Stand {when}").format(count=("{:,}".format(st.count).replace(",", ".") if lang() == "de" else "{:,}".format(st.count)), when=st.fetched_at | localtime) }}{% elif st and st.error %} · {{ _("Fehler:") }} {{ st.error }}{% endif %}</small></span></label>
+      <span>{{ _(b.name) }}<small>{{ _(b.description) }}{% if st and st.count %} · {{ _("{count} Domains, Stand {when}").format(count=("{:,}".format(st.count).replace(",", ".") if lang() in ("de", "es") else "{:,}".format(st.count)), when=st.fetched_at | localtime) }}{% elif st and st.error %} · {{ _("Fehler:") }} {{ st.error }}{% endif %}</small></span></label>
     {% endfor %}
     </div>
     <label>{{ _("Weitere gesperrte Domains (je Zeile)") }}
