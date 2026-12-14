@@ -4988,3 +4988,7 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Getestet: pytest je Bestandteil (Katalog vollständig, gleiche Platzhalter, keine verwaisten Einträge; Sprachregeln,
   Formate, LANGIDs; Spanisch-Seiten für Login, Profil, Übersicht; Rückfall auf Englisch), `dev/check_docs_parity.py`,
   `hugo --minify`.
+- 2026-12-14: Nacharbeit zu PR #29 (Spanisch): Mail-Vorschau `/admin/mail-preview` auch auf Spanisch (Auswahl und
+  Testversand, Sprachprüfung über `LANGS`), Tray-Test zur Sitzungssprache unabhängig von der lokalen Zeitzone,
+  Roadmap-Eintrag „Spanisch“ (`in_progress`, Version beim Release). Getestet: pytest Server/Agent/Tray komplett,
+  `ruff check`, `dev/check_docs_parity.py`, `hugo --minify`.

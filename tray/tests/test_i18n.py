@@ -44,7 +44,7 @@ def test_language_from_session():
         assert texts.setup_language({"LANG": "es_MX.UTF-8"}) == "es"          # Regionalvariante -> Spanisch
         assert texts.status_line(st) == "Tiempo restante: 1 h 20 min (hoy hasta las 20:00)"
         assert texts.detail_lines(st)[0] == "Tiempo restante: 1 h 20 min (hoy hasta las 20:00)"
-        assert texts.blocked_line(item).startswith("Sitio web · última vez 20/10 12:03 · 2×")
+        assert texts.blocked_line(item).startswith("Sitio web · última vez 20/10 ") and texts.blocked_line(item).endswith("· 2×")
         assert texts.setup_language({"LANG": "de_DE.UTF-8"}) == "de"
         assert texts.status_line(st) == "Noch 1:20 h (heute bis 20:00 Uhr)"
     finally:

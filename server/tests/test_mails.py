@@ -136,6 +136,8 @@ def test_mail_preview_and_test_send(client, operator, monkeypatch):  # noqa: F81
     assert r.headers["location"].endswith("sent=1") and sent[-1][0] == "op@example.org"
     assert sent[-1][2]["inline"][0][0] == mailer.LOGO_CID
     assert client.get("/admin/mail-preview?type=gibtsnicht").status_code == 200        # Rückfall auf den ersten Typ
+    page = client.get("/admin/mail-preview?type=signup_invite&lang=es").text            # Spanisch auch in der Vorschau
+    assert "Tu invitación" in page and '<option value="es" selected>Español</option>' in page
     with platform_db() as db:
         db.get(Operator, operator.id).role = "support"
         db.commit()

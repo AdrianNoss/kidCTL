@@ -8,7 +8,7 @@
 <form method="get" action="/admin/mail-preview" class="card admin-search">
   <div class="filter-grid">
     <label>{{ _("Mailtyp") }} <select name="type">{% for t in types %}<option value="{{ t }}"{% if t == current %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
-    <label>{{ _("Sprache") }} <select name="lang"><option value="de"{% if mail_lang == "de" %} selected{% endif %}>Deutsch</option><option value="en"{% if mail_lang == "en" %} selected{% endif %}>English</option></select></label>
+    <label>{{ _("Sprache") }} <select name="lang"><option value="de"{% if mail_lang == "de" %} selected{% endif %}>Deutsch</option><option value="en"{% if mail_lang == "en" %} selected{% endif %}>English</option><option value="es"{% if mail_lang == "es" %} selected{% endif %}>Español</option></select></label>
   </div>
   <div class="row filter-actions"><button type="submit" class="secondary">{{ _("Anzeigen") }}</button></div>
 </form>
