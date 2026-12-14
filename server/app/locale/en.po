@@ -3708,6 +3708,7 @@ msgstr "e.g. summer holidays"
 
 msgid "{country} – nur landesweite"
 msgstr "{country} – nationwide only"
+
 msgid "Liegt „bis“ vor „Erlaubt von“ (z. B. 16:00 bis 01:00), reicht die Zeitspanne über Mitternacht – höchstens bis 06:00 Uhr. Die Zeit nach Mitternacht zählt schon zum Kontingent des neuen Tages."
 msgstr "If “until” is earlier than “Allowed from” (e.g. 16:00 to 01:00), the allowed hours run past midnight – until 06:00 at the latest. Time after midnight already counts towards the next day’s allowance."
 

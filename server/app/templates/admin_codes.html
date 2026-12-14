@@ -17,7 +17,7 @@
   <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
   <label>{{ _("Notiz (für wen)") }} <input name="note" maxlength="255" value="{{ form.note if form else '' }}"></label>
   <label>{{ _("E-Mail-Adresse (optional)") }} <input type="email" name="email" maxlength="255" value="{{ form.email if form else '' }}" autocomplete="off"></label>
-  <label>{{ _("Sprache der Mail") }} <select name="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+  <label>{{ _("Sprache der Mail") }} <select name="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option></select></label>
   <label class="option"><input type="checkbox" name="free" value="1"> {{ _("Tarif „Kostenlos“ (sonst Testphase)") }}</label>
   <button type="submit">{{ _("Erzeugen") }}</button>
 </form>

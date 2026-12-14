@@ -21,9 +21,9 @@ from .models import Parent, ParentSession
 from .security import SESSION_COOKIE, token_hash
 
 LANG_COOKIE = "kidctl_lang"
-LANGUAGE_CHOICES = {"": N_("Automatisch (Browser)"), "de": "Deutsch", "en": "English"}
+LANGUAGE_CHOICES = {"": N_("Automatisch (Browser)"), "de": "Deutsch", "en": "English", "es": "Español"}
 
-install(Path(__file__).parent / "locale" / "en.po")
+install(Path(__file__).parent / "locale")
 
 
 def browser_language(request: Request) -> str:

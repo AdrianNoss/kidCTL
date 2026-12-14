@@ -444,14 +444,16 @@ Abweichungen stehen hier und unter „Restlücken“.
 - Nachrichten und Verlängerungsanfragen werden in eine Warteschlange gestellt.
 - Offline sind keine neuen Genehmigungen möglich.
 
-## Sprache / Internationalisierung (entschieden 2026-10-21)
+## Sprache / Internationalisierung (entschieden 2026-10-21, Spanisch ergänzt 2026-12-11)
 
-- Deutsch und Englisch für alles, was Eltern und Kinder sehen: WebUI, E-Mails, Push, Benachrichtigungen
+- Deutsch, Englisch und Spanisch für alles, was Eltern und Kinder sehen: WebUI, E-Mails, Push, Benachrichtigungen
   des Agenten, Tray-App, Sperrtext beim Login. Logs (Journal), CLI und Doku bleiben deutsch; kurze
-  englische `README.md` (deutsche Fassung `README.de.md`).
-- Regel überall: `de*` -> Deutsch, alles andere (auch leer/`C`/`fr_FR`) -> Englisch.
-- Eltern: Profil-Einstellung „Automatisch (Browser)“ (Standard) / Deutsch / English. Vorrang im WebUI:
-  feste Profilsprache > Umschalter „Deutsch · English“ auf Seiten ohne Anmeldung (Cookie) >
+  englische `README.md` (deutsche Fassung `README.de.md`). Website und `docs/` bleiben zweisprachig (DE/EN).
+- Regel überall: `de*` -> Deutsch, `es*` -> Spanisch (auch Regionalvarianten wie `es-AR`, `es-MX`, `es-419`),
+  alles andere (auch leer/`C`/`fr_FR`) -> Englisch. Fehlende Übersetzungen fallen auf Englisch zurück, nie auf
+  Deutsch.
+- Eltern: Profil-Einstellung „Automatisch (Browser)“ (Standard) / Deutsch / English / Español. Vorrang im WebUI:
+  feste Profilsprache > Umschalter „Deutsch · English · Español“ auf Seiten ohne Anmeldung (Cookie) >
   `Accept-Language` (höchster q-Wert). Mails und Push: feste Sprache, sonst die bei der letzten
   Anmeldung erkannte (`parent.detected_language`), sonst Deutsch. „Passwort vergessen“ nimmt die
   Sprache des Accounts, nicht die des anfragenden Browsers. Push wird je Elternteil in dessen Sprache
@@ -459,17 +461,19 @@ Abweichungen stehen hier und unter „Restlücken“.
 - Kind: Sprache seiner Desktop-Sitzung (Umgebung von plasmashell, gnome-shell u. a., LC_ALL > LC_MESSAGES >
   LANGUAGE > LANG, 60 s zwischengespeichert); ohne Sitzung die GNOME-Kontosprache (AccountsService), sonst
   (Login-Sperrtext) `/etc/locale.conf`. Die Tray-App nimmt
-  die Sprache ihrer eigenen Umgebung.
+  die Sprache ihrer eigenen Umgebung. Windows: LANGID 0x07 Deutsch, 0x0A Spanisch, sonst Englisch.
 - Sperrprotokoll: Der Agent schickt zusätzlich einen sprachneutralen Code mit Parameter
   (`blocked_event.detail_code/detail_arg`); der Server übersetzt je Elternteil. Ältere Einträge/Agenten:
   deutscher Text. Programmnamen: Agent meldet zusätzlich `Name=` (`app_entry.name_en`); Eltern und Kind
   sehen den Namen ihrer Sprache. Integritätsprüfungen: Bezeichnung aus der Prüfkennung übersetzt, Details
   bleiben deutsch.
-- Formate Englisch: „Tue 20 Oct 2026, 14:03“ (24 h), Dauer „1 h 20 min“, „+25%“. Deutsch unverändert.
-  Zeitzone bleibt die des Servers.
+- Formate Englisch: „Tue 20 Oct 2026, 14:03“ (24 h), Dauer „1 h 20 min“, „+25%“. Spanisch: „mar
+  20/10/2026“, „20/10/2026 14:03“, Dauer „1 h 20 min“, „+25 %“. Deutsch unverändert. Zeitzone bleibt die
+  des Servers.
 - Technik: gettext-artige `.po`-Kataloge ohne Abhängigkeit (`kidctl_common/i18n.py`, eigener Leser),
   Deutsch als Ausgangssprache im Code (`_()`, `ngettext()`, `N_()` für Konstanten), je Bestandteil
-  `locale/en.po`. Tests je Bestandteil: jeder markierte Text hat eine englische Übersetzung mit gleichen
+  `locale/en.po` und `locale/es.po` (ein Katalog je Sprache, `install(<bestandteil>/locale)`). Tests je
+  Bestandteil: jeder markierte Text hat eine englische und eine spanische Übersetzung mit gleichen
   Platzhaltern, keine verwaisten Übersetzungen. Begriffe: Screen time, Daily limit, Allowed hours,
   Weekly schedule, Add time / Bonus time, Request for more time, Game time / Game limit, Lock now,
   Access request / Ask for access, Always allow / Today only, App control (Off / Monitor only / Block),
@@ -4974,3 +4978,13 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   - **arm64 `--start-only` unter QEMU:** 0 Fehler in 36 s (`aarch64`).
 
   Protokoll: `dev/planung/2026-12-10-server-image-stufe-5e.md`.
+- 2026-12-11: Spanisch als dritte Sprache (Ticket AdrianNoss/kidCTL#28). `kidctl_common/i18n.py`: ein Katalog je
+  Sprache statt eines englischen (`install(<bestandteil>/locale)` lädt `en.po` und `es.po`), Rückfall `es` -> `en`,
+  `normalize()` erkennt `es*` (auch `es-AR`, `es-MX`, `es-419`), spanische Datums-/Dauer-/Prozentformate und
+  Wochentags-/Monatsnamen, `language_of_langid()` (Windows 0x0A) für Agent und Tray. Server: `locale/es.po`
+  (~1.500 Texte), „Español“ in Profil und Umschalter (aus `LANGUAGE_CHOICES`), Newsletter und Release-Notes fallen
+  für Spanisch auf Englisch zurück, Dezimaltrennzeichen `,` auch für Spanisch. Agent und Tray: eigene `locale/es.po`,
+  englische Programmnamen statt deutscher für Nicht-Deutsch. Doku DE/EN, README und Website-Karte angepasst.
+  Getestet: pytest je Bestandteil (Katalog vollständig, gleiche Platzhalter, keine verwaisten Einträge; Sprachregeln,
+  Formate, LANGIDs; Spanisch-Seiten für Login, Profil, Übersicht; Rückfall auf Englisch), `dev/check_docs_parity.py`,
+  `hugo --minify`.

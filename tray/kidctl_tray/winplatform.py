@@ -16,6 +16,8 @@ import os
 import re
 from xml.sax.saxutils import escape, quoteattr
 
+from kidctl_common import i18n
+
 log = logging.getLogger("kidctl.tray")
 
 APP_ID = "KidCTL.Tray"
@@ -25,12 +27,12 @@ SHOW_URL = re.compile(r"^kidctl://(show|open)?/?$")
 
 
 def user_language() -> str:
-    """``de`` bei deutscher Anzeigesprache des Kontos, sonst ``en``."""
+    """``de``/``es`` nach der Anzeigesprache des Kontos, sonst ``en``."""
     try:
         langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
     except (AttributeError, OSError):
         return "de"
-    return "de" if langid & 0x3FF == 0x07 else "en"
+    return i18n.language_of_langid(langid)
 
 
 def set_app_id() -> None:
