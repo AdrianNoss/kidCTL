@@ -45,9 +45,20 @@ def fresh_database(url: str) -> str:
     return url
 
 
+class _StderrLog(logging.Handler):
+    """Agent-Log nach stderr (zur Laufzeit aufgelöst, also ins Capture des Tests): Bei einem Fehlschlag stehen die
+    Verbindungsversuche im Bericht. Kein ``caplog`` – das fehlt in der CI (``-p no:logging``)."""
+
+    def emit(self, record: logging.LogRecord) -> None:
+        print(self.format(record), file=sys.stderr)
+
+
 @pytest.fixture
-def server(tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="kidctl")   # bei Fehlschlag: Verbindungsversuche des Agenten im Bericht
+def server(tmp_path):
+    agent_log, handler = logging.getLogger("kidctl"), _StderrLog()
+    old_level = agent_log.level
+    agent_log.addHandler(handler)
+    agent_log.setLevel(logging.INFO)
     port = free_port()
     env = {**os.environ, "KIDCTL_DEV": "1", "SECRET_KEY": "e2e", "KIDCTL_DATA_DIR": str(tmp_path / "srv"),
            "DATABASE_URL": fresh_database(os.environ.get("KIDCTL_E2E_DATABASE_URL", E2E_DB)),
@@ -77,6 +88,8 @@ def server(tmp_path, caplog):
     csrf = tok(web.get("/children").text)
     web.post("/children", data={"csrf_token": csrf, "name": "Max"})
     yield base, web, csrf
+    agent_log.removeHandler(handler)
+    agent_log.setLevel(old_level)
     proc.terminate()
     try:
         proc.wait(5)
