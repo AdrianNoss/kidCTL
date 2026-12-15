@@ -6,6 +6,8 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.1 – 2026-12-15
+
 ### Features
 
 - **Server:** Spanisch als dritte Sprache: „Español“ im Profil und im Umschalter, WebUI, E-Mails und Push auf

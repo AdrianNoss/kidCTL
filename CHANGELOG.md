@@ -6,6 +6,8 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.53.1 – 2026-12-15
+
 ### Features
 
 - **Server:** Spanish as a third language: “Español” in the profile and in the language switch, web interface,
