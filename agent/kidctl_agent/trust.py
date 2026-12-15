@@ -23,7 +23,9 @@ def _fmt(seconds: int) -> str:
 
 class ScreenTexts:
     warn_minutes = (15, 5, 1)
-    action = ""   # Standardknopf „Verlängerung anfordern“
+    @property
+    def action(self) -> str:
+        return _("Verlängerung anfordern")
 
     def warn(self, seconds: int) -> tuple[str, str]:
         return _("Bildschirmzeit"), _("Noch {time} – danach bist du über deiner Zeit und deine Eltern werden "

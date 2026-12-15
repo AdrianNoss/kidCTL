@@ -14,6 +14,13 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
   (auch Regionalvarianten wie `es-AR` oder `es-419`).
 - **Windows:** Agent und Tray-App auf Spanisch, wenn Windows auf Spanisch läuft.
 
+### Fixes
+
+- **Windows:** Hinweise des Agenten (Restzeit, Sperre, Nachrichten, Knopf „Verlängerung anfordern“) erscheinen in der
+  Sprache des Kindes statt immer auf Deutsch.
+- **Linux:** Der Knopf „Verlängerung anfordern“ in den Restzeit-Warnungen erscheint in der Sprache des Kindes statt
+  immer auf Deutsch.
+
 ## 0.53.0 – 2026-12-10
 
 ### Features

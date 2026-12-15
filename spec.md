@@ -4992,3 +4992,10 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Testversand, Sprachprüfung über `LANGS`), Tray-Test zur Sitzungssprache unabhängig von der lokalen Zeitzone,
   Roadmap-Eintrag „Spanisch“ (`in_progress`, Version beim Release). Getestet: pytest Server/Agent/Tray komplett,
   `ruff check`, `dev/check_docs_parity.py`, `hugo --minify`.
+- 2026-12-15: VM-Test Spanisch auf Kinderrechnern (Arch/Plasma, Windows 11). Behoben: Windows-Agent lud seine
+  Kataloge nie (`win/langs.py` ruft jetzt `i18n.install()`; Hinweise waren auch für Englisch deutsch), Knopf
+  „Verlängerung anfordern“ in Warnungen fest deutsch (Linux, Windows, Vertrauensmodus), spanisch „Quedan 1 minuto“ →
+  „Tiempo restante: …“, Wochenbericht „vs. semana anterior“ klein. Getestet: Tray, Hinweise, Warnung/Zeitende/Sperre,
+  Login-Sperre (es_ES/es_MX), Push und Mails an spanische Eltern samt Gegenprobe de/en in der VM; Windows-Tray ohne
+  spanisches Sprachpaket nur per `dev/winshots.py`. pytest Agent komplett, `test_report.py`, `ruff check`. Protokoll:
+  `dev/planung/2026-12-15-es-vm-tests.md`.

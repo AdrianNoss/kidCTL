@@ -1114,7 +1114,7 @@ msgid "Videos laufen über YouTube – ggf. YouTube-Bundle zusätzlich wählen."
 msgstr "Los vídeos se reproducen a través de YouTube – si es necesario, selecciona también el paquete de YouTube."
 
 msgid "Vormonat"
-msgstr "Mes anterior"
+msgstr "mes anterior"
 
 msgid "Vorwarnzeit muss eine ganze Zahl sein"
 msgstr "El tiempo de aviso previo debe ser un número entero"
@@ -1123,7 +1123,7 @@ msgid "Vorwarnzeit muss zwischen 0 und {max} Minuten liegen"
 msgstr "El tiempo de aviso previo debe estar entre 0 y {max} minutos"
 
 msgid "Vorwoche"
-msgstr "Semana anterior"
+msgstr "semana anterior"
 
 msgid "Website"
 msgstr "Sitio web"

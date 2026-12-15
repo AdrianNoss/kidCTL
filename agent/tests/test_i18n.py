@@ -144,3 +144,82 @@ def test_english_app_name(tmp_path):
     f.write_text("[Desktop Entry]\nType=Application\nName=System Monitor\nName[de]=Systemmonitor\nExec=true\n")
     e = apps.parse_desktop(f)
     assert (e.name, e.name_en) == ("Systemmonitor", "System Monitor")
+
+
+@pytest.mark.parametrize("lang, label", [("de", "Verlängerung anfordern"), ("en", "Request more time"),
+                                         ("es", "Pedir más tiempo")])
+def test_request_button_in_child_language(monkeypatch, lang, label):
+    """Knopf „Verlängerung anfordern“ der Warnungen (Linux: notify-send, Windows: Tray-App) in der Sprache des
+    Kindes, nicht fest deutsch."""
+    import pwd as _pwd
+    from types import SimpleNamespace
+
+    from kidctl_common import tray as t
+
+    from kidctl_agent import usersession
+    from kidctl_agent.win.desktop import WinDesktop
+
+    me = _pwd.getpwuid(__import__("os").getuid())
+    cmds = []
+
+    async def fake_spawn(self, cmd, capture=False):
+        cmds.append(cmd)
+
+    monkeypatch.setattr(usersession.UserSession, "_spawn", fake_spawn)
+    monkeypatch.setattr(usersession.os.path, "exists", lambda p: True)
+
+    class Tray:
+        sent = []
+
+        async def send_to_user(self, user, msg):
+            self.sent.append(msg)
+            return 1
+
+    async def on_action(user):
+        pass
+
+    win = WinDesktop(SimpleNamespace(), clock=lambda: 0.0)
+    win.attach(SimpleNamespace(tray=Tray(), _sessions=[]))
+
+    async def main():
+        with i18n.use(lang):
+            await usersession.UserSession().notify(me.pw_name, me.pw_uid, "T", "B", on_action=on_action)
+            await win.notify(me.pw_name, me.pw_uid, "T", "B", on_action=on_action)
+
+    asyncio.run(main())
+    assert f"--action=request={label}" in cmds[0]
+    msg, = Tray.sent
+    assert isinstance(msg, t.TrayNotify) and msg.action_label == label
+
+
+def test_spanish_remaining_time_without_verb_agreement():
+    """„Quedan 1 minuto“ wäre falsch: Restzeit-Texte ohne Verb, das mit der Zahl übereinstimmen müsste."""
+    from kidctl_agent.enforcer import Enforcer
+    from kidctl_agent.trust import AppTexts, GameTexts, ScreenTexts
+    from kidctl_agent.rules import Decision
+    from test_enforcer import DAY, Clock, FakeLogind, FakeNotifier, sess
+
+    nt = FakeNotifier()
+    e = Enforcer(FakeLogind(), nt, Clock(), lang_of=lambda u: "es")
+    asyncio.run(e.step(DAY, [sess("1")], {"max": Decision(True, 60)}))
+    with i18n.use("es"):
+        texts = [nt.sent[0][2]] + [cls.warn(60)[1] for cls in (ScreenTexts(), GameTexts(), AppTexts(lambda: "Minecraft"))]
+        assert ScreenTexts().action == "Pedir más tiempo"
+    assert texts[0] == "Tiempo restante: 1 minuto – después se cerrará tu sesión."
+    assert not any("Quedan 1" in s for s in texts), texts
+
+
+def test_windows_agent_loads_catalogs():
+    """Der Windows-Agent importiert ``kidctl_agent.lang`` (Linux) nicht – er muss die Kataloge selbst laden, sonst
+    bleiben alle Meldungen deutsch (auch für Englisch und Spanisch)."""
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[2]
+    code = ("import sys; import kidctl_agent.win.agent; from kidctl_common import i18n\n"
+            "assert 'kidctl_agent.lang' not in sys.modules\n"
+            "with i18n.use('es'): print(i18n._('Nachricht von {name}'))\n"
+            "with i18n.use('en'): print(i18n._('Nachricht von {name}'))\n")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                         env={"PYTHONPATH": f"{root / 'agent'}:{root / 'common'}"}).stdout.split("\n")
+    assert out[:2] == ["Mensaje de {name}", "Message from {name}"]

@@ -81,10 +81,10 @@ msgstr[0] "{n} minuto de tiempo de juego – después se cerrarán los juegos. G
 msgstr[1] "{n} minutos de tiempo de juego – después se cerrarán los juegos. Guarda."
 
 msgid "Noch {time} – danach wirst du abgemeldet."
-msgstr "Quedan {time} – después se cerrará tu sesión."
+msgstr "Tiempo restante: {time} – después se cerrará tu sesión."
 
 msgid "Noch {time}."
-msgstr "Quedan {time}."
+msgstr "Tiempo restante: {time}."
 
 msgid "Programm gesperrt"
 msgstr "Aplicación bloqueada"
@@ -103,6 +103,9 @@ msgstr "Tiempo de juego agotado"
 
 msgid "Spielzeit verlängert"
 msgstr "Tiempo de juego ampliado"
+
+msgid "Verlängerung anfordern"
+msgstr "Pedir más tiempo"
 
 msgid "Verlängerung abgelehnt"
 msgstr "Ampliación denegada"
@@ -241,13 +244,13 @@ msgid "Du bist seit {time} über deiner Zeit für {name}."
 msgstr "Llevas {time} por encima de tu tiempo para {name}."
 
 msgid "Noch {time} Spielzeit – danach bist du über deiner Zeit und deine Eltern werden informiert."
-msgstr "Quedan {time} de tiempo de juego – después estarás por encima de tu tiempo y se avisará a tus padres."
+msgstr "Tiempo de juego restante: {time} – después estarás por encima de tu tiempo y se avisará a tus padres."
 
 msgid "Noch {time} für {name} – danach bist du über deiner Zeit und deine Eltern werden informiert."
-msgstr "Quedan {time} para {name} – después estarás por encima de tu tiempo y se avisará a tus padres."
+msgstr "Tiempo restante para {name}: {time} – después estarás por encima de tu tiempo y se avisará a tus padres."
 
 msgid "Noch {time} – danach bist du über deiner Zeit und deine Eltern werden informiert."
-msgstr "Quedan {time} – después estarás por encima de tu tiempo y se avisará a tus padres."
+msgstr "Tiempo restante: {time} – después estarás por encima de tu tiempo y se avisará a tus padres."
 
 msgid "Über der Spielzeit"
 msgstr "Por encima del tiempo de juego"

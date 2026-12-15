@@ -104,6 +104,9 @@ msgstr "Game time used up"
 msgid "Spielzeit verlängert"
 msgstr "Game time extended"
 
+msgid "Verlängerung anfordern"
+msgstr "Request more time"
+
 msgid "Verlängerung abgelehnt"
 msgstr "Request for more time declined"
 

@@ -1,16 +1,19 @@
 """Sprache der Meldungen je Kind unter Windows: Anzeigesprache des Kontos (Registry des angemeldeten Users,
 ``HKEY_USERS\\<SID>``), sonst Systemsprache. Sprachregel wie überall: ``de*`` -> Deutsch, ``es*`` -> Spanisch,
-sonst Englisch."""
+sonst Englisch. Lädt die Kataloge des Agenten (unter Linux macht das ``kidctl_agent.lang``)."""
 
 from __future__ import annotations
 
 import logging
 import time
+from pathlib import Path
 
 from kidctl_common import i18n
 
 from . import api
 from .accounts import Accounts
+
+i18n.install(Path(__file__).resolve().parents[1] / "locale")
 
 log = logging.getLogger("kidctl.lang")
 
