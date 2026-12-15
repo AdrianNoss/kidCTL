@@ -6,6 +6,22 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.53.1",
+        "date": "2026-12-15",
+        "de": [
+            "kidCTL spricht jetzt auch Spanisch: Weboberfläche, E-Mails, Push und alles, was euer Kind sieht. "
+            + "Danke an Catriel Müller.",
+            "Windows: Hinweise auf dem Kinderrechner erscheinen in der Sprache des Kindes statt immer auf Deutsch.",
+            "Der Knopf „Verlängerung anfordern“ in den Warnungen folgt ebenfalls der Sprache des Kindes.",
+        ],
+        "en": [
+            "kidCTL now also speaks Spanish: web interface, emails, push and everything your child sees. "
+            + "Thanks to Catriel Müller.",
+            "Windows: notifications on the child's computer appear in the child's language instead of always in German.",
+            "The “Request more time” button in warnings also follows the child's language.",
+        ],
+    },
+    {
         "version": "0.53.0",
         "date": "2026-12-10",
         "de": [

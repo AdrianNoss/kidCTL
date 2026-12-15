@@ -15,6 +15,7 @@ import logging
 import secrets
 
 from kidctl_common import tray as t
+from kidctl_common.i18n import _
 
 from ..accounting import boottime
 from . import api
@@ -40,7 +41,7 @@ class WinDesktop:
         return [int(s.id) for s in (self.agent._sessions if self.agent else []) if s.user == user]
 
     async def notify(self, user: str, uid: int, title: str, body: str, critical: bool = False,
-                     on_action=None, action: str = "Verlängerung anfordern") -> None:
+                     on_action=None, action: str = "") -> None:
         now = self.clock()
         self._actions = {k: v for k, v in self._actions.items() if v[2] > now}
         action_id = None
@@ -48,7 +49,7 @@ class WinDesktop:
             action_id = secrets.token_hex(8)
             self._actions[action_id] = (user, on_action, now + ACTION_TTL)
         msg = t.TrayNotify(title=title[:255], body=body[:2000], critical=critical, action_id=action_id,
-                           action_label=action[:128] if on_action else "")
+                           action_label=(action or _("Verlängerung anfordern"))[:128] if on_action else "")
         delivered = self.agent is not None and await self.agent.tray.send_to_user(user, msg)
         if delivered or not critical:
             if not delivered:

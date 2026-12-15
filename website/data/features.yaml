@@ -145,10 +145,10 @@
 - id: lang
   icon: language
   small: true
-  title: { de: "Deutsch und Englisch", en: "English and German" }
+  title: { de: "Deutsch, Englisch und Spanisch", en: "English, German and Spanish" }
   text:
-    de: "WebUI, Mails und alles auf dem Kinderrechner in beiden Sprachen."
-    en: "Web interface, emails and everything on the child's computer in both languages."
+    de: "WebUI, Mails und alles auf dem Kinderrechner in drei Sprachen."
+    en: "Web interface, emails and everything on the child's computer in three languages."
 - id: updates
   icon: update
   small: true

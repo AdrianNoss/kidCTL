@@ -8,6 +8,8 @@ import logging
 import os
 import pwd
 
+from kidctl_common.i18n import _
+
 from .procs import pids_of, read_proc
 
 log = logging.getLogger("kidctl.usersession")
@@ -54,13 +56,14 @@ class UserSession:
             return None
 
     async def notify(self, user: str, uid: int, title: str, body: str, critical: bool = False,
-                     on_action=None, action: str = "Verlängerung anfordern") -> None:
-        """Desktop-Benachrichtigung. Mit ``on_action`` zusätzlich ein Knopf (Beschriftung ``action``);
-        ein Klick ruft ``on_action(user)`` auf."""
+                     on_action=None, action: str = "") -> None:
+        """Desktop-Benachrichtigung. Mit ``on_action`` zusätzlich ein Knopf (Beschriftung ``action``, sonst
+        „Verlängerung anfordern“ in der aktuellen Sprache); ein Klick ruft ``on_action(user)`` auf."""
         args = ["notify-send", "-a", "kidctl", "-i", "kidctl",
                 "-u", "critical" if critical else "normal"]
         if on_action:
-            args += [f"--action={ACTION_REQUEST}={action}", "--wait"]
+            label = action or _("Verlängerung anfordern")
+            args += [f"--action={ACTION_REQUEST}={label}", "--wait"]
         cmd = self._as_user(user, uid, *args, "--", title, body)  # Texte nie als Optionen
         if not cmd or not (proc := await self._spawn(cmd, capture=bool(on_action))):
             return

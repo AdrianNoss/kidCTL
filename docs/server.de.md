@@ -321,7 +321,7 @@ In `.env` (danach `docker compose up -d`):
 | `SMTP_FROM` | Absender, z. B. `KidCTL <kidctl@example.org>` |
 
 Jedes Elternteil trägt unter **Profil** (Symbol oben rechts) seine E-Mail-Adresse ein und wählt dort die
-Sprache (Automatisch nach Browser, Deutsch oder English) für WebUI, Mails und Push. Mit SMTP kommt ein
+Sprache (Automatisch nach Browser, Deutsch, English oder Español) für WebUI, Mails und Push. Mit SMTP kommt ein
 Bestätigungslink (48 Stunden gültig); erst danach meldet man sich mit der Adresse an und bekommt Hinweise,
 Berichte und „Passwort vergessen“. Jede Adresse kann nur einmal verwendet werden. Der Benutzername bleibt zum
 Anmelden erhalten. Im Profil lassen sich auch Anzeigename, Passwort und der Authenticator ändern.

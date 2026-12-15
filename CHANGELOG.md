@@ -6,6 +6,23 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.53.1 – 2026-12-15
+
+### Features
+
+- **Server:** Spanish as a third language: “Español” in the profile and in the language switch, web interface,
+  emails and push in Spanish; missing texts fall back to English.
+- **Linux:** Agent, tray app and login lock screen in Spanish when the child's desktop session is Spanish
+  (also regional variants such as `es-AR` or `es-419`).
+- **Windows:** Agent and tray app in Spanish when Windows runs in Spanish.
+
+### Fixes
+
+- **Windows:** Agent notifications (time left, lock, messages, “Request more time” button) appear in the child's
+  language instead of always in German.
+- **Linux:** The “Request more time” button in time-left warnings appears in the child's language instead of always
+  in German.
+
 ## 0.53.0 – 2026-12-10
 
 ### Features

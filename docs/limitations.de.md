@@ -162,3 +162,6 @@ steht im README.
   KidCTL-Dienst ist davon nicht betroffen.
 - **Ohne Code-Signatur:** SmartScreen fragt beim ersten Installieren nach, Defender kann Fehlalarme melden – siehe
   [Code-Signatur](code-signing.de.md).
+- **Sprachen:** WebUI, Mails, Push und alles auf dem Kinderrechner gibt es auf Deutsch, Englisch und Spanisch.
+  Projektseite, Anleitungen in `docs/` und Newsletter-Texte gibt es nur auf Deutsch und Englisch – spanische
+  Nutzer sehen die englische Fassung. Gesetzliche Feiertage erscheinen auf Spanisch mit englischen Namen.

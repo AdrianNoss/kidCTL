@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from .. import operators as opr
 from .. import audit
 from ..db import get_platform_db
-from ..i18n import N_, _
+from ..i18n import LANGS, N_, _
 from ..middleware import csp
 from ..models import OperatorSession
 from .operator_base import new_router, render as _render
@@ -24,11 +24,11 @@ router = new_router()
 
 @router.get("/mail-preview")
 def mail_preview(request: Request, type: str = "", lang: str = "de", sess: OperatorSession = Depends(opr.require_admin)):
-    """Alle Mailtypen mit Beispieldaten, DE/EN umschaltbar; Ansicht im Rahmen, Testmail an die eigene Adresse."""
+    """Alle Mailtypen mit Beispieldaten, DE/EN/ES umschaltbar; Ansicht im Rahmen, Testmail an die eigene Adresse."""
     from .. import mailer
     types = sorted(mailer.samples())
     current = type if type in types else types[0]
-    lang = lang if lang in ("de", "en") else "de"
+    lang = lang if lang in LANGS else "de"
     from ..i18n import use
     with use(lang):
         rendered = mailer.render(current, lang, **mailer.samples()[current])
@@ -50,7 +50,7 @@ def mail_preview_send(request: Request, type: str = Form(""), lang: str = Form("
     samples = mailer.samples()
     if type not in samples:
         raise HTTPException(404)
-    lang = lang if lang in ("de", "en") else "de"
+    lang = lang if lang in LANGS else "de"
     if not sess.operator.email:
         return RedirectResponse("/admin/mail-preview?" + urlencode({"type": type, "lang": lang, "sent": "noaddr"}),
                                 status_code=303)

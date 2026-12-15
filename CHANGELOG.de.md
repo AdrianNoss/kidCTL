@@ -6,6 +6,23 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.1 – 2026-12-15
+
+### Features
+
+- **Server:** Spanisch als dritte Sprache: „Español“ im Profil und im Umschalter, WebUI, E-Mails und Push auf
+  Spanisch; fehlende Texte erscheinen auf Englisch.
+- **Linux:** Agent, Tray-App und Sperrtext beim Login auf Spanisch, wenn die Desktop-Sitzung des Kindes spanisch ist
+  (auch Regionalvarianten wie `es-AR` oder `es-419`).
+- **Windows:** Agent und Tray-App auf Spanisch, wenn Windows auf Spanisch läuft.
+
+### Fixes
+
+- **Windows:** Hinweise des Agenten (Restzeit, Sperre, Nachrichten, Knopf „Verlängerung anfordern“) erscheinen in der
+  Sprache des Kindes statt immer auf Deutsch.
+- **Linux:** Der Knopf „Verlängerung anfordern“ in den Restzeit-Warnungen erscheint in der Sprache des Kindes statt
+  immer auf Deutsch.
+
 ## 0.53.0 – 2026-12-10
 
 ### Features

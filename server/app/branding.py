@@ -36,7 +36,7 @@ class Brand:
         if not self.homepage_url:
             return PROJECT_SITE + ("de/" if lang == "de" else ""), ""
         de, en = self.homepage_labels
-        return self.homepage_url, (en or de) if lang == "en" else (de or en)
+        return self.homepage_url, (de or en) if lang == "de" else (en or de)
 
     @property
     def powered_by(self) -> str:

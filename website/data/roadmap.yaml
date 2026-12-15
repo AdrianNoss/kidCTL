@@ -343,3 +343,10 @@
   text:
     de: "Zu jedem Release ein Container-Image in der GitHub Container Registry, mit den signierten Paketen für alle Kinderrechner – ohne eigenen Bau und ohne eigenen Schlüssel."
     en: "A container image in the GitHub Container Registry with every release, including the signed packages for all child computers – no build and no key of your own."
+- id: spanish
+  status: done
+  version: "0.53.1"
+  title: { de: "Spanisch", en: "Spanish" }
+  text:
+    de: "WebUI, Mails, Push und alles, was das Kind sieht, auch auf Spanisch – Beitrag aus der Community."
+    en: "Web interface, emails, push and everything the child sees, now also in Spanish – a community contribution."

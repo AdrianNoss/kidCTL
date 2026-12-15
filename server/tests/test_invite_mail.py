@@ -92,3 +92,18 @@ def test_expired_invite_forgets_address(client):
         retention.prune_all(db)          # Zählung nicht prüfen: der Start-Lauf im Hintergrund kann zuvorkommen
         assert db.scalar(select(SignupCode).where(SignupCode.note == "x")).email is None
         assert db.scalar(select(SignupCode).where(SignupCode.note == "y")).email == "offen@example.org"
+
+
+def test_invite_mail_spanish(client, operator, monkeypatch, outbox):  # noqa: F811
+    """Einladungscode mit Sprache Spanisch: Betreff, Text und Registrierungslink auf Spanisch."""
+    _mode(monkeypatch, "invite")
+    admin_login(client, operator)
+    tok = csrf_from(client.get("/admin/codes").text)
+    page = client.post("/admin/codes", data={"csrf_token": tok, "note": "Familia García",
+                                             "email": "garcia@example.org", "lang": "es"}).text
+    code = re.search(r"([A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4})", page).group(1)
+    to, subject, body = outbox[-1]
+    assert to == "garcia@example.org" and subject == "KidCTL: Tu invitación"
+    assert code in body and f"/signup?code={code}" in body
+    with platform_db() as db:
+        assert db.scalar(select(SignupCode)).lang == "es"

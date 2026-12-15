@@ -10,3 +10,8 @@ b8711fcf973d4b03422dc3bea4a49c39099af111:server/app/config.py:generic-api-key:75
 772d6d34a9f3d4398bcc7c3d654ee35b8b6c72d3:dev/vm/winvm.sh:generic-api-key:28
 # Öffentliche generische Windows-Installationsschlüssel (Microsoft-Doku, nur Test-VM)
 772d6d34a9f3d4398bcc7c3d654ee35b8b6c72d3:dev/vm/winvm.sh:generic-api-key:29
+# Öffentlicher Fingerabdruck des Repo-Schlüssels (kein Geheimnis, soll veröffentlicht werden)
+8a54e40005430998074560996648fb23572bcb11:website/data/trust.yaml:generic-api-key:11
+# Wegwerf-Passwort des Smoke-Tests für einen kurzlebigen Test-Container (dev/image-smoke.sh)
+bf0ae1d80ffe3c957fd8594b100b38252feb41ae:dev/image-smoke.sh:generic-api-key:109
+bf0ae1d80ffe3c957fd8594b100b38252feb41ae:dev/image-smoke.sh:generic-api-key:257

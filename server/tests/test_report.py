@@ -181,3 +181,12 @@ def test_report_settings(client, parent, outbox):
     client.post("/settings/report", data={"csrf_token": token, "interval": ""})
     with SessionLocal() as db:
         assert db.get(Parent, parent.id).report_interval == ""
+
+
+def test_compare_label_lowercase_mid_sentence():
+    """„vs. semana anterior“ steht mitten im Satz – nicht großgeschrieben (Spanisch wie Englisch)."""
+    from app import i18n
+    month = report.Period("monthly", date(2026, 2, 1), date(2026, 2, 28))
+    for lang, week, prev_month in (("en", "previous week", "previous month"), ("es", "semana anterior", "mes anterior")):
+        with i18n.use(lang):
+            assert (WEEK.compare_label, month.compare_label) == (week, prev_month)

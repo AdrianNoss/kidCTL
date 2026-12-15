@@ -155,7 +155,8 @@ def key_fingerprint(path: Path) -> str | None:
         if tag != 6 or len(packet) != length:
             return None
         if packet[0] == 4:
-            digest = hashlib.sha1(b"\x99" + length.to_bytes(2, "big") + packet).hexdigest()  # nosec B324 – OpenPGP v4
+            v4 = b"\x99" + length.to_bytes(2, "big") + packet
+            digest = hashlib.sha1(v4).hexdigest()  # nosec B324 nosemgrep – Fingerabdruck OpenPGP v4 (RFC 4880)
         elif packet[0] in (5, 6):
             digest = hashlib.sha256(bytes([0x95 + packet[0]]) + length.to_bytes(4, "big") + packet).hexdigest()
         else:

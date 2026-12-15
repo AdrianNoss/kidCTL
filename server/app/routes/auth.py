@@ -49,7 +49,7 @@ def email_verify(token: str, db: Session = Depends(get_platform_db)):
 
 @router.get("/lang/{code}")
 def set_language(code: str, request: Request, next: str = "/login"):
-    """Umschalter „Deutsch · English“ auf Seiten ohne Anmeldung (Cookie, 1 Jahr)."""
+    """Umschalter „Deutsch · English · Español“ auf Seiten ohne Anmeldung (Cookie, 1 Jahr)."""
     resp = local_redirect(next, fallback="/login")   # auch „/\\host“ und Steuerzeichen abgewiesen
     if code in i18n.LANGS:
         set_cookie(resp, i18n.LANG_COOKIE, code, max_age=365 * 86400)

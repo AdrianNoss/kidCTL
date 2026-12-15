@@ -52,9 +52,9 @@ def subdivisions(country: str) -> tuple[tuple[str, str], ...]:
 
 @lru_cache(maxsize=256)
 def holiday_dates(country: str, subdiv: str, year: int, lang: str = "de") -> dict[date, str]:
-    """Gesetzliche Feiertage eines Jahres -> Name in ``lang`` (de/en)."""
+    """Gesetzliche Feiertage eines Jahres -> Name in ``lang`` (de/en; Spanisch fällt auf Englisch zurück)."""
     h = holidays_lib.country_holidays(country, subdiv=subdiv or None, years=year,
-                                      language="en_US" if lang == "en" else "de")
+                                      language="de" if lang == "de" else "en_US")
     return dict(h.items())
 
 
