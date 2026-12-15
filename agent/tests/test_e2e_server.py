@@ -1,6 +1,7 @@
 """End-to-End gegen echten Server: Kopplung, Policy-Cache, Zählung, Sync, Widerruf, Offline."""
 
 import asyncio
+import logging
 import os
 import re
 import socket
@@ -45,7 +46,8 @@ def fresh_database(url: str) -> str:
 
 
 @pytest.fixture
-def server(tmp_path):
+def server(tmp_path, caplog):
+    caplog.set_level(logging.INFO, logger="kidctl")   # bei Fehlschlag: Verbindungsversuche des Agenten im Bericht
     port = free_port()
     env = {**os.environ, "KIDCTL_DEV": "1", "SECRET_KEY": "e2e", "KIDCTL_DATA_DIR": str(tmp_path / "srv"),
            "DATABASE_URL": fresh_database(os.environ.get("KIDCTL_E2E_DATABASE_URL", E2E_DB)),
@@ -100,7 +102,9 @@ class FakeNotifier:
         pass
 
 
-async def wait_for(cond, timeout=10.0):
+async def wait_for(cond, timeout=30.0):
+    """Großzügig: Auf ausgelasteten CI-Runnern kann der erste Verbindungsversuch scheitern, danach wartet der Agent
+    2 s und 4 s (± 20 %) bis zum nächsten Versuch."""
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         if cond():
