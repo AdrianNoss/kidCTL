@@ -24,6 +24,26 @@ Verlängerungsanfragen.
 - Nicht im Scope: aktive VPN-/DoH-Erkennung über das unten Beschriebene hinaus.
 - Durchsetzung ausschließlich auf Systemebene durch den Root-Agenten.
 
+### Server übernommen (2026-12-30)
+
+Annahme: Jemand kontrolliert den Server vollständig (Prozess, Datenbank, `.env`). Leitlinie: Der Server bestimmt die
+Regeln, er führt auf dem Kinderrechner nichts aus. Der Agent behandelt jede Nachricht als nicht vertrauenswürdig.
+
+- **Damit möglich (hingenommen):**
+  - alle Daten der Familien lesen (der Server hält den Hauptschlüssel) und Texte an Kinder senden;
+  - Regeln ändern: alles freigeben oder Kinder sperren und abmelden; Updates auslösen oder zurückhalten;
+  - Agenten per Umzugsnachricht (`relocate`) auf eine andere HTTPS-Adresse umleiten. Das bleibt auch bestehen, wenn der
+    Server bereinigt ist – betroffene Rechner neu koppeln. Bekannte Restlücke, siehe `docs/limitations.de.md`.
+- **Nicht vorgesehen und durch Tests abgesichert:** Befehle, Programme, Paketnamen oder Paketquellen vorgeben; Pakete
+  ohne unsere Signatur installieren (Signaturschlüssel liegen nie auf dem Server); über Textfelder Anweisungen in
+  Unbound, nftables, `icacls`, PowerShell oder `notify-send` einschleusen; Dateien außerhalb der eigenen Ordner schreiben.
+- **Regeln für neue Nachrichtenfelder:** festes Muster im Protokoll, wo der Wert in Pfad, Adresse oder Konfiguration
+  landet; Befehle nur als Argumentliste, nie über eine Shell; freier Text nur hinter `--` oder über die Standardeingabe.
+- **Test:** `agent/tests/test_server_uebernommen.py` erzeugt Schadwerte aus dem Protokollschema (neue Policy-Felder sind
+  automatisch dabei) und schickt sie durch den Abgleich des Linux- und des Windows-Agenten.
+- **Nach einem Vorfall:** Server neu aufsetzen, Backup von davor einspielen, `SECRET_KEY` und Passwörter tauschen, alle
+  Kinderrechner neu koppeln.
+
 ## Architektur
 
 ### Server
@@ -5003,3 +5023,14 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   (podman lehnt die DB ab, solange die App an ihrem Netz hängt), samt anonymem PostgreSQL-Volume. Getestet: Teil A und
   `--start-only` parallel mit podman gegen 0.53.1, danach weder Container noch Volume übrig (vorher je eins).
   Smoke-Test der Dependabot-Updates (fastapi 0.168, holidays 0.111 u. a.) aus `dev`: amd64 Teile A–C, arm64 Start, 0 Fehler.
+- 2026-12-30: Härtung (Roadmap `hardening`, in Arbeit; Audit folgt gesondert). **Wiederherstellungstest:**
+  `dev/restore-test.sh` (mit `dev/restore_check.py`) füllt eine Instanz mit Demo-Daten, sichert sie mit `app.cli backup`,
+  löscht die Datenbank, spielt den Dump in eine leere ein und prüft Klartext-Prüfsummen, Anmeldung samt Authenticator
+  sowie lesbare Namen und Chats. Ein Selbsttest verlangt, dass beschädigte Dumps, ein falscher Hauptschlüssel und
+  geänderte Daten auffallen. Workflow `restore-test.yml` monatlich, nur lesende Rechte, keine Secrets; läuft erst, wenn er
+  auf `main` liegt. **Bedrohungsmodell „Server übernommen“:** Abschnitt im Threat Model, Eintrag in `docs/limitations`,
+  Tests `agent/tests/test_server_uebernommen.py`; `docs/backup` um Hauptschlüssel und eigene Probe ergänzt. Getestet:
+  Wiederherstellungstest lokal mit podman bestanden, mit `--break truncate|flip|empty|key` jeweils Exit 1; Gegenproben
+  mit sechs eingebauten Schwächen im Agenten alle erkannt; pytest Agent (488) und Server (601) mit den gepinnten Versionen, `ruff check`,
+  `zizmor` (regular), `dev/check_docs_parity.py`, `hugo --minify`. Nicht getestet: Lauf bei GitHub. `dev/tests`: 30 von 31;
+  `test_changelog_unknown_section` scheitert schon im Ausgangsstand (erwartet `### Features` unter `Unreleased`).

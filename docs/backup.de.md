@@ -18,6 +18,14 @@ docker compose exec -T db pg_restore --clean --if-exists -U kidctl -d kidctl < d
 docker compose start kidctl
 ```
 
+> [!IMPORTANT]
+> Ohne den `KIDCTL_MASTER_KEY` aus der `.env` ist ein Dump nicht lesbar. Die `.env` getrennt vom Dump sichern.
+
+Ein automatischer Test spielt einen Dump mit Beispieldaten in eine leere Datenbank ein und prüft Anmeldung und
+Entschlüsselung (`dev/restore-test.sh`). Ob das eigene Backup vollständig ist, zeigt nur eine eigene Probe: von Zeit zu
+Zeit Dump und `.env` auf einem zweiten Rechner einspielen und dort anmelden. In dieser Kopie der `.env` vorher die
+Zugangsdaten für Mail und Push leeren, damit die Probe-Instanz nichts verschickt.
+
 ## Export und Import einer Familie
 
 Unabhängig vom Datenbank-Backup kann der Inhaber unter **Einstellungen → Konto & Daten → Daten der Familie** alle Daten seiner

@@ -313,7 +313,7 @@
     de: "Bei Zeitende wahlweise den Bildschirm sperren statt abzumelden, damit nichts Ungespeichertes verloren geht."
     en: "When time is up, optionally lock the screen instead of signing out, so nothing unsaved gets lost."
 - id: hardening
-  status: planned
+  status: in_progress
   version: "0.54"
   target: "Q1 2027"
   title: { de: "Härtung", en: "Hardening" }

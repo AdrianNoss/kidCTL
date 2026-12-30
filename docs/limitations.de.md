@@ -64,6 +64,11 @@ steht im README.
   ist; bis dahin gilt ihr letztes Limit. Gleichzeitige Nutzung von Computer und Switch zählt doppelt. Auf einer
   Konsole mit Profilen mehrerer Kinder steuert KidCTL das Limit nicht; dort zählt die Switch-Zeit nur am Computer
   (siehe [Nintendo Switch](nintendo.de.md)).
+- **Server übernommen:** Wer den Server vollständig kontrolliert, kann die Daten der Familien lesen, Regeln ändern oder
+  aufheben, Kinder sperren und ihnen Nachrichten senden. Befehle vorgeben oder Programme ohne unsere Signatur
+  installieren soll er auf den Kinderrechnern nicht können. Er kann die Computer aber über die Umzugsfunktion dauerhaft
+  auf einen anderen Server umleiten; das bleibt bestehen, auch wenn der eigene Server wieder sauber ist. Nach einem
+  solchen Vorfall deshalb alle Computer der Kinder neu koppeln.
 
 ## Linux
 
