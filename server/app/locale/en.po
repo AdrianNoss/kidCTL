@@ -3848,8 +3848,8 @@ msgstr "Program limits"
 msgid "Limits gespeichert."
 msgstr "Limits saved."
 
-msgid "Eigenes Tageslimit für ein Programm oder eine Kategorie, innerhalb der Bildschirmzeit. Kurz vorher gibt es eine Warnung, danach wird das Programm für heute geschlossen; der restliche Rechner bleibt nutzbar. Gutschriften und Zeitkonto gelten nur für die Bildschirmzeit."
-msgstr "A separate daily limit for a program or category, within screen time. There is a warning shortly before; then the program is closed for the rest of the day while the rest of the computer stays usable. Credits and the time bank only apply to screen time."
+msgid "Eigenes Tageslimit für ein Programm oder eine Kategorie, innerhalb der Bildschirmzeit. Kurz vorher gibt es eine Warnung, danach wird das Programm für heute geschlossen; der restliche Rechner bleibt nutzbar. Mit 0 Minuten ist es ganz gesperrt. Gutschriften und Zeitkonto gelten nur für die Bildschirmzeit."
+msgstr "A separate daily limit for a program or category, within screen time. There is a warning shortly before; then the program is closed for the rest of the day while the rest of the computer stays usable. With 0 minutes it is blocked completely. Credits and the time bank only apply to screen time."
 
 msgid "{devices} kennt Limits für Programme noch nicht – bitte KidCTL dort aktualisieren."
 msgstr "{devices} does not support program limits yet – please update KidCTL there."
@@ -3875,8 +3875,8 @@ msgstr "Categories"
 msgid "Was zählt zu einer Kategorie?"
 msgstr "What belongs to a category?"
 
-msgid "Browser: alle Webbrowser, auch ohne Eintrag in der Programmliste (erkannt am Programmnamen). Chat und Musik & Video: Programme mit dieser Kategorie in der Programmliste. Laufen mehrere passende Programme gleichzeitig, zählt die Zeit einmal. Spiele begrenzt du mit „davon Spiele“ in der Wochenvorlage."
-msgstr "Browser: all web browsers, even without an entry in the program list (detected by program name). Chat and Music & video: programs with this category in the program list. If several matching programs run at the same time, the time counts once. Games are limited with “of which games” in the weekly schedule."
+msgid "Browser: alle Webbrowser, auch ohne Eintrag in der Programmliste (erkannt am Programmnamen). Chat und Musik & Video: Programme mit dieser Kategorie in der Programmliste. KI: bekannte Programme wie ChatGPT, Claude, Copilot oder LM Studio; KI-Websites im Browser zählen nicht dazu, sie lassen sich unter „Internet“ sperren. Laufen mehrere passende Programme gleichzeitig, zählt die Zeit einmal. Spiele begrenzt du mit „davon Spiele“ in der Wochenvorlage."
+msgstr "Browser: all web browsers, even without an entry in the program list (detected by program name). Chat and Music & video: programs with this category in the program list. AI: known programs such as ChatGPT, Claude, Copilot or LM Studio; AI websites in the browser do not count, you can block them under “Internet”. If several matching programs run at the same time, the time counts once. Games are limited with “of which games” in the weekly schedule."
 
 msgid "Limit hinzufügen"
 msgstr "Add limit"
@@ -4711,3 +4711,21 @@ msgstr "KidCTL does not control these Nintendo consoles, they keep running: {nam
 
 msgid "Beendet auch die Familienpause für dieses Kind."
 msgstr "Also ends the family pause for this child."
+
+msgid "KI"
+msgstr "AI"
+
+msgid "KI-Chatbots"
+msgstr "AI chatbots"
+
+msgid "Gesperrte Dienste"
+msgstr "Blocked services"
+
+msgid "Assistenten wie ChatGPT, Gemini, Claude und Copilot – ohne Begleiter-Bots wie Character.AI oder Replika."
+msgstr "Assistants such as ChatGPT, Gemini, Claude and Copilot – without companion bots such as Character.AI or Replika."
+
+msgid "ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika und weitere. Einen Dienst trotzdem erlauben: seine Adresse bei den Ausnahmen eintragen, z. B. chatgpt.com. KI-Antworten in Suchmaschinen und Microsoft 365 Copilot bleiben erreichbar."
+msgstr "ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika and more. To allow one service anyway, add its address to the exceptions, e.g. chatgpt.com. AI answers in search engines and Microsoft 365 Copilot remain available."
+
+msgid "{devices} kennt die Kategorie „KI“ noch nicht – bitte KidCTL dort aktualisieren."
+msgstr "{devices} does not know the “AI” category yet – please update KidCTL there."

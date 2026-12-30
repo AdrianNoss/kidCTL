@@ -4,7 +4,8 @@ dieselben Regeln.
 
 Zuordnung eines Prozesses: genau der App-Schlüssel (Steam: jede Plattform-Variante), bei Kategorien die
 freedesktop-Kategorien des Katalog-Eintrags (Windows: vom Agenten geschätzt, siehe ``win.catalog``); Browser zusätzlich
-am Programmnamen, auch ohne Katalog-Eintrag (portable Browser). Umbenannte Programme erkennt das nicht
+am Programmnamen, auch ohne Katalog-Eintrag (portable Browser). „KI“ (ergänzt 2026-12-30) nutzt statt Kategorien die
+festen Kennungen aus ``ai.py``. Umbenannte Programme erkennt das nicht
 (Restlücke, ``docs/limitations*``).
 """
 
@@ -12,6 +13,7 @@ from __future__ import annotations
 
 from typing import Callable, Iterable
 
+from .ai import is_ai_app, is_ai_file
 from .freeapps import is_browser_name, program_name
 from .i18n import N_
 from .protocol import is_steam_key
@@ -24,6 +26,7 @@ CATEGORIES: dict[str, tuple[str, frozenset[str]]] = {
     "cat:browser": (N_("Browser"), frozenset({"WebBrowser"})),
     "cat:chat": (N_("Chat"), frozenset({"InstantMessaging", "Chat"})),
     "cat:media": (N_("Musik & Video"), frozenset({"AudioVideo", "Audio", "Video"})),
+    "cat:ai": (N_("KI"), frozenset()),   # feste Kennungen (``ai.py``), Agent ab 0.54 (``FEATURE_AI_CATEGORY``)
 }
 
 
@@ -62,5 +65,7 @@ def matcher(limit_keys: Iterable[str], categories: dict[str, Iterable[str]],
             browser = bool(exe) and is_browser_name(program_name(exe))
         if browser and "cat:browser" in limits:
             out.add("cat:browser")
+        if "cat:ai" in limits and ((app_key is not None and is_ai_app(app_key)) or is_ai_file(exe)):
+            out.add("cat:ai")
         return out
     return match

@@ -42,7 +42,7 @@ Kinderrechner gilt die Sprache der Desktop-Sitzung.
 - **Spiele-Limit**: optional ein eigenes Tageskontingent für Spiele (Steam, Heroic, Lutris, Bottles und Apps der
   Gruppe „Spiele“; unter Windows auch Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect und Spiele, die ein Launcher wie
   Wargaming startet); Spiele werden nach einer Vorwarnung geschlossen, der Rest des Rechners bleibt nutzbar.
-- **Limits für Programme**: eigenes Tageslimit für ein Programm oder eine Kategorie (Browser, Chat, Musik & Video);
+- **Limits für Programme**: eigenes Tageslimit für ein Programm oder eine Kategorie (Browser, Chat, Musik & Video, KI);
   nach einer Vorwarnung wird das Programm geschlossen, der Rest des Rechners bleibt nutzbar.
 - **„Zählt nicht“-Programme**: Lern-Apps oder Office verbrauchen keine Bildschirmzeit, solange nur sie geöffnet sind;
   Browser, Terminals und Launcher lassen sich nicht ausnehmen.
@@ -59,8 +59,9 @@ Kinderrechner gilt die Sprache der Desktop-Sitzung.
   gesperrt; erlaubte Datenträger (Seriennummer) gelten für die ganze Familie, nur für Dateien. Das Kind kann einen
   gesperrten Datenträger im Chat anfragen.
 - **Website-Filter** (DNS):
-  - Whitelist mit Dienst-Bundles (YouTube, Wikipedia, Lern-Apps, Microsoft 365) oder Blacklist mit
+  - Whitelist mit Dienst-Bundles (YouTube, Wikipedia, Lern-Apps, Microsoft 365, KI-Chatbots) oder Blacklist mit
     Sperrlisten (HaGeZi, OISD, StevenBlack).
+  - KI-Chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI …) mit einem Häkchen sperren.
   - SafeSearch je Kind.
   - DNS-over-HTTPS bzw. DoT der Browser sind gesperrt.
 - **Auswertung**: Statistik pro Tag, Programm und Spiel, ein Protokoll gesperrter Programme und

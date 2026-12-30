@@ -299,3 +299,6 @@ msgstr "En {n} min se cerrarán todos los programas excepto los permitidos – g
 
 msgid "„{name}“ ist in der Familienpause nicht erlaubt."
 msgstr "“{name}” no está permitido durante la pausa familiar."
+
+msgid "KI"
+msgstr "IA"

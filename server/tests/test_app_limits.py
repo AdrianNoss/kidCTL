@@ -184,3 +184,22 @@ def test_english_card(client, parent):
         page = html.unescape(client.get(f"/children/{cid}/zeiten").text)
         assert "Program limits" in page and "Music & video" in page and "Add limit" in page
         assert _pol(ws).app_limits[0].name == ""   # Kategorie: Name übersetzt der Agent
+
+
+def test_ai_category(client, parent):
+    """Kategorie „KI“: wählbar, 0 Minuten erlaubt (gesperrt), Hinweis bei Agenten ohne die Fähigkeit."""
+    cid, tok = _setup(client, parent)
+    with device(client, tok, "pc", map_to=cid) as (ws, dev_id):
+        with SessionLocal() as db:
+            db.get(Device, dev_id).features = p.FEATURE_APP_LIMITS
+            db.commit()
+        hint = "kennt die Kategorie „KI“ noch nicht"
+        page = html.unescape(client.get(f"/children/{cid}/zeiten").text)
+        assert 'value="cat:ai"' in page and hint not in page
+        assert _limit(client, cid, tok, "cat:ai", 0).status_code == 303
+        assert [(lim.key, lim.minutes, lim.name) for lim in _pol(ws).app_limits] == [("cat:ai", 0, "")]
+        assert hint in html.unescape(client.get(f"/children/{cid}/zeiten").text)
+        with SessionLocal() as db:
+            db.get(Device, dev_id).features = f"{p.FEATURE_APP_LIMITS},{p.FEATURE_AI_CATEGORY}"
+            db.commit()
+        assert hint not in html.unescape(client.get(f"/children/{cid}/zeiten").text)

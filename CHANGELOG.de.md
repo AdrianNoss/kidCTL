@@ -14,6 +14,10 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
   andere wird geschlossen, die Bildschirmzeit steht (Agent ab 0.54, ältere sperren ganz).
 - **Windows:** In der Familienpause können „Zählt nicht“-Programme erlaubt bleiben, wie unter Linux.
 - **Tray:** Zeigt die laufende Familienpause und ihr Ende.
+- **Server:** KI-Chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI und weitere) lassen sich im Website-Filter
+  gesammelt sperren oder – ohne Begleiter-Bots – freigeben; KI-Programme stehen in der Programmliste in der Gruppe „KI“.
+- **Linux:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, LM Studio und weitere); 0 Minuten = gesperrt.
+- **Windows:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, Copilot und weitere); 0 Minuten = gesperrt.
 
 ### Fixes
 

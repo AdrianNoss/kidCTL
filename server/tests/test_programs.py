@@ -173,3 +173,10 @@ def test_steam_is_one_program_across_platforms(client, parent):
         programs.set_allowed(db, cid, set())
         db.commit()
         assert programs.policy_programs(db, cid) == []
+
+
+def test_group_for_ai():
+    from app.programs import group_for
+    assert group_for("", "appx:OpenAI.Codex_2p2nqsd0c76g0") == "ai"
+    assert group_for("Utility;Development;Chat", "flatpak:ai.lmstudio.lm-studio") == "ai"   # vor den Kategorien
+    assert group_for("Education", "exe:/usr/bin/gcompris-qt") == "education"

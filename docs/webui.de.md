@@ -22,7 +22,7 @@ Je Kind (Seite des Kindes):
   ![Wochenvorlage mit Zeitfenstern und „davon Spiele“](img/de/game-limit.webp)
 
 - **Limits für Programme** (Kind → *Zeiten*): eigenes Tageslimit in Minuten für ein Programm aus der Programmliste
-  oder eine Kategorie – *Browser*, *Chat* oder *Musik & Video*; höchstens 20 Limits je Kind, gleicher Wert an jedem
+  oder eine Kategorie – *Browser*, *Chat*, *Musik & Video* oder *KI*; höchstens 20 Limits je Kind, gleicher Wert an jedem
   Tag. Das Limit gilt innerhalb der Bildschirmzeit: Vorwarnung 5 und 1 Minute vorher, danach wird das Programm
   geschlossen und bis Tagesende bei jedem Start wieder; der restliche Rechner bleibt nutzbar. Der Tab *Heute* zeigt,
   wie viel davon heute genutzt ist, die Tray-App zeigt dem Kind die Restzeit.
@@ -30,12 +30,15 @@ Je Kind (Seite des Kindes):
     alle Rechner des Kindes zusammen. Auch „Zählt nicht“-Programme lassen sich begrenzen.
   - *Browser* erkennt KidCTL auch ohne Eintrag in der Programmliste am Programmnamen, *Chat* und *Musik & Video* an
     der Kategorie der Programme (unter Windows am Namen geschätzt).
+  - *KI* umfasst bekannte KI-Programme: ChatGPT, Claude, Copilot und Perplexity sowie lokale KI wie LM Studio, Jan,
+    GPT4All, Alpaca und Ollama. KI-Websites im Browser zählen nicht dazu; sie lassen sich unter *Internet* sperren.
+  - Mit 0 Minuten ist ein Programm oder eine Kategorie ganz gesperrt (im Vertrauensmodus bleibt es bei Hinweisen).
   - Gutschriften, Zeitkonto und genehmigte Anfragen erhöhen nur die Bildschirmzeit, nicht ein Programm-Limit – mehr
     Zeit gibt es, indem die Eltern das Limit ändern. Spiele begrenzt weiterhin das Spiele-Limit.
 
   > [!NOTE]
   > Limits für Programme braucht KidCTL ab Version 0.48 auf dem Rechner des Kindes; ältere Versionen setzen sie
-  > nicht durch. Die Karte nennt solche Rechner.
+  > nicht durch. Die Kategorie *KI* braucht Version 0.54. Die Karte nennt solche Rechner.
 
 - **Ferien und Feiertage**: Ferienzeiträume tragt ihr einmal für die Familie unter *Einstellungen → Familie →
   Ferien & Feiertage* ein; an diesen Tagen gilt für jedes Kind seine **Ferienvorlage** (Kind → *Zeiten*, gleiche Felder wie
@@ -125,9 +128,13 @@ Je Kind (Seite des Kindes):
 
 - **Internet** (Website-Filter):
   - **Aus**
-  - **Whitelist**: nur Freigegebenes. Dafür gibt es Bundles wie YouTube, Wikipedia, Lern-Apps oder
-    Microsoft 365.
+  - **Whitelist**: nur Freigegebenes. Dafür gibt es Bundles wie YouTube, Wikipedia, Lern-Apps,
+    Microsoft 365 oder KI-Chatbots (nur Assistenten wie ChatGPT, keine Begleiter-Bots wie Character.AI).
   - **Blacklist**: Sperrlisten, z. B. HaGeZi Multi + NSFW, plus eigene Sperren und Ausnahmen.
+    - **KI-Chatbots** (unter „Gesperrte Dienste“, standardmäßig aus) sperrt ChatGPT, Gemini, Claude, Copilot, Perplexity,
+      Grok, DeepSeek, Meta AI, Mistral, Poe, Duck.ai, Kimi, Qwen, Character.AI, Replika, JanitorAI und Chai.
+    - Einen einzelnen Dienst erlaubt ihr trotzdem, indem ihr seine Adresse bei den Ausnahmen eintragt, z. B.
+      `chatgpt.com`. Was erreichbar bleibt, steht unter [Grenzen](limitations.de.md#überall).
   - SafeSearch je Kind.
   - Eigene freigegebene bzw. gesperrte Domains: höchstens 1 000 je Feld.
 

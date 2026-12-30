@@ -13,6 +13,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
+from kidctl_common.ai import is_ai_app
 from kidctl_common.freeapps import never_free
 
 from .chat import device_ids_for_child
@@ -75,6 +76,7 @@ class CatalogEntry:
 # (Spiele vor Lernen usw., weil viele Apps mehrere Kategorien tragen).
 GROUPS = [
     ("game", N_("Spiele"), {"Game"}),
+    ("ai", N_("KI"), set()),
     ("education", N_("Lernen"), {"Education", "Science"}),
     ("internet", N_("Internet & Kommunikation"), {"Network", "WebBrowser", "Email", "Chat", "InstantMessaging"}),
     ("office", N_("Büro"), {"Office"}),
@@ -90,8 +92,10 @@ GROUP_LABELS = {gid: label for gid, label, _cats in GROUPS} | {
 OPEN_GROUPS = {"game", "custom"}  # aufgeklappt; die übrigen Gruppen zeigen nur ihre Zahlen
 
 
-def group_for(categories: str) -> str:
+def group_for(categories: str, key: str = "") -> str:
     cats = {c for c in categories.split(";") if c}
+    if "Game" not in cats and is_ai_app(key):   # feste Kennungen, siehe ``kidctl_common.ai``
+        return "ai"
     return next((gid for gid, _label, match in GROUPS if cats & match), "other")
 
 
@@ -126,7 +130,7 @@ def catalog_for_child(db: Session, child_id: int) -> list[CatalogEntry]:
             cats.setdefault(app.key, set()).update(c for c in (app.categories or "").split(";") if c)
             if e is None:
                 entries[app.key] = CatalogEntry(app.key, app.label, 1, app.key in allowed,
-                                                group=group_for(app.categories or ""),
+                                                group=group_for(app.categories or "", app.key),
                                                 game=auto or app.key in games, game_auto=auto)
             else:
                 e.devices += 1

@@ -23,7 +23,7 @@ Per child (the child's page):
   ![Weekly schedule with allowed hours and "of which games"](img/en/game-limit.webp)
 
 - **Program limits** (child → *Times*): a separate daily limit in minutes for an app from the app list or a
-  category – *Browser*, *Chat* or *Music & video*; at most 20 limits per child, the same value every day. The limit
+  category – *Browser*, *Chat*, *Music & video* or *AI*; at most 20 limits per child, the same value every day. The limit
   applies within screen time: warnings 5 and 1 minute before, then the app is closed and closed again on every
   start until the end of the day; the rest of the computer stays usable. The *Today* tab shows how much of it has
   been used today, the tray app shows the child the time left.
@@ -31,12 +31,15 @@ Per child (the child's page):
     computers. "Doesn't count" apps can be limited too.
   - KidCTL detects *Browser* by program name, even without an entry in the app list, and *Chat* and *Music & video*
     by the apps' category (estimated from the name on Windows).
+  - *AI* covers known AI programs: ChatGPT, Claude, Copilot and Perplexity as well as local AI such as LM Studio, Jan,
+    GPT4All, Alpaca and Ollama. AI websites in the browser do not count; you can block them under *Internet*.
+  - With 0 minutes an app or category is blocked completely (in trust mode the child only gets notices).
   - Credits, the time bank and approved requests only add screen time, not time for a program limit – for more
     time the parents change the limit. Games are still limited by the game limit.
 
   > [!NOTE]
-  > Program limits need KidCTL 0.48 or later on the child's computer; older versions don't enforce them. The card
-  > lists such computers.
+  > Program limits need KidCTL 0.48 or later on the child's computer; older versions don't enforce them. The
+  > *AI* category needs version 0.54. The card lists such computers.
 
 - **School holidays and public holidays**: enter school holiday periods once for the family under *Settings → Family →
   Holidays*; on those days each child's **school holiday schedule** applies (child → *Times*, same fields as the
@@ -125,9 +128,13 @@ Per child (the child's page):
 
 - **Internet** (web filter):
   - **Off**
-  - **Allow list**: only what is allowed. There are bundles such as YouTube, Wikipedia, learning apps or
-    Microsoft 365.
+  - **Allow list**: only what is allowed. There are bundles such as YouTube, Wikipedia, learning apps,
+    Microsoft 365 or AI chatbots (only assistants such as ChatGPT, no companion bots such as Character.AI).
   - **Block list**: block lists, e.g. HaGeZi Multi + NSFW, plus your own blocks and exceptions.
+    - **AI chatbots** (under "Blocked services", off by default) blocks ChatGPT, Gemini, Claude, Copilot, Perplexity,
+      Grok, DeepSeek, Meta AI, Mistral, Poe, Duck.ai, Kimi, Qwen, Character.AI, Replika, JanitorAI and Chai.
+    - To allow a single service anyway, add its address to the exceptions, e.g. `chatgpt.com`. What remains available is
+      listed under [Limitations](limitations.md#everywhere).
   - SafeSearch per child.
   - Your own allowed or blocked domains: at most 1,000 per field.
 

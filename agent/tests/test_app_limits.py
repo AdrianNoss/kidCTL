@@ -7,6 +7,7 @@ import asyncio
 import signal
 from datetime import timedelta
 
+from kidctl_common import ai
 from kidctl_common import applimits as al
 from kidctl_common import protocol as p
 from kidctl_common import tray as t
@@ -207,4 +208,50 @@ def test_winagent_limit(tmp_path, monkeypatch):
             clock[0] += 5
             await agent.tick_once()
         assert sorted(set(agent.programs.procs.killed)) == [51, 52]   # GCompris bleibt
+    asyncio.run(main())
+
+
+# ---------- Kategorie „KI“ ----------
+
+def test_ai_app_detection():
+    for key in ("appx:OpenAI.Codex_2p2nqsd0c76g0", "appx:OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0",
+                "appx:Claude_pzs8sxrjxfjjc", "appx:AnthropicPBC.Claude_fnn82j28hfe8t",
+                "appx:Microsoft.Copilot_8wekyb3d8bbwe", "appx:PerplexityAI.PerplexityApp_3jh4kjrg4dzr2",
+                "flatpak:io.gpt4all.gpt4all", "flatpak:ai.jan.Jan", "flatpak:com.jeffser.Alpaca",
+                r"exe:C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe",
+                r"exe:C:\Users\kind\AppData\Local\AnthropicClaude\claude.exe",
+                r"exe:C:\Users\kind\AppData\Local\Programs\Ollama\ollama app.exe",
+                "exe:/usr/lib/claude-desktop/claude-desktop", "exe:/usr/lib/chatgpt/codex-launcher",
+                "exe:/opt/lm-studio/lm-studio.AppImage"):
+        assert ai.is_ai_app(key), key
+    for key in (FIREFOX, GCOMPRIS, "exe:/usr/bin/claude", "exe:/usr/bin/code", "appx:MSTeams_8wekyb3d8bbwe",
+                "appx:Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe",   # Microsoft 365 Copilot: bewusst nicht
+                r"exe:C:\Program Files\Perplexity\Comet\Application\comet.exe", "exe:", ""):
+        assert not ai.is_ai_app(key), key
+
+
+def test_ai_matcher():
+    m = al.matcher(["cat:ai", "cat:browser"], {FIREFOX: ["WebBrowser"]})
+    assert m("flatpak:ai.jan.Jan", "/app/bin/Jan-Desktop") == {"cat:ai"}
+    assert m(None, "/tmp/.mount_LM-StuX/lm-studio") == {"cat:ai"}   # AppImage ohne Katalog-Eintrag
+    assert m(FIREFOX, "/usr/lib/firefox/firefox") == {"cat:browser"}
+    assert m(None, "/usr/bin/kwin_wayland") == set()
+    assert al.matcher(["cat:browser"], {})("flatpak:ai.jan.Jan", "/app/bin/Jan-Desktop") == set()
+
+
+def test_winagent_ai_zero_minutes_blocks(tmp_path, monkeypatch):
+    """0 Minuten = gesperrt: Das KI-Programm wird sofort geschlossen, andere Programme laufen weiter."""
+    table = {60: winproc(r"C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe", pid=60),
+             61: winproc(r"C:\Program Files\GCompris\gcompris-qt.exe", pid=61)}
+    agent, clock = _winagent(tmp_path, monkeypatch, table, [])
+    agent.policy.children[0].app_limits = [p.AppLimit(key="cat:ai", minutes=0)]
+    agent.applimits.clock = lambda: clock[0]
+    desk = agent.applimits.desktop = Desk()
+
+    async def main():
+        for _ in range(2):
+            await agent.tick_once()
+            clock[0] += 5
+        assert set(agent.programs.procs.killed) == {60}
+        assert desk.sent[0][0] == "Zeit für KI aufgebraucht"
     asyncio.run(main())

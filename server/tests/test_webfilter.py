@@ -5,6 +5,7 @@ import asyncio
 import httpx
 import pytest
 
+from kidctl_common import ai
 from kidctl_common import protocol as p
 
 from app import webfilter
@@ -142,3 +143,41 @@ def test_new_child_and_migration_default_off(client, parent):
     with SessionLocal() as db:
         c = db.get(Child, cid)
         assert c.web_mode == "off" and c.safesearch is True
+
+
+def test_ai_bundle_deny_and_allow(client, parent, monkeypatch):
+    """KI-Chatbots: Sperre (Blacklist, auch Begleiter-Bots) und Freigabe (Whitelist, nur Assistenten) sind getrennte
+    Häkchen – ein Moduswechsel sperrt oder öffnet nichts."""
+    monkeypatch.setattr(webfilter, "refresh_lists", lambda only=None: asyncio.sleep(0, set()))
+    cid, tok = _setup(client, parent)
+    with device(client, tok, "pc", map_to=cid) as (ws, _):
+        _policy(ws)
+        _save(client, cid, tok, web_mode="blacklist", deny="tiktok.com")
+        assert _policy(ws).children[0].web.deny == ["tiktok.com"]   # Standard: nicht gesperrt
+        assert 'name="deny_bundle" value="ai">' in client.get(f"/children/{cid}/internet").text
+
+        _save(client, cid, tok, web_mode="blacklist", deny="tiktok.com", allow="chatgpt.com",
+              deny_bundle=["ai", "youtube", "x"])   # YouTube hat keine Sperre
+        web = _policy(ws).children[0].web
+        assert set(web.deny) == {"tiktok.com", *ai.CHAT_DOMAINS} and web.deny == sorted(web.deny)
+        assert web.allow == ["chatgpt.com"]   # Ausnahme geht an den Agenten, dort gewinnt sie
+        assert 'name="deny_bundle" value="ai" checked>' in client.get(f"/children/{cid}/internet").text
+
+        # Gleiche Auswahl in der Whitelist: nichts freigegeben
+        _save(client, cid, tok, web_mode="whitelist", deny_bundle=["ai"])
+        web = _policy(ws).children[0].web
+        assert web.allow == [] and web.deny == []
+        _save(client, cid, tok, web_mode="whitelist", bundle=["ai"])
+        web = _policy(ws).children[0].web
+        assert set(ai.ASSISTANT_DOMAINS) <= set(web.allow)
+        assert not set(ai.COMPANION_DOMAINS) & set(web.allow)
+        assert not {"google.com", "www.google.com", "microsoft.com", "live.com"} & set(web.allow)
+        # … und die Freigabe sperrt in der Blacklist nichts
+        _save(client, cid, tok, web_mode="blacklist", bundle=["ai"])
+        assert _policy(ws).children[0].web.deny == []
+
+
+def test_bundle_domains_valid():
+    for b in webfilter.BUNDLES.values():
+        for d in b.domains + b.deny:
+            assert webfilter.normalize_domain(d) == d

@@ -42,7 +42,7 @@ child's computer the language of the desktop session is used.
 - **Game limit**: optional separate daily allowance for games (Steam, Heroic, Lutris, Bottles and apps in
   the "Games" group; on Windows also Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect and games started by a
   launcher such as Wargaming); games are closed after a warning, the rest of the computer stays usable.
-- **Program limits**: a separate daily limit for an app or category (browser, chat, music & video); the app is
+- **Program limits**: a separate daily limit for an app or category (browser, chat, music & video, AI); the app is
   closed after a warning, the rest of the computer stays usable.
 - **"Doesn't count" apps**: learning apps or office use no screen time while only they are open; browsers,
   terminals and launchers cannot be exempted.
@@ -59,8 +59,9 @@ child's computer the language of the desktop session is used.
   allowed drives (serial number) apply to the whole family, for files only. The child can ask for a blocked drive in
   the chat.
 - **Web filter** (DNS):
-  - Allow list with service bundles (YouTube, Wikipedia, learning apps, Microsoft 365) or block list with
+  - Allow list with service bundles (YouTube, Wikipedia, learning apps, Microsoft 365, AI chatbots) or block list with
     block lists (HaGeZi, OISD, StevenBlack).
+  - Block AI chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI …) with one checkbox.
   - SafeSearch per child.
   - Browsers' DNS-over-HTTPS and DoT are blocked.
 - **Reports**: statistics per day, app and game, a log of blocked apps and

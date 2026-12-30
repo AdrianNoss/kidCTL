@@ -30,6 +30,11 @@
       <textarea name="allow" rows="3" placeholder="{{ _('schule.de') }}">{{ web.allow | join("\n") }}</textarea></label>
 
     <div class="mode-blacklist">
+    <h3>{{ _("Gesperrte Dienste") }}</h3>
+    {% for b in bundles.values() if b.deny %}
+    <label class="option"><input type="checkbox" name="deny_bundle" value="{{ b.id }}"{% if b.id in web.deny_bundles %} checked{% endif %}>
+      <span>{{ _(b.name) }}{% if b.deny_note %}<small>{{ _(b.deny_note) }}</small>{% endif %}</span></label>
+    {% endfor %}
     <h3>{{ _("Sperrlisten") }}</h3>
     <div class="options">
     {% for b in blocklists.values() %}{% set st = list_states.get(b.id) %}

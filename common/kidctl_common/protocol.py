@@ -403,6 +403,7 @@ FEATURE_FREE_APPS = "free_apps"   # Agent wertet ``ChildPolicy.free_apps`` aus (
 FEATURE_APP_LIMITS = "app_limits"   # Agent wertet ``ChildPolicy.app_limits`` aus (ab 0.48)
 FEATURE_CHORES = "chores"   # Tray-App meldet Aufgaben (``chore_done``), Agent zeigt ``chore_done``-Einträge (ab 0.50)
 FEATURE_TRUST = "trust"   # Agent wertet ``ChildPolicy.trust_mode``/``trust_cap_minutes`` aus (ab 0.50)
+FEATURE_AI_CATEGORY = "ai_category"   # Agent kennt das Limit ``cat:ai`` (ab 0.54)
 FEATURE_USB = "usb"   # Agent sperrt USB-Datenträger (``usb_block``/``usb_allowed``), meldet ``media_report`` (ab 0.50)
 FEATURE_PAUSE = "family_pause"   # Agent wertet ``ChildPolicy.lock_free_apps`` aus (ab 0.54)
 

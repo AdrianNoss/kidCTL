@@ -2197,6 +2197,7 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
   Abschnitt „Familienpause“.
 - **KI-Dienste als Kategorie** (Roadmap `ai-bundle`): Dienst-Bundle „KI-Chatbots“ (ChatGPT, Gemini, Claude, Copilot,
   Character.AI …) im Website-Filter und Programmkategorie „KI“ – sperren, erlauben oder mit eigenem Tageslimit.
+  Details entschieden 2026-12-30, siehe „KI-Dienste als Kategorie“.
 - **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
   Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
 
@@ -2308,6 +2309,43 @@ Abgestimmt mit Adrian (über die Planungssitzung, alle Empfehlungen übernommen)
   JavaScript), Zeile je Limit „verbraucht von Limit“ im Tab *Heute*, Tray-Zeile „<Name>: noch … von …“ bzw. „für heute
   aufgebraucht“ (Linux und Windows, kein eigenes Vordergrundfenster).
 - **Restlücken:** siehe `docs/limitations*` („Limits für Programme nach Name und Kategorie“).
+
+## KI-Dienste als Kategorie (entschieden 2026-12-30 per /grill-me, umgesetzt 2026-12-30, Ziel 0.54)
+
+Roadmap `ai-bundle`. Abgestimmt mit Adrian (alle Empfehlungen übernommen):
+
+- **Website-Filter:** Bundle `ai` („KI-Chatbots“) mit zwei getrennt gespeicherten Häkchen, beide standardmäßig aus (auch
+  für neue Kinder; Startwerte setzen später die Altersvorlagen). Ein Moduswechsel sperrt oder öffnet so nichts.
+  - *Blacklist* („Gesperrte Dienste“): sperrt Assistenten und Begleiter-Bots (`child_web_bundle.bundle = "deny:ai"`, keine
+    Migration). Ausnahme für einen Dienst über das vorhandene Feld „Ausnahmen“ mit seiner Adresse; gesperrt werden
+    deshalb nur die aufgerufenen Adressen, nicht die Datei-Server der Anbieter.
+  - *Whitelist*: gibt nur Assistenten frei, samt Datei-Servern und Anmeldung, ohne Begleiter-Bots und ohne Google-Suche.
+- **Tageslimit nur für Programme:** Kategorie `cat:ai` neben Browser/Chat/Musik & Video. Zeit auf Websites misst KidCTL
+  nicht (DNS sieht keine Dauer, erlaubte Aufrufe werden nicht gespeichert). 0 Minuten = gesperrt, kein eigener Schalter;
+  im Vertrauensmodus wie bei allen Limits nur Hinweise.
+- **Programme:** Online-Assistenten und lokale KI, erkannt an festen Kennungen in `kidctl_common/ai.py` (Server und Agent
+  gemeinsam), nicht an Wörtern im Namen. KI-Browser (Comet) zählen als Browser, Entwicklungswerkzeuge nicht als KI.
+  Eigene Gruppe „KI“ in der Programmliste.
+- **Protokoll:** Fähigkeit `ai_category` (Agent ab 0.54); die Limit-Karte nennt Geräte ohne sie. Ältere Agenten
+  ignorieren das Limit, die Website-Sperre wirkt auch dort (`WebFilter.deny`).
+- **Freigabe-Anfragen** nennen bei KI-Diensten die Adresse des Dienstes (`gemini.google.com` statt `google.com`).
+- **Copilot:** gesperrt wird `copilot.microsoft.com`/`copilot.com`, nicht Microsoft 365 Copilot (`m365.cloud.microsoft`,
+  auch Schulkonten). Stand 2026-12-30 verlinkt `copilot.com` den Chat teilweise auf `m365.cloud.microsoft/chat`; die
+  Freigabe enthält diese Adresse daher. Verhalten nach der Anmeldung nicht geprüft.
+- **Restlücken:** `docs/limitations*` („KI-Kategorie“, „KI-Chatbots sperren“).
+
+Belege (abgerufen 2026-12-30):
+
+| Bereich | Quelle |
+|---|---|
+| ChatGPT | <https://help.openai.com/en/articles/9247338> (Domains); `chat.openai.com` leitet auf `chatgpt.com` |
+| Gemini | <https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings> |
+| Claude | <https://claude.com/docs/third-party/claude-desktop/firewall.md> (`claude.ai`, `assets-proxy.anthropic.com`, `hcaptcha.com`, `claudeusercontent.com`) |
+| Übrige Dienste | Startseite des Dienstes selbst aufgerufen, Datei-Server aus den dort geladenen Adressen (ohne Anmeldung) |
+| Store-Kennungen | Microsoft Store (`apps.microsoft.com`), winget (`OpenAI.ChatGPT`, `Anthropic.Claude`); Copilot: <https://learn.microsoft.com/en-us/windows/client-management/manage-windows-copilot> |
+| `mscopilot.exe` | <https://lolbas-project.github.io/lolbas/OtherMSBinaries/Mscopilot/> (kein Beleg von Microsoft) |
+| `LM Studio.exe`, `Jan-Desktop.exe`, `ollama app.exe`, `ChatGPT.exe` | Scoop-Bucket Extras; Jan und Ollama zusätzlich Hersteller-Repository |
+| Linux-Pakete | Flathub (`ai.lmstudio.lm-studio`, `ai.jan.Jan`, `io.gpt4all.gpt4all`, `com.jeffser.Alpaca`), AUR (`claude-desktop`, `chatgpt-desktop`, `lmstudio-bin`, `jan`, `gpt4all-chat`) |
 
 ## Nintendo-Switch-Spielzeit (experimentell, Phase 1 nur lesen; entschieden 2026-11-26, umgesetzt 2026-11-26)
 
@@ -5045,3 +5083,10 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Konsole werden geschlossen, Zeit steht, Einzelsperre bleibt strenger, Anmeldung während der Pause, Durchsetzung ohne
   Server und nach Neustart, Ende; Windows 11: Vorwarnung, nur der Rechner läuft weiter, Edge, Epic und Editor werden
   geschlossen, Ende. Nicht live getestet: Nintendo-Konsole (nur per Test), Agent älter als 0.54.
+- 2026-12-30: KI-Dienste als Kategorie (Roadmap `ai-bundle`, Ziel 0.54; Details per /grill-me): Bundle „KI-Chatbots“ im
+  Website-Filter (Sperre und Freigabe als getrennte Häkchen), Limit-Kategorie „KI“ (`cat:ai`, 0 Minuten = gesperrt) und
+  Gruppe „KI“ in der Programmliste, gemeinsame Listen in `kidctl_common/ai.py`, Fähigkeit `ai_category`, Anfragen nennen
+  die Adresse des KI-Dienstes. Keine Migration, keine neue Route. Getestet: pytest Server und Agent komplett, erzeugte
+  Zonen mit echtem Unbound im Container (gesperrte Dienste NXDOMAIN, Ausnahme, Google und Microsoft 365 erreichbar),
+  Design-Durchsicht (Internet, Zeiten, Programme), `ruff check`, `dev/check_docs_parity.py`, `hugo --minify`. Nicht
+  getestet: Lauf in der Linux-/Windows-VM und mit echten KI-Programmen, Anmeldung bei den Diensten im Whitelist-Modus.

@@ -300,3 +300,6 @@ msgstr "In {n} min all programs except the allowed ones will be closed – pleas
 
 msgid "„{name}“ ist in der Familienpause nicht erlaubt."
 msgstr "“{name}” is not allowed during the family pause."
+
+msgid "KI"
+msgstr "AI"
