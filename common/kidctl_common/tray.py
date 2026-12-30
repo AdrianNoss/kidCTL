@@ -134,6 +134,9 @@ class TrayState(BaseModel):
     game_over_seconds: int = 0
     # Nintendo Switch (Phase 2, ergänzt 2026-12-05): Anteil an ``used_seconds``/``game_used_seconds``
     switch_seconds: int = 0
+    # Familienpause mit Ausnahmen (ergänzt 2026-12-30): nur erlaubte Programme laufen; Ende (None = bis zur Freigabe)
+    family_pause: bool = False
+    family_pause_until: datetime | None = None
 
 
 class TrayChat(BaseModel):

@@ -77,6 +77,10 @@ def detail_lines(state: t.TrayState) -> list[str]:
                                                              allowed=fmt_duration(state.allowed_minutes * 60))]
     if state.switch_seconds:   # Nintendo Switch zählt mit (ältere Agenten senden 0)
         lines.append(_("davon Nintendo Switch: {time}").format(time=fmt_duration(state.switch_seconds)))
+    if state.allowed and state.family_pause:   # nur erlaubte Programme laufen (ältere Agenten senden False)
+        lines.insert(1, _("Familienpause bis {end} Uhr – nur erlaubte Programme").format(
+            end=f"{state.family_pause_until.astimezone():%H:%M}") if state.family_pause_until
+            else _("Familienpause bis zur Freigabe – nur erlaubte Programme"))
     if state.allowed and state.free:   # nur Programme offen, die nicht zählen (ältere Agenten senden False)
         lines.insert(1, _("Die Zeit läuft gerade nicht"))
     if state.window_start and state.window_end:

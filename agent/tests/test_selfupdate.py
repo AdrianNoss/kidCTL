@@ -179,4 +179,4 @@ def test_hello_announces_feature():
 
     conn = Connection({"server_url": "https://x", "token": "t"}, Agent)
     assert json.loads(conn._hello())["features"] == [p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
-                                                     p.FEATURE_TRUST, p.FEATURE_AI_CATEGORY]
+                                                     p.FEATURE_TRUST, p.FEATURE_PAUSE, p.FEATURE_AI_CATEGORY]

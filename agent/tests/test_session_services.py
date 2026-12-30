@@ -91,6 +91,7 @@ def _watcher(ps):
 
         lang_of = staticmethod(lambda user: "de")
         policy = None
+        pause_users = frozenset()
         desktop = type("D", (), {"notify": staticmethod(notify)})()
 
     w = ProgramWatcher(FakeAgent(), kill=lambda pid, sig: killed.append(pid), read=lambda pid: ps.get(pid))

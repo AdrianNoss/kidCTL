@@ -280,5 +280,26 @@ msgstr "“{name}” is blocked. You can ask your parents to allow it."
 msgid "„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden."
 msgstr "“{name}” is blocked and cannot be allowed individually."
 
+msgid "Familienpause"
+msgstr "Family pause"
+
+msgid "Familienpause beendet"
+msgstr "Family pause over"
+
+msgid "Du kannst wieder alle freigegebenen Programme nutzen."
+msgstr "You can use all your allowed programs again."
+
+msgid "Nur erlaubte Programme laufen."
+msgstr "Only allowed programs can run."
+
+msgid "Alle anderen Programme werden jetzt geschlossen. Nur erlaubte laufen weiter."
+msgstr "All other programs are being closed now. Only allowed ones keep running."
+
+msgid "In {n} min werden alle Programme außer den erlaubten geschlossen – bitte speichern."
+msgstr "In {n} min all programs except the allowed ones will be closed – please save your work."
+
+msgid "„{name}“ ist in der Familienpause nicht erlaubt."
+msgstr "“{name}” is not allowed during the family pause."
+
 msgid "KI"
 msgstr "AI"

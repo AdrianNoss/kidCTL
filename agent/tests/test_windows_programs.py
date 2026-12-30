@@ -152,6 +152,8 @@ class FakeProcs:
 
 
 class FakeAgent:
+    pause_users = frozenset()
+
     def __init__(self, mode="enforce", programs=()):
         self.policy = p.Policy(version="v", timezone="Europe/Berlin", users={"kind": 1}, children=[{
             "id": 1, "name": "Lisa", "program_mode": mode, "allowed_programs": list(programs),

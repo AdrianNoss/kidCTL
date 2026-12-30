@@ -602,6 +602,9 @@ a.tile:hover { background:color-mix(in srgb, var(--on-surface) 8%, var(--surface
                                     transform:rotate(-45deg); transition:transform .15s; margin-right:.125rem; }
 .section-toggle[open] > summary { margin-bottom:.5rem; }
 .section-toggle[open] > summary::before { transform:rotate(45deg); }
+/* Als ganze Karte (z. B. Familienpause auf der Übersicht): Kartenüberschrift als Schalter */
+.card > .section-toggle { margin:0; }
+.section-toggle > summary h2 { margin:0; }
 .section-toggle > summary .count { background:var(--primary-container); color:var(--on-primary-container); }
 .filter-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:.75rem 1rem; padding:.75rem 0 .25rem;
                border-top:1px solid var(--outline-variant); margin-top:.375rem; }

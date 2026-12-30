@@ -32,6 +32,7 @@ BLOCKED_FILE = "blocked.json"
 MAX_PENDING = 500
 REPORT_DEDUP = {"audit": 600.0, "enforce": 60.0, "domain": 600.0}  # gleiche Meldung höchstens so oft
 NOTIFY_DEDUP = 60.0
+PAUSE = "pause"   # Modus in ``effective``: Familienpause, nur die dort erlaubten Programme laufen
 MAX_FORKS = 65536  # gemerkte Eltern aus fork()-Events (älteste fallen heraus)
 RECENT_SECONDS = 24 * 3600  # gesperrte Einträge für „Freigabe anfragen“ so lange anbieten
 RECENT_MAX = 100            # je User
@@ -73,44 +74,66 @@ class ProgramWatcher:
         self.pending: list[p.BlockedEvent] = [
             p.BlockedEvent.model_validate(e) for e in (store.load(BLOCKED_FILE) or {}).get("events", [])]
         self._targets: dict[int, tuple[str, str, Allowed]] | None = None
+        self._effective = None   # wie ``_targets``, mit Familienpause
+        self._pause_quiet = False   # Beginn der Pause: Laufendes ohne einzelne Hinweise schließen (Vorwarnung kam schon)
         self._tasks: set[asyncio.Task] = set()
 
     # ---------- Zielmenge aus der Policy ----------
 
     def policy_changed(self) -> None:
-        self._targets = None
+        self._targets = self._effective = None
         self.handled.clear()  # Freigaben können sich geändert haben
 
+    async def apply_pause(self) -> None:
+        """Familienpause hat begonnen oder geendet: sofort anwenden."""
+        self.policy_changed()
+        self._pause_quiet = True
+        try:
+            await self.scan()
+        finally:
+            self._pause_quiet = False
+
     def targets(self) -> dict[int, tuple[str, str, Allowed]]:
-        """UID -> (User, Modus, Erlaubt) für zugeordnete Nicht-Admins mit Programmkontrolle."""
+        """UID -> (User, Modus, Erlaubt) für zugeordnete Nicht-Admins mit Programmkontrolle (laut Policy, ohne
+        Familienpause – danach richten sich auch die Mounts)."""
         if self._targets is None:
-            out = {}
-            pol = self.agent.policy
-            if pol is not None:
-                children = {c.id: c for c in pol.children}
-                now = self.agent.now_local()
-                today = now.date()
-                eligible = self.agent.decisions(now)  # ohne Admins
-                for user, child_id in pol.users.items():
-                    child = children.get(child_id)
-                    if child is None or child.program_mode == "off" or user not in eligible:
-                        continue
-                    try:
-                        pw = pwd.getpwnam(user)
-                    except KeyError:
-                        continue
-                    uid, home = pw.pw_uid, pw.pw_dir
-                    out[uid] = (user, child.program_mode,
-                                Allowed(self.spec.globs, set(child.programs_on(today)), self.base_exact,
-                                        self.spec.excludes, steam_root=f"{STEAM_ROOT}/{user}/",
-                                        pkg_dirs=self.pkg_dirs, home=home))
-            self._targets = out
+            self._targets = self._build()
         return self._targets
+
+    def effective(self) -> dict[int, tuple[str, str, Allowed]]:
+        """Wie ``targets``, aber für User in der Familienpause Modus ``PAUSE`` mit den dort erlaubten Programmen."""
+        if self._effective is None:
+            self._effective = {**self.targets(), **self._build(self.agent.pause_users)}
+        return self._effective
+
+    def _build(self, paused: set[str] | None = None) -> dict[int, tuple[str, str, Allowed]]:
+        out = {}
+        pol = self.agent.policy
+        if pol is None or (paused is not None and not paused):
+            return out
+        children = {c.id: c for c in pol.children}
+        now = self.agent.now_local()
+        today = now.date()
+        eligible = self.agent.decisions(now)  # ohne Admins
+        for user, child_id in pol.users.items():
+            child = children.get(child_id)
+            if child is None or user not in eligible or (child.program_mode == "off" if paused is None else user not in paused):
+                continue
+            try:
+                pw = pwd.getpwnam(user)
+            except KeyError:
+                continue
+            uid, home = pw.pw_uid, pw.pw_dir
+            keys = set(child.programs_on(today)) if paused is None else self.agent.pause_keys(user, today)
+            out[uid] = (user, child.program_mode if paused is None else PAUSE,
+                        Allowed(self.spec.globs, keys, self.base_exact, self.spec.excludes,
+                                steam_root=f"{STEAM_ROOT}/{user}/", pkg_dirs=self.pkg_dirs, home=home))
+        return out
 
     # ---------- Prüfen ----------
 
     async def scan(self) -> None:
-        targets = self.targets()
+        targets = self.effective()
         if not targets:
             return
         alive = set()
@@ -139,7 +162,7 @@ class ProgramWatcher:
             del forks[next(iter(forks))]
 
     async def check_pid(self, pid: int) -> tuple | None:
-        targets = self.targets()
+        targets = self.effective()
         if not targets:
             return None
         info = self.read(pid)
@@ -154,7 +177,7 @@ class ProgramWatcher:
             return info.ident
         self.handled.add(info.ident)
         user, mode, allowed = targets[info.uid]
-        if mode == "enforce" and not self.base_exact:
+        if mode in ("enforce", PAUSE) and not self.base_exact:
             mode = "audit"  # Sicherung: ohne Basisliste nie beenden (würde die Sitzung zerstören)
         chain: tuple | None = None
 
@@ -171,6 +194,15 @@ class ProgramWatcher:
                 self.lineage.setdefault((info.pid, info.start), chain)
             return info.ident
         name = self.names.get(verdict.key, verdict.name)
+        if mode == PAUSE:   # nicht ins Sperrprotokoll, keine Freigabe-Anfrage: das Programm ist nur gerade zu
+            try:
+                self.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            if not self._pause_quiet and not login_service(info, ancestors(), self._session_starts(info.uid)):
+                await self._notify_pause(user, info.uid, verdict.key, name)
+            log.info("In der Familienpause geschlossen: %s (%s) von %s, PID %s", name, verdict.key, user, pid)
+            return info.ident
         if mode == "enforce":
             try:
                 self.kill(pid, signal.SIGKILL)
@@ -217,6 +249,16 @@ class ProgramWatcher:
         async def ask(u: str) -> None:
             await self.agent.open_access_dialog(u, key)
         await self.agent.desktop.notify(user, uid, title, body, on_action=ask, action=action)
+
+    async def _notify_pause(self, user: str, uid: int, key: str, name: str) -> None:
+        now = self.clock()
+        if now - self.last_notify.get((user, key), -1e9) < NOTIFY_DEDUP:
+            return
+        self.last_notify[(user, key)] = now
+        with i18n.use(self.agent.lang_of(user)):
+            title = _("Familienpause")
+            body = _("„{name}“ ist in der Familienpause nicht erlaubt.").format(name=self.display_name(key, name))
+        await self.agent.desktop.notify(user, uid, title, body)
 
     def display_name(self, key: str, fallback: str) -> str:
         """Programmname in der aktuellen Sprache (englischer Name aus der .desktop-Datei, falls vorhanden)."""

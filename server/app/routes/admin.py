@@ -64,7 +64,49 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     chat.expire_stale_requests(db)
     return render(request, "dashboard.html", children=children, devices=devices, online=manager.is_online,
                   pending=chat.pending_count(db), status={c.id: policy.day_status(db, c) for c in children},
-                  fmt_minutes=sch.fmt_minutes, is_locked=lk.is_locked, playing=nowplaying.for_children(db))
+                  fmt_minutes=sch.fmt_minutes, is_locked=lk.is_locked, playing=nowplaying.for_children(db),
+                  is_paused=lk.is_paused, lock_end=lk.lock_end, pause=_pause_card(db, children, devices))
+
+
+def _pause_card(db: Session, children: list[Child], devices: list[Device]) -> dict | None:
+    """Karte „Familienpause“: ab zwei Kindern bzw. solange eine Pause läuft."""
+    paused = [c for c in children if lk.is_paused(c)]
+    if len(children) < 2 and not paused:
+        return None
+    mapped = set().union(*(chat.device_ids_for_child(db, c.id) for c in children))
+    return dict(children=paused, end=paused[0].pause_until if paused else None,
+                free_apps=any(c.pause_free_apps for c in paused),
+                durations=lk.PAUSE_DURATIONS, max_grace=lk.MAX_GRACE_MINUTES,
+                old_devices=lk.pause_old_devices(d for d in devices if d.id in mapped),
+                consoles=[c.name for c in nintendo.consoles(db) if not c.control] if settings.nintendo else [])
+
+
+async def _push_children(db: Session, children: list[Child]) -> None:
+    await policy.push_policies(db, set().union(*(chat.device_ids_for_child(db, c.id) for c in children)))
+
+
+@router.post("/family-pause", dependencies=[Depends(csrf_protect)])
+async def family_pause(duration: str = Form(""), grace: str = Form("1"), free_apps: str = Form(""),
+                       db: Session = Depends(get_db)):
+    children = list(db.scalars(select(Child)))
+    try:
+        lk.pause(children, duration, lk.parse_grace(grace), free_apps == "1")
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(400, str(e)) from None
+    db.commit()
+    await _push_children(db, children)
+    return _redirect("/")
+
+
+@router.post("/family-pause/end", dependencies=[Depends(csrf_protect)])
+async def family_pause_end(db: Session = Depends(get_db)):
+    children = list(db.scalars(select(Child)))
+    for child in children:
+        lk.end_pause(child)
+    db.commit()
+    await _push_children(db, children)
+    return _redirect("/")
 
 
 # ---------- Kinder ----------
@@ -113,7 +155,8 @@ async def child_delete(child_id: int, db: Session = Depends(get_db)):
 def _child_head(db: Session, child: Child) -> dict:
     """Was der gemeinsame Kopf aller Seiten eines Kindes braucht."""
     return dict(playing=nowplaying.for_children(db).get(child.id, []),
-                pending_chat=chat.pending_count(db).get(child.id, 0), is_locked=lk.is_locked)
+                pending_chat=chat.pending_count(db).get(child.id, 0), is_locked=lk.is_locked,
+                is_paused=lk.is_paused, lock_end=lk.lock_end)
 
 
 def _child_page(request: Request, db: Session, child: Child, tab: str = "heute", status_code: int = 200, **ctx):

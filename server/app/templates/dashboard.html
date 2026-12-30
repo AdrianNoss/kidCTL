@@ -17,6 +17,37 @@
   </form>
 </section>
 {% endif %}
+{% if pause %}
+<section class="card{% if pause.children %} locked-card{% endif %}" id="familienpause">
+  {% if pause.children %}
+  <h2>{{ _("Familienpause") }}</h2>
+  <p><strong>{% if pause.end %}{{ _("Pause bis {time}").format(time=pause.end | localtime("%H:%M")) }}{% else %}{{ _("Pause bis zur Freigabe") }}{% endif %}</strong> – {{ pause.children | map(attribute="name") | join(", ") }}{% if pause.free_apps %} · {{ _("„Zählt nicht“-Programme erlaubt") }}{% endif %}</p>
+  <form method="post" action="/family-pause/end">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <button type="submit">{{ _("Pause beenden") }}</button>
+  </form>
+  <p class="muted"><small>{{ _("Einzeln gesperrte Kinder bleiben danach gesperrt.") }}</small></p>
+  {% else %}
+  <details class="section-toggle"><summary><h2>{{ _("Familienpause") }}</h2></summary>
+  <form method="post" action="/family-pause" class="stack">
+    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+    <label>{{ _("Dauer") }} <select name="duration">
+      {% for key, label in pause.durations.items() %}<option value="{{ key }}">{{ _(label) }}</option>{% endfor %}
+    </select></label>
+    <label>{{ _("Beginnt in") }} <span class="unit"><input type="number" name="grace" min="0" max="{{ pause.max_grace }}" value="1" class="short" required> {{ _("min") }}</span></label>
+    <label class="check"><input type="checkbox" name="free_apps" value="1"> {{ _("„Zählt nicht“-Programme erlaubt lassen (z. B. Lernprogramme)") }}</label>
+    <button type="submit" class="danger">{{ _("Alle Kinder pausieren") }}</button>
+  </form>
+  {% endif %}
+  <details class="help"><summary>{{ _("Was passiert in der Familienpause?") }}</summary>
+    <p>{{ _("Sperrt die Rechner aller Kinder nach der Vorwarnzeit. Eine Dauer läuft auch ohne Internetverbindung ab.") }}</p>
+    <p>{{ _("Mit erlaubten Programmen bleibt das Kind angemeldet, alles andere wird geschlossen, und die Bildschirmzeit steht. Die Programme legst du je Kind unter „Programme“ fest („Zählt nicht“); Browser gehören nie dazu. Ohne solche Programme wird das Kind ganz gesperrt.") }}</p>
+    {% if pause.old_devices %}<p>{{ _("Diese Rechner kennen erlaubte Programme noch nicht und sperren ganz, bis KidCTL dort aktualisiert ist: {names}").format(names=pause.old_devices | join(", ")) }}</p>{% endif %}
+    {% if pause.consoles %}<p>{{ _("Diese Nintendo-Konsolen steuert KidCTL nicht, sie laufen weiter: {names}").format(names=pause.consoles | join(", ")) }}</p>{% endif %}
+  </details>
+  {% if not pause.children %}</details>{% endif %}
+</section>
+{% endif %}
 <h2 class="section-title first">{{ _("Kinder") }}</h2>
 {% if children %}
 <div class="kids">
@@ -26,7 +57,7 @@
       <div>
         <a href="/children/{{ c.id }}" class="kid-name">{{ c.name }}</a>
         <div class="kid-meta">
-          {% if locked %}<span class="pill danger">{% if c.locked_until %}{{ _("gesperrt bis {time}").format(time=c.locked_until | localtime("%H:%M")) }}{% else %}{{ _("gesperrt") }}{% endif %}</span>{% endif %}
+          {% if locked %}<span class="pill danger">{% if lock_end(c) %}{{ _("gesperrt bis {time}").format(time=lock_end(c) | localtime("%H:%M")) }}{% else %}{{ _("gesperrt") }}{% endif %}</span>{% endif %}
           {% if playing.get(c.id) %}<span class="pill play" title="{{ _('Spielt gerade') }}">▶ {{ playing[c.id] | join(", ") }}</span>{% endif %}
           {% if st.window_start %}<span>{{ _("Erlaubt") }} {{ st.window_start.strftime("%H:%M") }}–{{ st.window_end.strftime("%H:%M") }}</span>{% endif %}
         </div>

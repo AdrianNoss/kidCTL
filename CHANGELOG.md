@@ -8,6 +8,12 @@ only appear here once the corresponding security advisory has been published.
 
 ### Features
 
+- **Server:** Family pause on the overview: lock all children at once – 30 minutes, 1 hour or until you unlock;
+  individual locks are not affected.
+- **Linux:** “Doesn't count” apps can stay allowed during the family pause: the child stays signed in, everything
+  else is closed, screen time stands still (agent 0.54 or later, older ones lock completely).
+- **Windows:** “Doesn't count” apps can stay allowed during the family pause, as on Linux.
+- **Tray:** Shows the running family pause and when it ends.
 - **Server:** AI chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI and more) can be blocked all at once in the web
   filter or – without companion bots – allowed; AI programs appear in the "AI" group of the app list.
 - **Linux:** Limit for the new "AI" category (ChatGPT, Claude, LM Studio and more); 0 minutes = blocked.

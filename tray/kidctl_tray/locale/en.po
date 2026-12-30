@@ -340,3 +340,9 @@ msgstr "{name}: +{time} over time"
 
 msgid "Datenträger"
 msgstr "Drive"
+
+msgid "Familienpause bis {end} Uhr – nur erlaubte Programme"
+msgstr "Family pause until {end} – allowed programs only"
+
+msgid "Familienpause bis zur Freigabe – nur erlaubte Programme"
+msgstr "Family pause until your parents unlock – allowed programs only"

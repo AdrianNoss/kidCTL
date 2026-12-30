@@ -62,7 +62,7 @@ def local_users() -> list[p.LocalUser]:
 class Agent(AgentCore):
     admin_text = "Admin (wheel/sudo)"
     FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
-                p.FEATURE_TRUST, p.FEATURE_AI_CATEGORY)
+                p.FEATURE_TRUST, p.FEATURE_PAUSE, p.FEATURE_AI_CATEGORY)
 
     def __init__(self, logind, desktop, device: dict | None = None, tray_path: str | None = None) -> None:
         super().__init__(logind, desktop, device)
@@ -123,6 +123,12 @@ class Agent(AgentCore):
         if self._ticks % DESKTOP_EVERY == 0:
             await asyncio.to_thread(self.trust_desktops)
             await asyncio.to_thread(self.sync_gnome_search)
+
+    def pause_ready(self) -> bool:
+        return bool(self.programs.base_exact)
+
+    async def _pause_changed(self) -> None:
+        await self.programs.apply_pause()
 
     async def _enforce_more(self, day, sessions, decisions: dict[str, Decision]) -> None:
         await self._enforce_games(day, sessions, decisions)

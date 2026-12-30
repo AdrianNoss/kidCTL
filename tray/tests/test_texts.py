@@ -92,3 +92,12 @@ def test_trust_mode_no_countdown_window():
 
 def test_kind_label_usb():
     assert texts.kind_label("usb") == "Datenträger" and texts.kind_label("domain") == "Website"
+
+
+def test_family_pause_line():
+    until = datetime(2026, 12, 30, 17, 30).astimezone()
+    s = t.TrayState(restricted=True, allowed=True, remaining_seconds=3600, family_pause=True, family_pause_until=until)
+    assert "Familienpause bis 17:30 Uhr – nur erlaubte Programme" in texts.detail_lines(s)
+    s = s.model_copy(update={"family_pause_until": None})
+    assert "Familienpause bis zur Freigabe – nur erlaubte Programme" in texts.detail_lines(s)
+    assert not any("Familienpause" in x for x in texts.detail_lines(t.TrayState(restricted=True, remaining_seconds=60)))

@@ -330,6 +330,9 @@ class ChildPolicy(BaseModel):
     locked: bool = False
     locked_until: datetime | None = None
     lock_grace_seconds: int = Field(default=60, ge=0, le=7200)  # Vorwarnung bis zur Abmeldung
+    # Familienpause mit Ausnahmen (ergänzt 2026-12-30): Während der Sperre bleiben Sitzung und Anmeldung möglich, es
+    # laufen aber nur ``free_apps`` (vom Agenten geprüft). Ältere Agenten ignorieren das Feld und sperren ganz.
+    lock_free_apps: bool = False
     temp_grants: list[TempGrant] = []  # Freigaben „nur heute“ (ergänzt 2026-10-20)
     # Apps, die zusätzlich zur Kategorie „Spiele“ als Spiel zählen (ergänzt 2026-11-06, App-Schlüssel)
     game_apps: list[str] = []
@@ -402,6 +405,7 @@ FEATURE_CHORES = "chores"   # Tray-App meldet Aufgaben (``chore_done``), Agent z
 FEATURE_TRUST = "trust"   # Agent wertet ``ChildPolicy.trust_mode``/``trust_cap_minutes`` aus (ab 0.50)
 FEATURE_AI_CATEGORY = "ai_category"   # Agent kennt das Limit ``cat:ai`` (ab 0.54)
 FEATURE_USB = "usb"   # Agent sperrt USB-Datenträger (``usb_block``/``usb_allowed``), meldet ``media_report`` (ab 0.50)
+FEATURE_PAUSE = "family_pause"   # Agent wertet ``ChildPolicy.lock_free_apps`` aus (ab 0.54)
 
 
 class UpdateNow(BaseModel):

@@ -204,6 +204,8 @@ POST /children/{child_id}/limits parent
 POST /children/{child_id}/limits/remove parent
 POST /children/{child_id}/vacation-schedule parent
 POST /children/{child_id}/credit parent
+POST /family-pause parent
+POST /family-pause/end parent
 POST /children/{child_id}/lock parent
 POST /children/{child_id}/unlock parent
 POST /children/{child_id}/programs parent

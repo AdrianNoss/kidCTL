@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
@@ -26,7 +27,8 @@ from .chat import NEW, ChatStore, Outbox, new_client_msg_id
 from .connection import Connection
 from .enforcer import Enforcer
 from . import trust
-from .rules import Decision, blocks_on, day_limits, evaluate, game_limit, hard_seconds
+from .pause import FamilyPause
+from .rules import Decision, blocks_on, day_limits, evaluate, game_limit, hard_seconds, is_locked
 
 BACKLOG_SETTLE = 2.0   # s Ruhe nach der letzten nachgeholten Nachricht, bevor die Sammelmeldung kommt
 
@@ -83,6 +85,7 @@ class AgentCore:
         self.logind = logind
         self.desktop = desktop
         self.enforcer = Enforcer(logind, desktop, on_request=self.open_request_dialog, lang_of=self.lang_of)
+        self.pause = FamilyPause(desktop, lang_of=self.lang_of)
         self.usage = Usage.load()
         self.chat = ChatStore.load()
         self.outbox = Outbox.load()
@@ -155,8 +158,32 @@ class AgentCore:
                 continue
             same_child = [u for u, c in self.policy.users.items() if c == child_id]
             used = self.usage.used_seconds(child_id, same_child, now.date())
-            out[user] = evaluate(child, now, used)
+            # Familienpause mit erlaubten Programmen: Zeitregeln gelten weiter, statt der Sperre greift ``pause``.
+            # Kann der Agent sie nicht durchsetzen oder ist nichts erlaubt, bleibt es bei der vollen Sperre.
+            pause = (child.lock_free_apps and is_locked(child, now) and self.pause_ready()
+                     and bool(self.pause_keys(user, now.date())))
+            if pause:
+                out[user] = replace(evaluate(child.model_copy(update={"locked": False}), now, used), pause=True)
+            else:
+                out[user] = evaluate(child, now, used)
         return out
+
+    def pause_ready(self) -> bool:
+        """Kann die Programmkontrolle gerade Programme schließen (Basisliste bzw. Katalog geladen)?"""
+        return False
+
+    def pause_keys(self, user: str, day) -> set[str]:
+        """In der Familienpause erlaubte Programme: „Zählt nicht“, im Modus „Sperren“ nur, wenn auch freigegeben."""
+        keys = self.free_keys(user)
+        child = self.child_of(user)
+        if child is not None and child.program_mode == "enforce":
+            keys &= set(child.programs_on(day))
+        return keys
+
+    @property
+    def pause_users(self) -> set[str]:
+        """User, bei denen gerade nur die in der Pause erlaubten Programme laufen dürfen."""
+        return self.pause.active
 
     def is_game(self, key: str, user: str | None = None) -> bool:
         """Spiel: erkanntes Spiel (``game:``), Katalog-App der Kategorie „Game“ oder von den Eltern für das Kind
@@ -327,8 +354,9 @@ class AgentCore:
         now = self.now_local()
         decisions = self.decisions(now)  # nur zugeordnete Nicht-Admins
         counting = {s.user for s in sessions if s.counts and s.user in decisions}
-        # „Zählt nicht“: läuft (seit dem letzten Takt) nur Ausgenommenes, verbraucht der Takt keine Bildschirmzeit
-        delta = self.usage.tick(counting - self.free_now, now.date())
+        # „Zählt nicht“: läuft (seit dem letzten Takt) nur Ausgenommenes, verbraucht der Takt keine Bildschirmzeit –
+        # in der Familienpause steht die Zeit ganz
+        delta = self.usage.tick(counting - self.free_now - self.pause_users, now.date())
         await self._after_count(now, counting, delta)
         # Login-Sperre sofort (auch mit gecachter Policy) – sonst wäre direkt nach dem Booten
         # kurz eine Anmeldung möglich. Gilt auch ohne laufende Sitzung.
@@ -336,6 +364,9 @@ class AgentCore:
         await self._maintain()
         if self._synced or self.clock() - self._started >= STARTUP_SYNC:
             await self.enforcer.step(now.date(), sessions, decisions)
+            grace = {u: c.lock_grace_seconds for u, d in decisions.items() if d.pause and (c := self.child_of(u))}
+            if await self.pause.step(sessions, decisions, grace):
+                await self._pause_changed()
             await self._enforce_more(now.date(), sessions, decisions)
         await self.tray.push_states(self.clock())
         self._ticks += 1
@@ -349,6 +380,9 @@ class AgentCore:
 
     async def _maintain(self) -> None:
         """Nach der Login-Sperre (Linux: Mounts, Desktop-Verknüpfungen, GNOME-Suche)."""
+
+    async def _pause_changed(self) -> None:
+        """``pause_users`` geändert: Programmkontrolle sofort neu anwenden."""
 
     async def _enforce_more(self, day, sessions, decisions: dict[str, Decision]) -> None:
         """Nach dem Enforcer (Linux: Spiele-Limit, Programmkontrolle)."""
@@ -608,7 +642,8 @@ class AgentCore:
             game_used_seconds=self.usage.used_game_seconds(child_id, same, now.date()),
             switch_seconds=self.usage.switch_seconds(child_id, now.date()),
             logout_in_seconds=self.logout_in(user), gaming=user in getattr(self, "gaming", set()),
-            block=d.block, blocks=blocks_on(child, now.date()), until=d.until, free=user in self.free_now,
+            block=d.block, blocks=blocks_on(child, now.date()), until=d.until, free=user in self.free_now or user in self.pause_users,
+            family_pause=d.pause, family_pause_until=child.locked_until if d.pause else None,
             limits=self.tray_limits(user, now.date()), chores=self.tray_chores(child, now.date()),
             chores_left_minutes=child.chore_left_minutes if child.chore_day == now.date() else None)
 

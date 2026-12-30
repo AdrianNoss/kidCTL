@@ -52,7 +52,7 @@ off). It can only be turned on if all assigned profiles of the console belong to
 - When it is on, KidCTL sets the Switch timer to "daily" after every poll and the daily limit to *played on the
   console today + the child's remaining time*. The remaining time is the smaller of the allowance and the games
   limit, with credits, time bank and chore time.
-- **Locked** or **outside the time window** (including blocked times): remaining time 0, the Switch reaches its
+- **Locked** (also by the family pause) or **outside the time window** (including blocked times): remaining time 0, the Switch reaches its
   limit. When unlocked or when the window starts, KidCTL releases the time again. This takes up to one poll
   interval.
 - **Behaviour at the limit** follows the child's mode: normally "suspend software", in trust mode only a notice on

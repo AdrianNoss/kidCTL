@@ -32,6 +32,7 @@ class Decision:
     # Vertrauensmodus: Rest des Kontingents in Sekunden (negativ = Überziehung); ``remaining_seconds`` ist dann die
     # Zeit bis zum harten Ende (Rahmen, Sperrzeit, Notbremse). None = kein Vertrauensmodus.
     soft_seconds: int | None = None
+    pause: bool = False   # Familienpause mit erlaubten Programmen (siehe ``pause``); setzt der Agent, nicht ``evaluate``
 
 
 def _seconds(t: time) -> int:

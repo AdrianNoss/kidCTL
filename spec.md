@@ -2213,7 +2213,8 @@ Self-Hostern). Plan mit Etappen: `dev/planung/PLAN-2026-11.md`. Fachliche Detail
 **Etappe 0.54 – „Schneller eingerichtet, schneller pausiert“ (Ziel Q1 2027; entschieden 2026-12-07, Arbeitspaket
 Teil B; Details je Funktion per /grill-me vor dem Bau):**
 - **Familienpause** (Roadmap `family-pause`): „Jetzt sperren“ für alle Kinder gleichzeitig, mit Dauer (30 min, 1 h,
-  bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf.
+  bis Freigabe) und Ausnahmen „immer erlaubt“ (z. B. Lernprogramme); baut auf „Jetzt sperren“ auf. Details:
+  Abschnitt „Familienpause“.
 - **KI-Dienste als Kategorie** (Roadmap `ai-bundle`): Dienst-Bundle „KI-Chatbots“ (ChatGPT, Gemini, Claude, Copilot,
   Character.AI …) im Website-Filter und Programmkategorie „KI“ – sperren, erlauben oder mit eigenem Tageslimit.
   Details entschieden 2026-12-30, siehe „KI-Dienste als Kategorie“.
@@ -2236,6 +2237,37 @@ Versionen sind gegenüber dem Paket um eins verschoben, weil 0.52 noch im alten 
 
 **Ideen ohne Termin (nicht auf der Roadmap):** ~~Lernmodus auf Knopfdruck~~ (ersetzt durch Lernzeit, 0.55), lokale API für Home Assistant, eigene
 Wochenstatistik für das Kind in der Tray-App, Clients für macOS/Android (bewusst nicht jetzt).
+
+## Familienpause (entschieden 2026-12-30, umgesetzt 2026-12-30)
+
+Abgestimmt mit Adrian per /grill-me (alle Empfehlungen übernommen):
+
+- **Bedienung:** Karte auf der Übersicht über den Kindern, ab zwei Kindern (bzw. solange eine Pause läuft): Dauer 30 min,
+  1 h oder bis zur Freigabe, Vorwarnzeit wie bei „Jetzt sperren“ (0–120 min, Standard 1), Kästchen „„Zählt nicht“-
+  Programme erlaubt lassen“ (Standard aus). Während der Pause: Ende, betroffene Kinder, „Pause beenden“. Ohne laufende
+  Pause ist die Karte eingeklappt.
+- **Ohne Ausnahmen:** wie „Jetzt sperren“ (Abmeldung, Login-Sperre), nur für alle Kinder.
+- **Mit Ausnahmen:** Sitzung und Anmeldung bleiben möglich; nach der Vorwarnung laufen nur die „Zählt nicht“-Programme des
+  Kindes. Durchgesetzt über die Programmkontrolle (Linux und Windows, auch offline und auch im Modus „Aus“); im Modus
+  „Sperren“ muss das Programm zusätzlich freigegeben sein. Zeitfenster, Sperrzeiten und Kontingent gelten weiter. Gilt
+  auch im Vertrauensmodus hart. Bei Anmeldung während der Pause keine erneute Vorwarnung.
+- **Ganz gesperrt** wird, wenn das Kind keine solchen Programme hat, der Agent sie nicht durchsetzen kann (Basisliste bzw.
+  Katalog fehlt) oder der Agent zu alt ist.
+- **Keine Websites:** Browser sind nie erlaubt; Lern-Websites folgen mit der Lernzeit (0.55), die auf demselben Weg im
+  Agenten aufbauen kann.
+- **Zeitzählung:** steht während der Pause (auch bei leerem Desktop), die Vorwarnung zählt noch.
+- **Einzelsperre getrennt:** eigene Felder je Kind. Sind beide aktiv, gilt die strengere (ohne Ausnahmen) bis zum
+  späteren Ende; „Pause beenden“ lässt Einzelsperren stehen. „Freigeben“ bei einem Kind hebt beides für dieses Kind auf,
+  die anderen bleiben pausiert. „Jetzt sperren“ selbst bleibt ohne Ausnahmen.
+- **Nintendo Switch:** wie „Jetzt sperren“ (Rest 0 auf gesteuerten Konsolen), Ausnahmen gelten dort nicht; die Karte nennt
+  nicht gesteuerte Konsolen.
+- **Protokoll:** optionales Feld `ChildPolicy.lock_free_apps` neben `locked`/`locked_until` (keine neue
+  Protokollversion). Ältere Agenten ignorieren es und sperren ganz; neue melden die Fähigkeit `family_pause`, die Karte
+  nennt Rechner ohne sie. Tray: `TrayState.family_pause`/`family_pause_until`.
+- **Daten:** `child.pause_active`, `pause_until`, `pause_grace_minutes`, `pause_free_apps` (Alembic `0039`).
+- **Geschlossene Programme** stehen nicht im Sperrprotokoll und lassen sich nicht zur Freigabe anfragen. Wegen der Pause
+  werden weder `noexec`-Mounts noch Windows-Ausführverbote gesetzt.
+- **Restlücken:** siehe `docs/limitations*` („Familienpause mit erlaubten Programmen“).
 
 ## „Zählt nicht“-Programme (entschieden 2026-11-25, umgesetzt 2026-11-25)
 
@@ -5072,6 +5104,16 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   mit sechs eingebauten Schwächen im Agenten alle erkannt; pytest Agent (488) und Server (601) mit den gepinnten Versionen, `ruff check`,
   `zizmor` (regular), `dev/check_docs_parity.py`, `hugo --minify`. Nicht getestet: Lauf bei GitHub. `dev/tests`: 30 von 31;
   `test_changelog_unknown_section` scheitert schon im Ausgangsstand (erwartet `### Features` unter `Unreleased`).
+- 2026-12-30: Familienpause (Abschnitt „Familienpause“, Roadmap `family-pause` → `in_progress`): alle Kinder zugleich
+  sperren (30 min, 1 h, bis zur Freigabe), wahlweise mit weiter erlaubten „Zählt nicht“-Programmen. Server: `app/lock.py`,
+  Routen `/family-pause` und `/family-pause/end`, Karte auf der Übersicht, Alembic `0039`. Protokoll:
+  `ChildPolicy.lock_free_apps`, Fähigkeit `family_pause`. Agent Linux/Windows: `kidctl_agent/pause.py`, Modus `PAUSE` der
+  Programmkontrolle; Tray-Zeile. Getestet: pytest Server/Agent/Tray komplett, Migration gegen Bestandsdaten im Schema
+  `0038` samt Rückweg, `alembic check` ohne Änderungen, `ruff check`, `dev/check_docs_parity.py`, `hugo --minify`,
+  Screenshots. End-to-end mit Testserver in der VM – Arch/Plasma: Vorwarnung, nur KWrite läuft weiter, Firefox und
+  Konsole werden geschlossen, Zeit steht, Einzelsperre bleibt strenger, Anmeldung während der Pause, Durchsetzung ohne
+  Server und nach Neustart, Ende; Windows 11: Vorwarnung, nur der Rechner läuft weiter, Edge, Epic und Editor werden
+  geschlossen, Ende. Nicht live getestet: Nintendo-Konsole (nur per Test), Agent älter als 0.54.
 - 2026-12-30: KI-Dienste als Kategorie (Roadmap `ai-bundle`, Ziel 0.54; Details per /grill-me): Bundle „KI-Chatbots“ im
   Website-Filter (Sperre und Freigabe als getrennte Häkchen), Limit-Kategorie „KI“ (`cat:ai`, 0 Minuten = gesperrt) und
   Gruppe „KI“ in der Programmliste, gemeinsame Listen in `kidctl_common/ai.py`, Fähigkeit `ai_category`, Anfragen nennen

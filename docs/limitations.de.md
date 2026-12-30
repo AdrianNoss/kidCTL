@@ -19,6 +19,10 @@ steht im README.
   Programm“ – außer Browsern. Ohne Programmkontrolle „Sperren“ kann ein Kind so ein solches Programm neben einer
   Lern-App nutzen, ohne dass Zeit läuft. Was eine ausgenommene App selbst anzeigt (z. B. eingebettete Webinhalte),
   prüft KidCTL nicht.
+- **Familienpause mit erlaubten Programmen:** Alles andere schließt KidCTL erst nach dem Start; ein Programm kann kurz
+  aufblitzen. Was ein erlaubtes Programm selbst anzeigt (z. B. eingebettete Webinhalte), prüft KidCTL nicht. Ohne
+  Programmkontrolle „Sperren“ fehlt in der Pause deren zusätzlicher Schutz (Ausführverbot im Benutzerordner). Wer ganz
+  sichergehen will, pausiert ohne erlaubte Programme.
 - **Limits für Programme nach Name und Kategorie:** Ein Programm-Limit erkennt das Programm an seiner Datei bzw. an
   seiner Kategorie in der Programmliste, Browser zusätzlich am Programmnamen. Ein umbenannter portabler Browser oder
   ein Programm ohne passende Kategorie (unter Windows wird sie am Namen geschätzt) fällt nicht unter die Kategorie;
