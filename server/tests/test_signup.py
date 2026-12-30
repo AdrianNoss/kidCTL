@@ -116,7 +116,7 @@ def test_signup_link_is_signed_and_expires(client, monkeypatch, outbox):
     token = signup.make_token("x@example.org")
     assert signup.read_token(token) == ("x@example.org", "")
     payload, sig = token.split(".")
-    assert signup.read_token(payload + "." + sig[:-2] + "AA") is None
+    assert signup.read_token(payload + "." + ("B" if sig[0] == "A" else "A") + sig[1:]) is None
     assert signup.read_token(signup.make_token("x@example.org", now=time.time() - 25 * 3600)) is None
     assert client.get("/signup/kaputt").status_code == 404
 
