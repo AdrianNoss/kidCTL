@@ -165,6 +165,7 @@ def _limit_ctx(db: Session, child: Child, devices, today) -> dict:
     catalog = [e for e in programs.catalog_for_child(db, child.id) if not e.missing and e.key not in taken]
     return dict(app_limits=rows, max_limit=al.MAX_MINUTES, max_limits=al.MAX_LIMITS,
                 limit_old_devices=applimits.old_devices(devices),
+                limit_ai_old_devices=applimits.ai_old_devices(devices) if "cat:ai" in taken else [],
                 limit_categories=[(k, _(al.category_label(k))) for k in al.CATEGORIES if k not in taken],
                 limit_programs=sorted(((e.key, e.name) for e in catalog), key=lambda x: x[1].lower()))
 
@@ -434,7 +435,8 @@ async def child_web(child_id: int, request: Request, db: Session = Depends(get_d
                            .format(max=webfilter.MAX_CUSTOM_DOMAINS, allow=len(allow), deny=len(deny)))
     lists = {str(x) for x in form.getlist("list")}
     webfilter.save_child_settings(db, child, mode, form.get("safesearch") == "1",
-                                  {str(x) for x in form.getlist("bundle")}, allow, deny, lists)
+                                  {str(x) for x in form.getlist("bundle")}, allow, deny, lists,
+                                  {str(x) for x in form.getlist("deny_bundle")})
     db.commit()
     await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     # Noch nie geladene Listen sofort holen (Agent erhält danach eine aktualisierte Policy)

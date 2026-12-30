@@ -24,6 +24,14 @@ steht im README.
   ein Programm ohne passende Kategorie (unter Windows wird sie am Namen geschätzt) fällt nicht unter die Kategorie;
   dagegen hilft die Programmkontrolle „Sperren“. Webseiten im Browser (z. B. Web-Chat) zählen nur zum Limit
   *Browser*, nicht zu *Chat*.
+- **KI-Kategorie:** Das Limit *KI* gilt nur für bekannte KI-Programme, erkannt an festen Kennungen. Umbenannte und
+  unbekannte Programme, GPT4All unter Windows und KI-Werkzeuge im Terminal fallen nicht darunter. Auf KI-Websites misst
+  KidCTL keine Zeit; sie lassen sich nur sperren oder freigeben.
+- **KI-Chatbots sperren:** Gesperrt werden die Adressen bekannter Dienste, neue oder kleine Anbieter nicht. Erreichbar
+  bleiben KI-Antworten in Google, Bing und DuckDuckGo, KI-Funktionen in Browser und Windows, KI in anderen Apps (z. B.
+  Snapchat oder WhatsApp) und Microsoft 365 Copilot (`m365.cloud.microsoft`), weil sie unter denselben Adressen laufen
+  wie der übrige Dienst. Die Copilot-Website verweist für den Chat teilweise dorthin – wer Copilot ganz sperren will,
+  trägt `m365.cloud.microsoft` zusätzlich bei den gesperrten Domains ein (sperrt auch die Startseite von Microsoft 365).
 - **USB-Sticks und externe Datenträger:** Ohne die Einstellung „USB-Datenträger sperren“ schränkt KidCTL das
   Einbinden nicht ein. Programme darauf sperrt dann nur die Programmkontrolle „Sperren“, und zwar erst nach dem Start
   (unter Windows prüft sie alle 0,5 Sekunden). Bibliotheken, die ein freigegebenes Programm vom Datenträger lädt,

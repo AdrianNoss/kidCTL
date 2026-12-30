@@ -132,3 +132,17 @@ def test_apply_restarts_only_on_change_and_cleans_up(monkeypatch):
     assert ("systemctl", "stop", "kidctl-dns@3.service") in [c for c, _ in calls]
     assert [i for c, i in calls if c[0] == "nft"] == ["destroy table inet kidctl_dns\n"]
     assert not (f.dns_dir / "3.conf").exists()
+
+
+def test_ai_bundle_exception_and_request_name():
+    """Gesperrte KI-Dienste: Ausnahme mit der Adresse des Dienstes gewinnt; Google und Microsoft bleiben offen."""
+    from kidctl_common import ai
+    web = p.WebFilter(mode="blacklist", deny=sorted(ai.CHAT_DOMAINS), allow=["chatgpt.com"])
+    zones = dnsfilter.build_zones(web, {})
+    assert 'local-zone: "chatgpt.com." transparent' in zones
+    assert 'local-zone: "gemini.google.com." always_nxdomain' in zones
+    assert not any(f'"{d}."' in z and "nxdomain" in z for z in zones for d in ("google.com", "microsoft.com"))
+    # Anfrage des Kindes nennt den Dienst, nicht den ganzen Anbieter
+    assert dnsfilter.site_of("gemini.google.com.") == "gemini.google.com"
+    assert dnsfilter.site_of("www.copilot.microsoft.com") == "copilot.microsoft.com"
+    assert dnsfilter.site_of("mail.google.com") == "google.com"

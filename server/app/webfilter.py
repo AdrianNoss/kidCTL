@@ -14,6 +14,7 @@ import httpx
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from kidctl_common import ai
 from kidctl_common import protocol as p
 
 from .config import settings
@@ -27,7 +28,7 @@ log = logging.getLogger("kidctl.webfilter")
 MODES = {"off": N_("Aus"), "whitelist": N_("Nur freigegebene Websites"), "blacklist": N_("Alle Websites außer gesperrten")}
 
 
-# ---------- Dienst-Bundles (Whitelist) ----------
+# ---------- Dienst-Bundles (Whitelist; mit ``deny`` auch als Sperre in der Blacklist) ----------
 # Domains inkl. Subdomains. CNAME-Ziele löst der Resolver mit auf (z. B. Wikipedia -> wikimedia).
 
 @dataclass(frozen=True)
@@ -36,6 +37,8 @@ class Bundle:
     name: str
     domains: tuple[str, ...]
     note: str = ""
+    deny: tuple[str, ...] = ()   # Blacklist: diese Adressen sperren (leer = dort nicht wählbar)
+    deny_note: str = ""
 
 
 BUNDLES = {b.id: b for b in [
@@ -56,7 +59,21 @@ BUNDLES = {b.id: b for b in [
         "login.microsoft.com", "teams.microsoft.com", "teams.cdn.office.net", "live.com", "sharepoint.com",
         "onedrive.com", "msauth.net", "msftauth.net", "msauthimages.net", "msocdn.com", "lync.com",
         "skype.com", "aka.ms", "static.microsoft")),
+    # Freigabe nur für Assistenten, samt Datei-Servern und Anmeldung (ohne www.google.com: wäre die Google-Suche)
+    Bundle("ai", N_("KI-Chatbots"), ai.ASSISTANT_DOMAINS + (
+        "openai.com", "oaistatic.com", "oaiusercontent.com", "oaistatsig.com",
+        "claudeusercontent.com", "assets-proxy.anthropic.com", "hcaptcha.com",
+        "gemini.gstatic.com", "www.gstatic.com", "fonts.gstatic.com", "lh3.googleusercontent.com",
+        "ogads-pa.clients6.google.com", "waa-pa.clients6.google.com", "accounts.google.com",
+        "res.cdn.office.net", "m365.cloud.microsoft", "login.microsoftonline.com", "login.live.com",
+        "poecdn.net", "statics.moonshot.cn", "alicdn.com", "challenges.cloudflare.com", "appleid.cdn-apple.com"),
+        note=N_("Assistenten wie ChatGPT, Gemini, Claude und Copilot – ohne Begleiter-Bots wie Character.AI oder Replika."),
+        deny=ai.CHAT_DOMAINS,
+        deny_note=N_("ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika und weitere. Einen Dienst trotzdem erlauben: "
+                     "seine Adresse bei den Ausnahmen eintragen, z. B. chatgpt.com. KI-Antworten in Suchmaschinen und "
+                     "Microsoft 365 Copilot bleiben erreichbar.")),
 ]}
+DENY_PREFIX = "deny:"   # ``child_web_bundle.bundle``: Bundle als Sperre (Blacklist), getrennt von der Freigabe
 
 
 # ---------- Sperrlisten (Blacklist) ----------
@@ -223,21 +240,25 @@ async def refresh_lists(only: set[str] | None = None) -> set[str]:
 # ---------- Einstellungen je Kind ----------
 
 def child_settings(db: Session, child_id: int) -> dict:
-    bundles = set(db.scalars(select(ChildWebBundle.bundle).where(ChildWebBundle.child_id == child_id)))
+    rows = set(db.scalars(select(ChildWebBundle.bundle).where(ChildWebBundle.child_id == child_id)))
+    deny_bundles = {b.removeprefix(DENY_PREFIX) for b in rows if b.startswith(DENY_PREFIX)}
     domains = db.execute(select(ChildDomain.domain, ChildDomain.action)
                          .where(ChildDomain.child_id == child_id).order_by(ChildDomain.domain)).all()
     lists = set(db.scalars(select(ChildBlocklist.list_id).where(ChildBlocklist.child_id == child_id)))
-    return {"bundles": bundles, "allow": [d for d, a in domains if a == "allow"],
+    return {"bundles": {b for b in rows if not b.startswith(DENY_PREFIX)}, "deny_bundles": deny_bundles, "allow": [d for d, a in domains if a == "allow"],
             "deny": [d for d, a in domains if a == "deny"], "lists": lists}
 
 
 def save_child_settings(db: Session, child: Child, mode: str, safesearch: bool, bundles: set[str],
-                        allow: list[str], deny: list[str], lists: set[str]) -> None:
+                        allow: list[str], deny: list[str], lists: set[str],
+                        deny_bundles: set[str] = frozenset()) -> None:
     child.web_mode, child.safesearch = mode, safesearch
     db.execute(delete(ChildWebBundle).where(ChildWebBundle.child_id == child.id))
     db.execute(delete(ChildDomain).where(ChildDomain.child_id == child.id))
     db.execute(delete(ChildBlocklist).where(ChildBlocklist.child_id == child.id))
     db.add_all([ChildWebBundle(child_id=child.id, bundle=b) for b in sorted(bundles & BUNDLES.keys())])
+    db.add_all([ChildWebBundle(child_id=child.id, bundle=DENY_PREFIX + b)
+                for b in sorted(deny_bundles & BUNDLES.keys()) if BUNDLES[b].deny])
     db.add_all([ChildDomain(child_id=child.id, domain=d, action="allow") for d in allow])
     db.add_all([ChildDomain(child_id=child.id, domain=d, action="deny") for d in deny])
     db.add_all([ChildBlocklist(child_id=child.id, list_id=x) for x in sorted(lists & BLOCKLISTS.keys())])
@@ -253,12 +274,17 @@ def web_policy(db: Session, child: Child) -> p.WebFilter:
             if b in BUNDLES:
                 allow.update(BUNDLES[b].domains)
     refs = []
+    deny: set[str] = set()
     if child.web_mode == "blacklist":
+        deny.update(s["deny"])
+        for b in s["deny_bundles"]:
+            if b in BUNDLES:
+                deny.update(BUNDLES[b].deny)
         for list_id in sorted(s["lists"]):
             state = db.get(BlocklistState, list_id)
             bl = BLOCKLISTS.get(list_id)
             refs.append(p.BlocklistRef(id=list_id, sha256=state.sha256 if state else "",
                                        name=bl.name if bl else list_id, report=bl.report if bl else True))
     return p.WebFilter(mode=child.web_mode, allow=sorted(allow),
-                       deny=s["deny"] if child.web_mode == "blacklist" else [],
+                       deny=sorted(deny),
                        lists=refs, safesearch=child.safesearch)

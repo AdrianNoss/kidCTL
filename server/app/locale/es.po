@@ -3823,8 +3823,8 @@ msgstr "Límites de programas"
 msgid "Limits gespeichert."
 msgstr "Límites guardados."
 
-msgid "Eigenes Tageslimit für ein Programm oder eine Kategorie, innerhalb der Bildschirmzeit. Kurz vorher gibt es eine Warnung, danach wird das Programm für heute geschlossen; der restliche Rechner bleibt nutzbar. Gutschriften und Zeitkonto gelten nur für die Bildschirmzeit."
-msgstr "Un límite diario propio para un programa o una categoría, dentro del tiempo de pantalla. Aviso un poco antes; después el programa se cierra por hoy y el resto del equipo sigue disponible. Los créditos y el banco de tiempo solo se aplican al tiempo de pantalla."
+msgid "Eigenes Tageslimit für ein Programm oder eine Kategorie, innerhalb der Bildschirmzeit. Kurz vorher gibt es eine Warnung, danach wird das Programm für heute geschlossen; der restliche Rechner bleibt nutzbar. Mit 0 Minuten ist es ganz gesperrt. Gutschriften und Zeitkonto gelten nur für die Bildschirmzeit."
+msgstr "Un límite diario propio para un programa o una categoría, dentro del tiempo de pantalla. Aviso un poco antes; después el programa se cierra por hoy y el resto del equipo sigue disponible. Con 0 minutos queda bloqueado por completo. Los créditos y el banco de tiempo solo se aplican al tiempo de pantalla."
 
 msgid "{devices} kennt Limits für Programme noch nicht – bitte KidCTL dort aktualisieren."
 msgstr "{devices} todavía no admite límites de programas – actualiza KidCTL en ese dispositivo."
@@ -3850,8 +3850,8 @@ msgstr "Categorías"
 msgid "Was zählt zu einer Kategorie?"
 msgstr "¿Qué entra en una categoría?"
 
-msgid "Browser: alle Webbrowser, auch ohne Eintrag in der Programmliste (erkannt am Programmnamen). Chat und Musik & Video: Programme mit dieser Kategorie in der Programmliste. Laufen mehrere passende Programme gleichzeitig, zählt die Zeit einmal. Spiele begrenzt du mit „davon Spiele“ in der Wochenvorlage."
-msgstr "Navegador: todos los navegadores web, incluso sin entrada en la lista de programas (se detectan por el nombre del programa). Chat y Música y vídeo: programas con esta categoría en la lista de programas. Si varios programas coincidentes se ejecutan a la vez, el tiempo cuenta una sola vez. Los juegos se limitan con “de ellos, juegos” en el horario semanal."
+msgid "Browser: alle Webbrowser, auch ohne Eintrag in der Programmliste (erkannt am Programmnamen). Chat und Musik & Video: Programme mit dieser Kategorie in der Programmliste. KI: bekannte Programme wie ChatGPT, Claude, Copilot oder LM Studio; KI-Websites im Browser zählen nicht dazu, sie lassen sich unter „Internet“ sperren. Laufen mehrere passende Programme gleichzeitig, zählt die Zeit einmal. Spiele begrenzt du mit „davon Spiele“ in der Wochenvorlage."
+msgstr "Navegador: todos los navegadores web, incluso sin entrada en la lista de programas (se detectan por el nombre del programa). Chat y Música y vídeo: programas con esta categoría en la lista de programas. IA: programas conocidos como ChatGPT, Claude, Copilot o LM Studio; los sitios web de IA en el navegador no cuentan, se pueden bloquear en “Internet”. Si varios programas coincidentes se ejecutan a la vez, el tiempo cuenta una sola vez. Los juegos se limitan con “de ellos, juegos” en el horario semanal."
 
 msgid "Limit hinzufügen"
 msgstr "Añadir límite"
@@ -4641,3 +4641,21 @@ msgstr "Imagen (versión {version})"
 
 msgid "eigenes Repository"
 msgstr "repositorio propio"
+
+msgid "KI"
+msgstr "IA"
+
+msgid "KI-Chatbots"
+msgstr "Chatbots de IA"
+
+msgid "Gesperrte Dienste"
+msgstr "Servicios bloqueados"
+
+msgid "Assistenten wie ChatGPT, Gemini, Claude und Copilot – ohne Begleiter-Bots wie Character.AI oder Replika."
+msgstr "Asistentes como ChatGPT, Gemini, Claude y Copilot, sin bots de compañía como Character.AI o Replika."
+
+msgid "ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika und weitere. Einen Dienst trotzdem erlauben: seine Adresse bei den Ausnahmen eintragen, z. B. chatgpt.com. KI-Antworten in Suchmaschinen und Microsoft 365 Copilot bleiben erreichbar."
+msgstr "ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika y otros. Para permitir un servicio de todos modos, añade su dirección a las excepciones, p. ej. chatgpt.com. Las respuestas de IA en los buscadores y Microsoft 365 Copilot siguen accesibles."
+
+msgid "{devices} kennt die Kategorie „KI“ noch nicht – bitte KidCTL dort aktualisieren."
+msgstr "{devices} aún no conoce la categoría “IA”: actualiza KidCTL allí."
