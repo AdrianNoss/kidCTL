@@ -273,13 +273,13 @@
     de: "Alle Kinder mit einem Knopf gleichzeitig sperren – für 30 Minuten, eine Stunde oder bis zur Freigabe; Lernprogramme können erlaubt bleiben."
     en: "Lock all children at once with one button – for 30 minutes, an hour or until you unlock; learning apps can stay allowed."
 - id: ai-bundle
-  status: planned
+  status: in_progress
   version: "0.54"
   target: "Q1 2027"
   title: { de: "KI-Dienste als Kategorie", en: "AI services as a category" }
   text:
-    de: "KI-Chatbots wie ChatGPT, Gemini oder Copilot gesammelt sperren, erlauben oder mit eigenem Tageslimit versehen."
-    en: "Block, allow or give AI chatbots such as ChatGPT, Gemini or Copilot their own daily limit – all in one place."
+    de: "KI-Chatbots wie ChatGPT, Gemini oder Copilot gesammelt sperren oder erlauben; KI-Programme bekommen auf Wunsch ein eigenes Tageslimit."
+    en: "Block or allow AI chatbots such as ChatGPT, Gemini or Copilot all at once; AI programs can get their own daily limit."
 - id: age-templates
   status: planned
   version: "0.54"

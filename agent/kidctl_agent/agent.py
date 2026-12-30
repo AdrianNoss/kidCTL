@@ -62,7 +62,7 @@ def local_users() -> list[p.LocalUser]:
 class Agent(AgentCore):
     admin_text = "Admin (wheel/sudo)"
     FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
-                p.FEATURE_TRUST)
+                p.FEATURE_TRUST, p.FEATURE_AI_CATEGORY)
 
     def __init__(self, logind, desktop, device: dict | None = None, tray_path: str | None = None) -> None:
         super().__init__(logind, desktop, device)

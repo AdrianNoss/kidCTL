@@ -22,6 +22,14 @@ version is in the README.
   the app list, browsers also by program name. A renamed portable browser or an app without a matching category (on
   Windows it is estimated from the name) is not covered by the category; app control set to "Block" helps here.
   Websites in the browser (e.g. web chat) only count towards the *Browser* limit, not *Chat*.
+- **AI category:** The *AI* limit only applies to known AI programs, recognised by fixed identifiers. Renamed and unknown
+  programs, GPT4All on Windows and AI tools in the terminal are not covered. KidCTL does not measure time on AI
+  websites; they can only be blocked or allowed.
+- **Blocking AI chatbots:** The addresses of known services are blocked, new or small providers are not. AI answers in
+  Google, Bing and DuckDuckGo, AI features in browsers and Windows, AI in other apps (e.g. Snapchat or WhatsApp) and
+  Microsoft 365 Copilot (`m365.cloud.microsoft`) remain available, because they run under the same addresses as the rest
+  of the service. The Copilot website partly sends you there for the chat – to block Copilot completely, also add
+  `m365.cloud.microsoft` to the blocked domains (this also blocks the Microsoft 365 start page).
 - **USB sticks and external drives:** without the setting "Block USB drives", KidCTL doesn't restrict mounting them.
   Programs on them are then only blocked by app control set to "Block", and only after they start (on Windows it
   checks every 0.5 seconds). Libraries that an allowed program loads from the drive are not blocked. Programs on

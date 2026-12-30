@@ -21,6 +21,7 @@ import urllib.request
 from pathlib import Path
 
 from kidctl_common import protocol as p
+from kidctl_common.ai import chat_domain
 
 from . import store, tls
 
@@ -78,8 +79,12 @@ _SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu", "or", "ne", "go"
 
 def site_of(name: str) -> str:
     """Hauptdomain zum Zusammenfassen/Anfragen: „img.cdn.example.com“ -> „example.com“,
-    „news.bbc.co.uk“ -> „bbc.co.uk“."""
-    parts = name.strip(".").lower().split(".")
+    „news.bbc.co.uk“ -> „bbc.co.uk“. KI-Dienste unter der Adresse eines größeren Anbieters bleiben einzeln: „gemini.google.com“
+    (eine Freigabe von „google.com“ höbe die Sperre nicht auf und gäbe zu viel frei)."""
+    name = name.strip(".").lower()
+    if service := chat_domain(name):
+        return service
+    parts = name.split(".")
     n = 3 if len(parts) >= 3 and len(parts[-1]) == 2 and parts[-2] in _SECOND_LEVEL else 2
     return ".".join(parts[-n:])
 

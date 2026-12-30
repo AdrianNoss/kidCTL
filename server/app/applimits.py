@@ -103,6 +103,13 @@ def old_devices(devices) -> list[str]:
                   and p.FEATURE_APP_LIMITS not in (d.features or "").split(","))
 
 
+def ai_old_devices(devices) -> list[str]:
+    """Geräte, deren Agent Limits kennt, die Kategorie „KI“ aber noch nicht (das Limit wirkt dort nicht)."""
+    return sorted(d.name for d in devices if (d.protocol_version or 0) > 0
+                  and p.FEATURE_APP_LIMITS in (d.features or "").split(",")
+                  and p.FEATURE_AI_CATEGORY not in (d.features or "").split(","))
+
+
 # ---------- Zeit je Limit ----------
 
 def parse(raw: str | None) -> dict[str, int]:

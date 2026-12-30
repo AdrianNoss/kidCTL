@@ -71,10 +71,12 @@
   points:
     de:
       - "Dienst-Bundles wie YouTube, Wikipedia, Lern-Apps, Microsoft 365"
+      - "KI-Chatbots wie ChatGPT, Gemini oder Character.AI mit einem Häkchen sperren"
       - "Sperrlisten HaGeZi, OISD, StevenBlack; SafeSearch je Kind"
       - "DNS-over-HTTPS der Browser wird unterbunden"
     en:
       - "Service bundles like YouTube, Wikipedia, learning apps, Microsoft 365"
+      - "Block AI chatbots such as ChatGPT, Gemini or Character.AI with one checkbox"
       - "Block lists HaGeZi, OISD, StevenBlack; SafeSearch per child"
       - "Browsers' DNS-over-HTTPS is blocked"
   shot_alt: { de: "Website-Filter mit Bundles und Ausnahmen", en: "Web filter with bundles and exceptions" }
@@ -88,13 +90,13 @@
   points:
     de:
       - "Spiele-Limit: eigenes Kontingent für Spiele, der Rest des Rechners bleibt nutzbar"
-      - "Limits für Programme: eigenes Tageslimit z. B. für den Browser"
+      - "Limits für Programme: eigenes Tageslimit z. B. für den Browser oder KI-Programme"
       - "„Zählt nicht“: Lern-Apps und Office verbrauchen keine Bildschirmzeit"
       - "Optional wöchentlicher oder monatlicher Bericht per Mail"
       - "Nintendo Switch (experimentell): Spielzeit zählt ins Kontingent, Tageslimit der Switch auf Wunsch von KidCTL gesteuert"
     en:
       - "Game limit: a separate allowance for games, the rest of the computer stays usable"
-      - "Program limits: a separate daily limit, e.g. for the browser"
+      - "Program limits: a separate daily limit, e.g. for the browser or AI programs"
       - "\"Doesn't count\": learning apps and office use no screen time"
       - "Optional weekly or monthly report by email"
       - "Nintendo Switch (experimental): play time counts towards the allowance, the Switch's daily limit optionally controlled by KidCTL"

@@ -278,3 +278,6 @@ msgstr "“{name}” está bloqueado. Puedes pedir acceso a tus padres."
 
 msgid "„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden."
 msgstr "“{name}” está bloqueado y no se puede permitir por separado."
+
+msgid "KI"
+msgstr "IA"

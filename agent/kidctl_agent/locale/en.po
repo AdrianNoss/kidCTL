@@ -279,3 +279,6 @@ msgstr "“{name}” is blocked. You can ask your parents to allow it."
 
 msgid "„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden."
 msgstr "“{name}” is blocked and cannot be allowed individually."
+
+msgid "KI"
+msgstr "AI"
