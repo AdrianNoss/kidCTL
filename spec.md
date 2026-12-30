@@ -4999,3 +4999,7 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Login-Sperre (es_ES/es_MX), Push und Mails an spanische Eltern samt Gegenprobe de/en in der VM; Windows-Tray ohne
   spanisches Sprachpaket nur per `dev/winshots.py`. pytest Agent komplett, `test_report.py`, `ruff check`. Protokoll:
   `dev/planung/2026-12-15-es-vm-tests.md`.
+- 2026-12-30: `dev/image-smoke.sh` räumt mit podman vollständig auf: App- und DB-Container werden nacheinander entfernt
+  (podman lehnt die DB ab, solange die App an ihrem Netz hängt), samt anonymem PostgreSQL-Volume. Getestet: Teil A und
+  `--start-only` parallel mit podman gegen 0.53.1, danach weder Container noch Volume übrig (vorher je eins).
+  Smoke-Test der Dependabot-Updates (fastapi 0.168, holidays 0.111 u. a.) aus `dev`: amd64 Teile A–C, arm64 Start, 0 Fehler.

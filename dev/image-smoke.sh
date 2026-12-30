@@ -63,7 +63,9 @@ ok()   { echo "  ok    $*"; }
 fail() { echo "  FEHLER $*" >&2; FAILS=$((FAILS + 1)); }
 step() { echo "== $* ($((SECONDS - T0)) s)"; }
 cleanup() {
-  $CT rm -f "$APP" "$DB" >/dev/null 2>&1 || true
+  # Nacheinander: podman entfernt die DB nicht, solange die App an ihrem Netz hängt; -v: anonymes Volume von postgres
+  $CT rm -f -v "$APP" >/dev/null 2>&1 || true
+  $CT rm -f -v "$DB" >/dev/null 2>&1 || true
   # Dateien des Containers (UID 10001, bei podman rootless eine Unter-UID) mit entfernen
   if [[ "$CT" == podman ]]; then podman unshare rm -rf "$WORK" 2>/dev/null || true; else rm -rf "$WORK" 2>/dev/null || true; fi
 }
