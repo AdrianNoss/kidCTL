@@ -4,8 +4,8 @@ Der Server löst nur aus (``update_now``); Paketnamen, Quelle und Befehl stehen 
 lokalen Systemkonfiguration, die ``kidctl-repo-client.sh`` angelegt hat – nie vom Server.
 
 - **Arch:** eigene pacman-Konfiguration nur mit dem ``[kidctl]``-Abschnitt (Server aus ``/etc/pacman.conf``,
-  Signaturpflicht hier fest): ``-Sy`` frischt nur ``kidctl.db`` auf, die übrigen Sync-Datenbanken bleiben
-  unberührt (kein Teil-Upgrade-Zustand für andere Pakete).
+  Signaturpflicht hier fest): ``-Syu`` sieht nur ``kidctl.db``, aktualisiert also nur Pakete daraus; die übrigen
+  Sync-Datenbanken bleiben unberührt. Ohne Paketnamen, damit pacman nur auf neuere Versionen geht.
 - **Debian/Ubuntu:** ``apt-get update`` nur für ``kidctl.sources`` (``Signed-By``), dann
   ``apt-get install --only-upgrade``.
 - **Fedora (dnf) / openSUSE (zypper):** Repo-Datei ``kidctl.repo`` muss Signaturprüfung für Pakete und Metadaten
@@ -116,7 +116,7 @@ class SelfUpdater:
             pkgs = [n for n in PACKAGES if self._ok("pacman", "-Q", n)]
             if "kidctl" not in pkgs:
                 raise UpdateError("Paket kidctl nicht über pacman installiert")
-            return _systemd_run("pacman", "--config", str(conf), "-Sy", "--needed", "--noconfirm", *pkgs)
+            return _systemd_run("pacman", "--config", str(conf), "-Syu", "--noconfirm")
         if self.which("apt-get"):
             if not self.apt_sources.is_file() or "Signed-By:" not in self.apt_sources.read_text(errors="replace"):
                 raise UpdateError(f"kidCTL-Paketquelle {self.apt_sources} fehlt oder ist nicht signiert")
