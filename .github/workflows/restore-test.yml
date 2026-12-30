@@ -1,0 +1,35 @@
+# Monatlicher Wiederherstellungstest (spec.md, Releaseplan): Backup einer Wegwerf-Instanz in eine leere Datenbank
+# zurückspielen, anmelden, alle verschlüsselten Felder entschlüsseln und mit dem Stand vor dem Backup vergleichen.
+# Beschädigte Dumps und ein falscher Hauptschlüssel müssen in jedem Lauf durchfallen. Ablauf: dev/restore-test.sh.
+#
+# Nur synthetische Daten und je Lauf neu erzeugte Schlüssel, alles in Containern des Runners – keine Secrets, keine
+# Daten echter Instanzen. Geplante Läufe startet GitHub nur vom Standard-Branch (main). Kriterium für 1.0: seit
+# mindestens 3 Monaten monatlich grün.
+
+name: Wiederherstellungstest
+
+on:
+  schedule:
+    - cron: "41 4 5 * *"   # am 5. jedes Monats, 04:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: restore-test-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    name: Dump → Wegwerf-Instanz → Anmeldung
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Server-Image bauen (wie docker compose build)
+        run: docker build -q -t kidctl-restore -f server/Dockerfile . > /dev/null
+      - name: Backup, Wiederherstellung, Anmeldung, Entschlüsselung
+        run: dev/restore-test.sh kidctl-restore
