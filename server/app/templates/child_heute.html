@@ -7,7 +7,8 @@
   <div class="today-main">
     {% if is_locked(child) %}
     <p class="today-value">{{ _("Gesperrt") }}</p>
-    <p class="today-sub">{% if child.locked_until %}{{ _("bis {time}").format(time=child.locked_until | localtime) }}{% else %}{{ _("bis zur Freigabe") }}{% endif %}</p>
+    {% if is_paused(child) %}<p class="today-sub"><span class="pill danger">{{ _("Familienpause") }}</span></p>{% endif %}
+    <p class="today-sub">{% if lock_end(child) %}{{ _("bis {time}").format(time=lock_end(child) | localtime) }}{% else %}{{ _("bis zur Freigabe") }}{% endif %}</p>
     {% elif status.overrun_minutes %}
     <p class="today-value">0:00 h</p>
     <p class="today-sub"><span class="pill warn">{{ (_("Vertrauensmodus: +{n} min über der Zeit") if child.trust_mode else _("überzogen um {n} min")).format(n=status.overrun_minutes) }}</span></p>
@@ -37,7 +38,7 @@
       <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
       <button type="submit">{{ _("Jetzt freigeben") }}</button>
     </form>
-    <p class="muted"><small>{{ _("Danach gelten wieder die eingestellten Zeiten.") }}</small></p>
+    <p class="muted"><small>{{ _("Danach gelten wieder die eingestellten Zeiten.") }}{% if is_paused(child) %} {{ _("Beendet auch die Familienpause für dieses Kind.") }}{% endif %}</small></p>
     {% else %}
     <form method="post" action="/children/{{ child.id }}/lock" class="stack">
       <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">

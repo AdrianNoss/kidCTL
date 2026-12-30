@@ -121,6 +121,7 @@ def test_orphaned_launcher_child_keeps_lineage(tmp_path):
 
         lang_of = staticmethod(lambda user: "de")
         policy = None
+        pause_users = frozenset()
         desktop = type("D", (), {"notify": staticmethod(notify)})()
 
     w = ProgramWatcher(FakeAgent(), kill=lambda pid, sig: killed.append(pid), read=lambda pid: procs.get(pid))
@@ -135,7 +136,7 @@ def test_orphaned_launcher_child_keeps_lineage(tmp_path):
     asyncio.run(w.check_pid(90))
     assert killed == []
     # Heroic-Freigabe entzogen -> beenden
-    w._targets = {1001: ("kind", "enforce", OFF)}
+    w._targets, w._effective = {1001: ("kind", "enforce", OFF)}, None
     w.handled.clear()
     asyncio.run(w.check_pid(90))
     assert killed == [90]
@@ -301,6 +302,7 @@ def test_short_lived_child_after_parent_exited():
 
         lang_of = staticmethod(lambda user: "de")
         policy = None
+        pause_users = frozenset()
         desktop = type("D", (), {"notify": staticmethod(notify)})()
 
     locale_gen = proc("/usr/bin/bash", ["sh", "/usr/lib/pressure-vessel/from-host/libexec/steam-runtime-tools-0/pv-locale-gen"],
@@ -336,6 +338,7 @@ def test_custom_program_package_dirs_recomputed():
 
         lang_of = staticmethod(lambda user: "de")
         policy = None
+        pause_users = frozenset()
     w = ProgramWatcher(FakeAgent())
     calls = []
     import kidctl_agent.watcher as wmod

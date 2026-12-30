@@ -4667,3 +4667,47 @@ msgstr "Image (version {version})"
 msgid "eigenes Repository"
 msgstr "own repository"
 
+msgid "Familienpause"
+msgstr "Family pause"
+
+msgid "Pause bis {time}"
+msgstr "Paused until {time}"
+
+msgid "Pause bis zur Freigabe"
+msgstr "Paused until you unlock"
+
+msgid "„Zählt nicht“-Programme erlaubt"
+msgstr "“Doesn't count” programs allowed"
+
+msgid "Pause beenden"
+msgstr "End pause"
+
+msgid "Einzeln gesperrte Kinder bleiben danach gesperrt."
+msgstr "Children you locked individually stay locked afterwards."
+
+msgid "Beginnt in"
+msgstr "Starts in"
+
+msgid "„Zählt nicht“-Programme erlaubt lassen (z. B. Lernprogramme)"
+msgstr "Keep “Doesn't count” programs allowed (e.g. learning apps)"
+
+msgid "Alle Kinder pausieren"
+msgstr "Pause all children"
+
+msgid "Was passiert in der Familienpause?"
+msgstr "What happens during the family pause?"
+
+msgid "Sperrt die Rechner aller Kinder nach der Vorwarnzeit. Eine Dauer läuft auch ohne Internetverbindung ab."
+msgstr "Locks all children's computers after the warning time. A set duration also runs out without an internet connection."
+
+msgid "Mit erlaubten Programmen bleibt das Kind angemeldet, alles andere wird geschlossen, und die Bildschirmzeit steht. Die Programme legst du je Kind unter „Programme“ fest („Zählt nicht“); Browser gehören nie dazu. Ohne solche Programme wird das Kind ganz gesperrt."
+msgstr "With allowed programs, the child stays signed in, everything else is closed and screen time stands still. You choose the programs per child under “Programs” (“Doesn't count”); browsers are never included. Without such programs, the child is locked completely."
+
+msgid "Diese Rechner kennen erlaubte Programme noch nicht und sperren ganz, bis KidCTL dort aktualisiert ist: {names}"
+msgstr "These computers don't support allowed programs yet and lock completely until KidCTL is updated there: {names}"
+
+msgid "Diese Nintendo-Konsolen steuert KidCTL nicht, sie laufen weiter: {names}"
+msgstr "KidCTL does not control these Nintendo consoles, they keep running: {names}"
+
+msgid "Beendet auch die Familienpause für dieses Kind."
+msgstr "Also ends the family pause for this child."

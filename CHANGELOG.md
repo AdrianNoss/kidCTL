@@ -6,6 +6,15 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+### Features
+
+- **Server:** Family pause on the overview: lock all children at once – 30 minutes, 1 hour or until you unlock;
+  individual locks are not affected.
+- **Linux:** “Doesn't count” apps can stay allowed during the family pause: the child stays signed in, everything
+  else is closed, screen time stands still (agent 0.54 or later, older ones lock completely).
+- **Windows:** “Doesn't count” apps can stay allowed during the family pause, as on Linux.
+- **Tray:** Shows the running family pause and when it ends.
+
 ### Fixes
 
 - **Server:** Updated dependencies (Dependabot).

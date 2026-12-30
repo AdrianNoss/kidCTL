@@ -65,6 +65,22 @@ Per child (the child's page):
   overtime. Allowed hours, blocked times and "Lock now" still apply. Optionally an emergency stop applies: after that
   many minutes of overtime the child is signed out or the program is closed after all. Overtime is not deducted from
   the next day. The child's computer needs kidCTL 0.50 or newer, older versions still sign out.
+- **Family pause** (overview, from two children on): locks all children at once – for 30 minutes, 1 hour or until you
+  unlock, after a warning time (default 1 minute, 0 = immediately). A set duration also runs out without an internet
+  connection; "End pause" only reaches computers that are currently connected.
+  - With the box to keep "Doesn't count" programs allowed ticked, the child stays signed in: everything except their
+    "Doesn't count" apps (see below) is closed, even without app control. Browsers are never included, so learning
+    websites don't work during the pause. Screen time stands still meanwhile; allowed hours, blocked times and a
+    used-up allowance still apply.
+  - Children without such apps are locked completely. With app control set to "Block", an app must also be
+    allowed.
+  - Individual locks stay untouched: a child locked with "Lock now" stays locked completely, even when the pause
+    ends. "Unlock" for one child lifts both, only for that child.
+  - A Nintendo Switch is only paused too if KidCTL controls it (see [Nintendo Switch](nintendo.md)).
+
+  > [!NOTE]
+  > Allowed apps during the family pause need KidCTL 0.54 or later on the child's computer; older versions lock
+  > completely. The card lists such computers.
 - **Add time**: extra minutes, longer allowed hours or extra game time for
   a specific date. Extension and game time requests from the tray app can also be approved directly
   in the chat.

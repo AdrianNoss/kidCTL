@@ -52,7 +52,7 @@ Unter *Einstellungen → Familie → Nintendo Switch* hat jede Konsole den Schal
 - Ist er an, setzt KidCTL nach jedem Abruf auf der Switch den Timer „täglich“ und das Tageslimit auf *heute auf der
   Konsole gespielt + Rest des Kindes*. Der Rest ist der kleinere Rest aus Kontingent und Spiele-Limit, mit
   Gutschriften, Zeitkonto und Aufgaben-Zeit.
-- **Gesperrt** oder **außerhalb des Zeitfensters** (auch Sperrzeiten): Rest 0, die Switch erreicht ihr Limit. Beim
+- **Gesperrt** (auch durch die Familienpause) oder **außerhalb des Zeitfensters** (auch Sperrzeiten): Rest 0, die Switch erreicht ihr Limit. Beim
   Entsperren bzw. wenn das Fenster beginnt, gibt KidCTL die Zeit wieder frei. Das dauert bis zu einem Abrufintervall.
 - **Verhalten am Limit** folgt dem Modus des Kindes: normal „Software unterbrechen“, im Vertrauensmodus nur ein
   Hinweis auf der Switch.

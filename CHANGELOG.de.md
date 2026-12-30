@@ -6,6 +6,15 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+### Features
+
+- **Server:** Familienpause auf der Übersicht: alle Kinder gleichzeitig sperren – 30 Minuten, 1 Stunde oder bis zur
+  Freigabe; Einzelsperren bleiben davon unberührt.
+- **Linux:** In der Familienpause können „Zählt nicht“-Programme erlaubt bleiben: Das Kind bleibt angemeldet, alles
+  andere wird geschlossen, die Bildschirmzeit steht (Agent ab 0.54, ältere sperren ganz).
+- **Windows:** In der Familienpause können „Zählt nicht“-Programme erlaubt bleiben, wie unter Linux.
+- **Tray:** Zeigt die laufende Familienpause und ihr Ende.
+
 ### Fixes
 
 - **Server:** Aktualisierte Abhängigkeiten (Dependabot).

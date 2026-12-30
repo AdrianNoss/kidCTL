@@ -537,6 +537,12 @@ class Child(FamilyScoped, Base):
     locked: Mapped[bool] = mapped_column(Boolean, default=False)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     lock_grace_minutes: Mapped[int] = mapped_column(Integer, default=1)  # Vorwarnung bis zur Abmeldung
+    # Familienpause (alle Kinder), getrennt von der Einzelsperre – siehe app.lock; ``pause_free_apps`` = „Zählt nicht“-
+    # Programme bleiben erlaubt
+    pause_active: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    pause_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    pause_grace_minutes: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
+    pause_free_apps: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     # Zeitkonto (siehe app.timebank): Anteil nicht genutzter Minuten, Deckel je Tag, Verfall in Tagen.
     # bank_since = erster Tag, dessen Restminuten eingezahlt werden (Tag nach dem Einschalten)
     bank_enabled: Mapped[bool] = mapped_column(Boolean, default=False)

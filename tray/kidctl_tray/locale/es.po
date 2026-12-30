@@ -340,3 +340,9 @@ msgstr "{name}: +{time} por encima del tiempo"
 
 msgid "Datenträger"
 msgstr "Unidad"
+
+msgid "Familienpause bis {end} Uhr – nur erlaubte Programme"
+msgstr "Pausa familiar hasta las {end} – solo programas permitidos"
+
+msgid "Familienpause bis zur Freigabe – nur erlaubte Programme"
+msgstr "Pausa familiar hasta que tus padres la terminen – solo programas permitidos"

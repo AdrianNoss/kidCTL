@@ -46,6 +46,8 @@ Kinderrechner gilt die Sprache der Desktop-Sitzung.
   nach einer Vorwarnung wird das Programm geschlossen, der Rest des Rechners bleibt nutzbar.
 - **„Zählt nicht“-Programme**: Lern-Apps oder Office verbrauchen keine Bildschirmzeit, solange nur sie geöffnet sind;
   Browser, Terminals und Launcher lassen sich nicht ausnehmen.
+- **Familienpause**: alle Kinder mit einem Knopf gleichzeitig sperren – 30 Minuten, 1 Stunde oder bis zur Freigabe;
+  Lernprogramme („Zählt nicht“) können erlaubt bleiben.
 - **Anfragen und Chat**: Das Kind fragt in der Tray-App nach mehr Zeit, mehr Spielzeit oder der Freigabe einer
   gesperrten App bzw. Website oder schreibt eine Nachricht; die Eltern antworten per Push auf dem Handy –
   „Dauerhaft erlauben“, „Nur heute“ oder „Ablehnen“.

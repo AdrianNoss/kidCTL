@@ -64,6 +64,22 @@ Je Kind (Seite des Kindes):
   Übersicht zeigen die Überziehung. Zeitfenster, Sperrzeiten und „Jetzt sperren“ gelten weiter. Optional greift eine
   Notbremse: nach so vielen Minuten Überziehung wird doch abgemeldet bzw. geschlossen. Überziehung wird nicht vom
   nächsten Tag abgezogen. Auf dem Rechner des Kindes braucht es kidCTL 0.50 oder neuer, ältere melden weiter ab.
+- **Familienpause** (Übersicht, ab zwei Kindern): sperrt alle Kinder gleichzeitig – für 30 Minuten, 1 Stunde oder bis zur
+  Freigabe, nach einer Vorwarnzeit (Standard 1 Minute, 0 = sofort). Eine Dauer läuft auch ohne Internetverbindung ab;
+  „Pause beenden“ erreicht nur Rechner, die gerade verbunden sind.
+  - Mit dem Kästchen „Zählt nicht“-Programme erlaubt lassen bleibt das Kind angemeldet: Alles außer seinen „Zählt
+    nicht“-Programmen (siehe unten) wird geschlossen, auch ohne Programmkontrolle. Browser gehören nie dazu,
+    Lern-Websites gehen in der Pause also nicht. Die Bildschirmzeit steht in dieser Zeit; Zeitfenster, Sperrzeiten
+    und ein aufgebrauchtes Kontingent gelten weiter.
+  - Kinder ohne solche Programme werden ganz gesperrt. Bei Programmkontrolle „Sperren“ muss ein Programm zusätzlich
+    freigegeben sein.
+  - Einzelne Sperren bleiben unberührt: Ein mit „Jetzt sperren“ gesperrtes Kind bleibt ganz gesperrt, auch wenn die
+    Pause endet. „Freigeben“ bei einem Kind hebt beides nur für dieses Kind auf.
+  - Eine Nintendo Switch pausiert nur mit, wenn KidCTL sie steuert (siehe [Nintendo Switch](nintendo.de.md)).
+
+  > [!NOTE]
+  > Erlaubte Programme in der Familienpause brauchen KidCTL ab Version 0.54 auf dem Rechner des Kindes; ältere
+  > Versionen sperren ganz. Die Karte nennt solche Rechner.
 - **Zeit gutschreiben**: zusätzliche Minuten, ein längeres Zeitfenster oder zusätzliche Spielzeit für
   ein bestimmtes Datum. Verlängerungs- und Spielzeit-Anfragen aus der Tray-App lassen sich auch direkt
   im Chat genehmigen.

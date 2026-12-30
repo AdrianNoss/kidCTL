@@ -278,3 +278,24 @@ msgstr "“{name}” está bloqueado. Puedes pedir acceso a tus padres."
 
 msgid "„{name}“ ist gesperrt und kann nicht einzeln freigegeben werden."
 msgstr "“{name}” está bloqueado y no se puede permitir por separado."
+
+msgid "Familienpause"
+msgstr "Pausa familiar"
+
+msgid "Familienpause beendet"
+msgstr "Pausa familiar terminada"
+
+msgid "Du kannst wieder alle freigegebenen Programme nutzen."
+msgstr "Ya puedes volver a usar todos tus programas permitidos."
+
+msgid "Nur erlaubte Programme laufen."
+msgstr "Solo funcionan los programas permitidos."
+
+msgid "Alle anderen Programme werden jetzt geschlossen. Nur erlaubte laufen weiter."
+msgstr "Los demás programas se cierran ahora. Solo siguen los permitidos."
+
+msgid "In {n} min werden alle Programme außer den erlaubten geschlossen – bitte speichern."
+msgstr "En {n} min se cerrarán todos los programas excepto los permitidos – guarda tu trabajo."
+
+msgid "„{name}“ ist in der Familienpause nicht erlaubt."
+msgstr "“{name}” no está permitido durante la pausa familiar."

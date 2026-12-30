@@ -265,7 +265,7 @@
     de: "Die Einstellungen der Weboberfläche werden neu geordnet, damit Eltern schneller finden, was sie suchen."
     en: "The settings of the web interface get reorganised so parents find what they are looking for faster."
 - id: family-pause
-  status: planned
+  status: in_progress
   version: "0.54"
   target: "Q1 2027"
   title: { de: "Familienpause", en: "Family pause" }

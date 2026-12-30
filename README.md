@@ -46,6 +46,8 @@ child's computer the language of the desktop session is used.
   closed after a warning, the rest of the computer stays usable.
 - **"Doesn't count" apps**: learning apps or office use no screen time while only they are open; browsers,
   terminals and launchers cannot be exempted.
+- **Family pause**: lock all children at once with one button – 30 minutes, 1 hour or until you unlock; learning
+  apps ("Doesn't count") can stay allowed.
 - **Requests and chat**: in the tray app the child asks for more time, more game time or access to a
   blocked app or website, or writes a message; the parents answer from their phone via push –
   "Always allow", "Today only" or "Decline".

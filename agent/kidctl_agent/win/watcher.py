@@ -36,6 +36,7 @@ BLOCKED_FILE = "blocked.json"
 MAX_PENDING = 500
 REPORT_DEDUP = {"audit": 600.0, "enforce": 60.0, "domain": 600.0}
 NOTIFY_DEDUP = 60.0
+PAUSE = "pause"   # Modus in ``effective``: Familienpause, nur die dort erlaubten Programme laufen
 RECENT_SECONDS = 24 * 3600
 RECENT_MAX = 100
 # Kurz nach der Anmeldung startet Windows Hintergrund-Apps (Widgets, Edge-Vorstart …): gesperrt und
@@ -73,6 +74,8 @@ class WinProgramWatcher:
         self.pending: list[p.BlockedEvent] = [
             p.BlockedEvent.model_validate(e) for e in (store.load(BLOCKED_FILE) or {}).get("events", [])]
         self._targets: dict[str, tuple[str, str, WinAllowed]] | None = None
+        self._effective = None   # wie ``_targets``, mit Familienpause
+        self._pause_quiet = False   # Beginn der Pause: Laufendes ohne einzelne Hinweise schließen (Vorwarnung kam schon)
         self._tasks: set[asyncio.Task] = set()
 
     # ---------- Katalog ----------
@@ -157,35 +160,55 @@ class WinProgramWatcher:
     # ---------- Zielmenge ----------
 
     def policy_changed(self) -> None:
-        self._targets = None
+        self._targets = self._effective = None
         self.handled.clear()
 
+    async def apply_pause(self) -> None:
+        """Familienpause hat begonnen oder geendet: sofort anwenden."""
+        self.policy_changed()
+        self._pause_quiet = True
+        try:
+            await self.scan()
+        finally:
+            self._pause_quiet = False
+
     def targets(self) -> dict[str, tuple[str, str, WinAllowed]]:
-        """SID -> (User, Modus, Erlaubt) für zugeordnete Nicht-Admins mit Programmkontrolle."""
+        """SID -> (User, Modus, Erlaubt) für zugeordnete Nicht-Admins mit Programmkontrolle (laut Policy, ohne
+        Familienpause – danach richten sich auch die Ausführverbote)."""
         if self._targets is None:
-            out = {}
-            pol = self.agent.policy
-            if pol is not None:
-                children = {c.id: c for c in pol.children}
-                now = self.agent.now_local()
-                eligible = self.agent.decisions(now)
-                cat = self.catalog or catalog_mod.Catalog()
-                for user, child_id in pol.users.items():
-                    child = children.get(child_id)
-                    if child is None or child.program_mode == "off" or user not in eligible:
-                        continue
-                    account = self.agent.accounts.by_wire(user)
-                    if account is None:
-                        continue
-                    keys = set(child.programs_on(now.date()))
-                    if self.games.steam_exe and any(p.is_steam_key(k) for k in keys):
-                        keys.add("exe:" + self.games.steam_exe)   # Steam ist plattformübergreifend ein Programm
-                    out[account.sid] = (user, child.program_mode, WinAllowed(
-                        keys, sid=account.sid, catalog_exes=cat.exes, catalog_pfns=cat.pfns,
-                        known_pfns=cat.known_pfns, install_dir=self.install_dir,
-                        launcher_dirs=self.launcher_dirs(keys)))
-            self._targets = out
+            self._targets = self._build()
         return self._targets
+
+    def effective(self) -> dict[str, tuple[str, str, WinAllowed]]:
+        """Wie ``targets``, aber für User in der Familienpause Modus ``PAUSE`` mit den dort erlaubten Programmen."""
+        if self._effective is None:
+            self._effective = {**self.targets(), **self._build(self.agent.pause_users)}
+        return self._effective
+
+    def _build(self, paused: set[str] | None = None) -> dict[str, tuple[str, str, WinAllowed]]:
+        out = {}
+        pol = self.agent.policy
+        if pol is None or (paused is not None and not paused):
+            return out
+        children = {c.id: c for c in pol.children}
+        now = self.agent.now_local()
+        eligible = self.agent.decisions(now)
+        cat = self.catalog or catalog_mod.Catalog()
+        for user, child_id in pol.users.items():
+            child = children.get(child_id)
+            if child is None or user not in eligible or (child.program_mode == "off" if paused is None else user not in paused):
+                continue
+            account = self.agent.accounts.by_wire(user)
+            if account is None:
+                continue
+            keys = set(child.programs_on(now.date())) if paused is None else self.agent.pause_keys(user, now.date())
+            if self.games.steam_exe and any(p.is_steam_key(k) for k in keys):
+                keys.add("exe:" + self.games.steam_exe)   # Steam ist plattformübergreifend ein Programm
+            out[account.sid] = (user, child.program_mode if paused is None else PAUSE, WinAllowed(
+                keys, sid=account.sid, catalog_exes=cat.exes, catalog_pfns=cat.pfns,
+                known_pfns=cat.known_pfns, install_dir=self.install_dir,
+                launcher_dirs=self.launcher_dirs(keys)))
+        return out
 
     def launcher_dirs(self, keys: set[str]) -> tuple[str, ...]:
         """Spieleordner der freigegebenen Launcher, auch über ihren Startmenü-Eintrag (Steam: Bibliotheken; Epic, GOG,
@@ -219,7 +242,7 @@ class WinProgramWatcher:
             await asyncio.sleep(POLL)
 
     async def poll(self) -> None:
-        if not self.targets():
+        if not self.effective():
             self._known_pids.clear()
             return
         snap = await asyncio.to_thread(self.procs.snapshot)
@@ -231,7 +254,7 @@ class WinProgramWatcher:
 
     async def scan(self) -> None:
         """Vollständiger Abgleich (Takt): alle Prozesse, auch nach Policy-Änderungen."""
-        if not self.targets():
+        if not self.effective():
             return
         snap = await asyncio.to_thread(self.procs.snapshot)
         self._ppids = snap
@@ -247,12 +270,12 @@ class WinProgramWatcher:
         return alive
 
     async def check(self, info) -> None:
-        targets = self.targets()
+        targets = self.effective()
         if info.sid not in targets or info.ident in self.handled:
             return
         self.handled.add(info.ident)
         user, mode, allowed = targets[info.sid]
-        if mode == "enforce" and self.catalog is None:
+        if mode in ("enforce", PAUSE) and self.catalog is None:
             mode = "audit"   # Sicherung: ohne Katalog nie beenden (Store-Pakete wären alle „unbekannt“)
         def parent_exe() -> str:
             parent = self.procs.read(info.ppid) if info.ppid else None
@@ -282,6 +305,12 @@ class WinProgramWatcher:
         if (key := self.canon.get(key_norm(verdict.key))) and key != verdict.key:
             verdict = Verdict(key, verdict.name, verdict.detail, verdict.code, verdict.arg, verdict.grantable)
         name = self.names.get(verdict.key, verdict.name)
+        if mode == PAUSE:   # nicht ins Sperrprotokoll, keine Freigabe-Anfrage: das Programm ist nur gerade zu
+            await asyncio.to_thread(self.procs.terminate, info.pid)
+            if not self._pause_quiet and not self._login_quiet(info):
+                await self._notify_pause(user, verdict.key, name)
+            log.info("In der Familienpause geschlossen: %s (%s) von %s, PID %s", name, verdict.key, user, info.pid)
+            return
         if mode == "enforce":
             await asyncio.to_thread(self.procs.terminate, info.pid)
             if self._login_quiet(info):
@@ -324,6 +353,16 @@ class WinProgramWatcher:
         async def ask(u: str) -> None:
             await self.agent.open_access_dialog(u, key)
         await self.agent.desktop.notify(user, 0, title, body, on_action=ask, action=action)
+
+    async def _notify_pause(self, user: str, key: str, name: str) -> None:
+        now = self.clock()
+        if now - self.last_notify.get((user, key), -1e9) < NOTIFY_DEDUP:
+            return
+        self.last_notify[(user, key)] = now
+        with i18n.use(self.agent.lang_of(user)):
+            title = _("Familienpause")
+            body = _("„{name}“ ist in der Familienpause nicht erlaubt.").format(name=self.display_name(key, name))
+        await self.agent.desktop.notify(user, 0, title, body)
 
     def display_name(self, key: str, fallback: str) -> str:
         if i18n.current() != "de" and (en := self.names_en.get(key)):

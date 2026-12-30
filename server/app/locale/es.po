@@ -4641,3 +4641,48 @@ msgstr "Imagen (versión {version})"
 
 msgid "eigenes Repository"
 msgstr "repositorio propio"
+
+msgid "Familienpause"
+msgstr "Pausa familiar"
+
+msgid "Pause bis {time}"
+msgstr "En pausa hasta las {time}"
+
+msgid "Pause bis zur Freigabe"
+msgstr "En pausa hasta que la termines"
+
+msgid "„Zählt nicht“-Programme erlaubt"
+msgstr "programas “No cuenta” permitidos"
+
+msgid "Pause beenden"
+msgstr "Terminar la pausa"
+
+msgid "Einzeln gesperrte Kinder bleiben danach gesperrt."
+msgstr "Los hijos bloqueados por separado seguirán bloqueados."
+
+msgid "Beginnt in"
+msgstr "Empieza en"
+
+msgid "„Zählt nicht“-Programme erlaubt lassen (z. B. Lernprogramme)"
+msgstr "Seguir permitiendo los programas “No cuenta” (p. ej. de aprendizaje)"
+
+msgid "Alle Kinder pausieren"
+msgstr "Pausar a todos los hijos"
+
+msgid "Was passiert in der Familienpause?"
+msgstr "¿Qué pasa durante la pausa familiar?"
+
+msgid "Sperrt die Rechner aller Kinder nach der Vorwarnzeit. Eine Dauer läuft auch ohne Internetverbindung ab."
+msgstr "Bloquea los equipos de todos los hijos tras el tiempo de aviso. Una duración fijada también termina sin conexión a internet."
+
+msgid "Mit erlaubten Programmen bleibt das Kind angemeldet, alles andere wird geschlossen, und die Bildschirmzeit steht. Die Programme legst du je Kind unter „Programme“ fest („Zählt nicht“); Browser gehören nie dazu. Ohne solche Programme wird das Kind ganz gesperrt."
+msgstr "Con programas permitidos, tu hijo sigue con la sesión iniciada, todo lo demás se cierra y el tiempo de pantalla se detiene. Los programas se eligen para cada hijo en “Programas” (“No cuenta”); los navegadores nunca se incluyen. Sin esos programas, el bloqueo es total."
+
+msgid "Diese Rechner kennen erlaubte Programme noch nicht und sperren ganz, bis KidCTL dort aktualisiert ist: {names}"
+msgstr "Estos equipos todavía no admiten programas permitidos y se bloquean por completo hasta que actualices KidCTL en ellos: {names}"
+
+msgid "Diese Nintendo-Konsolen steuert KidCTL nicht, sie laufen weiter: {names}"
+msgstr "KidCTL no controla estas consolas Nintendo, siguen funcionando: {names}"
+
+msgid "Beendet auch die Familienpause für dieses Kind."
+msgstr "También termina la pausa familiar para este hijo."
