@@ -6,6 +6,12 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.53.2 – 2026-12-31
+
+### Fixes
+
+- **Server:** Updated dependencies (Dependabot).
+
 ## 0.53.1 – 2026-12-15
 
 ### Features

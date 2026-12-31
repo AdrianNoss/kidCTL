@@ -6,6 +6,12 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.2 – 2026-12-31
+
+### Fixes
+
+- **Server:** Aktualisierte Abhängigkeiten (Dependabot).
+
 ## 0.53.1 – 2026-12-15
 
 ### Features

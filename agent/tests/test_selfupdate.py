@@ -65,8 +65,8 @@ def test_arch_update_runs_pacman_in_transient_unit(tmp_path):
     cmd = run.calls[-1]
     assert cmd[:2] == ["systemd-run", "--unit=kidctl-update"] and "--wait" in cmd
     i = cmd.index("--")
-    assert cmd[i + 1:] == ["pacman", "--config", str(tmp_path / "run" / "pacman.conf"), "-Sy", "--needed",
-                           "--noconfirm", "kidctl", "kidctl-plasma"]   # nur installierte eigene Pakete, kein -u
+    assert cmd[i + 1:] == ["pacman", "--config", str(tmp_path / "run" / "pacman.conf"), "-Syu",
+                           "--noconfirm"]   # nur das kidCTL-Repo in der Konfiguration, keine Paketnamen
     assert (tmp_path / "run" / "pacman.conf").stat().st_mode & 0o077 == 0
 
 

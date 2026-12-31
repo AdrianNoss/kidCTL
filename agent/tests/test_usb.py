@@ -50,6 +50,11 @@ def test_detection(tmp_path):
     assert found[3].media.vendor == "Samsung Electronics"
 
 
+def test_policy_file_takes_only_valid_serials():
+    text = usbmedia.policy_text({"max"}, {"4C530001231108117151", "ABCD\nblock papa", "ABCD\n", "ab cd", ""})
+    assert text.splitlines()[1:] == ["block max", "allow 4C530001231108117151"]
+
+
 def test_policy_file_and_media_check(tmp_path):
     assert usbmedia.write_policy({"max"}, {"4C530001231108117151"}, tmp_path)
     assert not usbmedia.write_policy({"max"}, {"4C530001231108117151"}, tmp_path)   # unverändert

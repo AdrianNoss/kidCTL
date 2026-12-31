@@ -1,7 +1,10 @@
 import asyncio
 import os
+import pwd
 import stat
 from datetime import time
+
+import pytest
 
 from kidctl_common import protocol as p
 
@@ -33,6 +36,15 @@ def test_is_admin_real_lookup():
     importlib.reload(loginlock)
     assert real("root")
     assert not real("gibt-es-nicht-xyz")
+
+
+@pytest.mark.parametrize("uid, exempt", [(0, True), (102, True), (999, True), (1000, False), (59999, False),
+                                         (60000, True), (65534, True)])
+def test_only_accounts_of_people_are_restricted(monkeypatch, uid, exempt):
+    monkeypatch.undo()   # echte is_admin statt der Fixture
+    entry = pwd.struct_passwd(("konto", "x", uid, 64999, "", "/", "/bin/sh"))
+    monkeypatch.setattr(pwd, "getpwnam", lambda n: entry)
+    assert loginlock.is_admin("konto") is exempt
 
 
 def policy(users):

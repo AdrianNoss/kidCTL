@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import signal
 import subprocess
 import tempfile
@@ -142,6 +143,8 @@ def disk_of(source: str, sys_root: Path = Path("/sys")) -> str:
 
 
 def policy_text(blocked: set[str], allowed: set[str]) -> str:
+    """Eine Zeile je Eintrag; Seriennummern in anderem Format fallen weg."""
+    allowed = {s for s in allowed if re.fullmatch(p.USB_SERIAL_PATTERN, s)}
     lines = ["# kidctl: USB-Datenträger (vom Agenten geschrieben, siehe kidctl-media-check)"]
     lines += [f"block {u}" for u in sorted(blocked)] + [f"allow {s}" for s in sorted(allowed)]
     return "\n".join(lines) + "\n"
