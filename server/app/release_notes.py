@@ -7,7 +7,7 @@ die Version des laufenden Servers."""
 RELEASES: list[dict] = [
     {
         "version": "0.53.2",
-        "date": "2026-12-30",
+        "date": "2026-12-31",
         "de": [
             "Sicherheitsupdate für den Agenten unter Linux – bitte die Kinderrechner aktualisieren.",
         ],

@@ -4999,6 +4999,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Login-Sperre (es_ES/es_MX), Push und Mails an spanische Eltern samt Gegenprobe de/en in der VM; Windows-Tray ohne
   spanisches Sprachpaket nur per `dev/winshots.py`. pytest Agent komplett, `test_report.py`, `ruff check`. Protokoll:
   `dev/planung/2026-12-15-es-vm-tests.md`.
-- 2026-12-30: Version 0.53.2 (Agent Linux): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im Security Advisory.
+- 2026-12-31: Version 0.53.2 (Agent Linux): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im Security Advisory.
   Getestet: pytest Agent und Server, `ruff check`, `dev/check_docs_parity.py`; Update-Befehl in einer Wegwerf-Wurzel mit
   echtem pacman. Nicht getestet: VM.
