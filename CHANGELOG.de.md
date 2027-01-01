@@ -31,6 +31,17 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 - **Server:** Im Chat erlaubte USB-Datenträger gelten sofort auf allen Geräten der Familie.
 - **Server:** Familien-Import nimmt größere Exporte an; ist ein Export dafür zu groß, steht das vor dem Herunterladen da.
 
+## 0.53.3 – 2027-01-01
+
+### Fixes
+
+- **Sicherheit:** **Linux**/**Windows:** Ein Kind konnte die Durchsetzung von Limits und unter Linux die Zeitzählung
+  verzögern
+  ([GHSA-8243-9hqj-rprm](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-8243-9hqj-rprm)).
+- **Sicherheit:** **Server:** Zieladressen von Push-Abos wurden nicht geprüft
+  ([GHSA-gm7m-h3wg-m7p8](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-gm7m-h3wg-m7p8)).
+- **Server:** Push-Benachrichtigungen: höchstens 10 Geräte je Elternteil; beim elften entfällt das älteste.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

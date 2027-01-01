@@ -6,6 +6,18 @@ die Version des laufenden Servers."""
 
 RELEASES: list[dict] = [
     {
+        "version": "0.53.3",
+        "date": "2027-01-01",
+        "de": [
+            "Sicherheitsupdate für Server und Agenten (Linux und Windows) – bitte beides aktualisieren.",
+            "Push-Benachrichtigungen: höchstens 10 Geräte je Elternteil; beim elften entfällt das älteste.",
+        ],
+        "en": [
+            "Security update for the server and the agents (Linux and Windows) – please update both.",
+            "Push notifications: at most 10 devices per parent; the eleventh replaces the oldest.",
+        ],
+    },
+    {
         "version": "0.53.2",
         "date": "2026-12-31",
         "de": [

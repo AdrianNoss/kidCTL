@@ -5168,3 +5168,9 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   höchstens 20 MB, Upload weiter 2 MB), Hinweis vor dem Herunterladen zu großer Exporte. Getestet: pytest Server und
   Agent komplett; 300 Geräte gleichzeitig: längste Antwortzeit von `/healthz` 0,1 s (vorher 4,5 s); `ruff check`,
   `dev/check_docs_parity.py`. Nicht getestet: VM (Linux-DNS-Filter mit echtem Unbound, SELinux), Windows.
+- 2027-01-01: Version 0.53.3 (Server, Agent Linux und Windows): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im
+  Security Advisory. Push: höchstens 10 Abos je Elternteil, das älteste entfällt. Getestet: pytest Server und Agent,
+  `ruff check`, `dev/check_docs_parity.py`. Nicht getestet: VM, Windows.
+- 2027-01-01: Security Advisories zu 0.53.3 (GHSA-8243-9hqj-rprm, GHSA-gm7m-h3wg-m7p8) veröffentlicht; Security-News DE/EN und
+  Changelog verlinken sie. Veröffentlichtes Server-Image geprüft (`dev/planung/2027-01-01-server-image-0.53.3.md`).
+  Getestet: `hugo --minify`, `dev/check_docs_parity.py`.

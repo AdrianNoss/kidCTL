@@ -16,6 +16,7 @@ import ctypes
 import logging
 import queue
 import threading
+import time
 
 from kidctl_common import tray as t
 
@@ -29,6 +30,7 @@ PIPE_PATH = rf"\\.\pipe\{t.PIPE_NAME}"
 # SYSTEM und Administratoren voll, interaktive Benutzer lesen/schreiben (Qt öffnet mit GENERIC_READ|WRITE)
 PIPE_SDDL = "D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GRGW;;;IU)"
 READ_SIZE = 4096
+RETRY_SECONDS = 5.0
 MAX_QUEUE = 256   # ausstehende Nachrichten je Verbindung; darüber wird getrennt
 
 
@@ -180,15 +182,24 @@ class PipeTrayServer(TrayServer):
                 except OSError:
                     log.exception("Tray-Pipe: Verbindungsannahme fehlgeschlagen")
                     api.close_handle(handle)
-                    handle = api.create_pipe(self.pipe_path, self._sa, first=False)
+                    handle = self._next_pipe()
                     continue
                 conn = _PipeConn(handle, loop, self._stop_event)
                 asyncio.run_coroutine_threadsafe(self._welcome(conn), loop)
-                handle = api.create_pipe(self.pipe_path, self._sa, first=False)
+                handle = self._next_pipe()
         except Exception:
             log.exception("Tray-Pipe beendet")
         finally:
             api.close_handle(ev)
+
+    def _next_pipe(self) -> int:
+        """Nächste Pipe-Instanz; bei einem Fehler (z. B. Ressourcen knapp) weiter versuchen statt die Annahme zu beenden."""
+        while True:
+            try:
+                return api.create_pipe(self.pipe_path, self._sa, first=False)
+            except OSError:
+                log.exception("Tray-Pipe: neue Instanz nicht anlegbar, neuer Versuch")
+                time.sleep(RETRY_SECONDS)
 
     def _identify(self, conn: _PipeConn) -> str | None:
         try:

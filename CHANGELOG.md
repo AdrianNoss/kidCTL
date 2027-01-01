@@ -31,6 +31,16 @@ only appear here once the corresponding security advisory has been published.
 - **Server:** USB drives allowed in the chat take effect immediately on all of the family's devices.
 - **Server:** Family import accepts larger exports; if an export is too large for it, you are told before the download.
 
+## 0.53.3 – 2027-01-01
+
+### Fixes
+
+- **Security:** **Linux**/**Windows:** A child could delay the enforcement of limits and, on Linux, the counting of time
+  ([GHSA-8243-9hqj-rprm](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-8243-9hqj-rprm)).
+- **Security:** **Server:** Target addresses of push subscriptions were not checked
+  ([GHSA-gm7m-h3wg-m7p8](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-gm7m-h3wg-m7p8)).
+- **Server:** Push notifications: at most 10 devices per parent; the eleventh replaces the oldest.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

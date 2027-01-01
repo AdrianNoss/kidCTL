@@ -3,11 +3,12 @@
 import base64
 import json
 import os
+import socket
 import time
 import uuid
 
 import http_ece
-import pywebpush
+import httpx
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from sqlalchemy import select
@@ -15,7 +16,10 @@ from sqlalchemy import select
 from kidctl_common import protocol as p
 
 from conftest import SessionLocal
+from app import channels, push
+from app.config import Settings
 from app.models import PushSubscription
+from app.routes import pwa
 from app.schedule import today_local
 
 from conftest import csrf_from, login
@@ -35,21 +39,13 @@ def make_subscription(endpoint="https://push.example.org/send/abc"):
     return key, auth, {"endpoint": endpoint, "keys": {"p256dh": b64(pub), "auth": b64(auth)}}
 
 
-class FakeResponse:
-    def __init__(self, status):
-        self.status_code = status
-        self.reason = "Gone" if status == 410 else "Created"
-        self.text = ""
-        self.headers = {}
-
-
 def capture(monkeypatch, status=201):
     sent = []
 
-    def fake_post(url, data=None, headers=None, timeout=None, **kw):
-        sent.append({"url": url, "data": data, "headers": headers})
-        return FakeResponse(status)
-    monkeypatch.setattr(pywebpush.requests, "post", fake_post)
+    def handler(request):
+        sent.append({"url": str(request.url), "data": request.content, "headers": request.headers})
+        return httpx.Response(status, headers={"Location": "http://127.0.0.1/intern"} if status == 307 else {})
+    monkeypatch.setattr(channels, "_transport", httpx.MockTransport(handler))
     return sent
 
 
@@ -142,3 +138,39 @@ def test_gone_subscription_removed(client, parent, monkeypatch):
     assert r.headers["location"] == "/settings/benachrichtigungen?sent=0#push"
     with SessionLocal() as db:
         assert db.scalar(select(PushSubscription)) is None
+
+
+def _saas_sub(monkeypatch, ip):
+    monkeypatch.setattr(Settings, "saas", property(lambda s: True))
+    monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 443))])
+    _, _, sub = make_subscription()
+    return PushSubscription(id=1, parent_id=1, endpoint=sub["endpoint"], **sub["keys"])
+
+
+def test_private_target_blocked_in_saas(monkeypatch):
+    sub = _saas_sub(monkeypatch, "10.0.0.5")
+    sent = capture(monkeypatch)
+    assert push._send_one(sub, "{}") is True and not sent
+
+
+def test_public_target_pinned_in_saas(monkeypatch):
+    sub = _saas_sub(monkeypatch, "93.184.215.14")
+    sent = capture(monkeypatch)
+    assert push._send_one(sub, "{}") is True
+    assert sent[0]["url"] == "https://93.184.215.14/send/abc" and sent[0]["headers"]["host"] == "push.example.org"
+
+
+def test_redirect_not_followed(monkeypatch):
+    _, _, sub = make_subscription()
+    sent = capture(monkeypatch, status=307)
+    assert push._send_one(PushSubscription(id=1, parent_id=1, endpoint=sub["endpoint"], **sub["keys"]), "{}") is True
+    assert [x["url"] for x in sent] == [sub["endpoint"]]
+
+
+def test_subscriptions_per_parent_limited(client, parent, monkeypatch):
+    monkeypatch.setattr(pwa, "MAX_PUSH_PER_PARENT", 2)
+    login(client, parent)
+    for i in (1, 2, 3, 3):
+        assert _subscribe(client, make_subscription(f"https://push.example.org/{i}")[2]).status_code == 200
+    with SessionLocal() as db:
+        assert [s.endpoint[-1] for s in db.scalars(select(PushSubscription).order_by(PushSubscription.id))] == ["2", "3"]
