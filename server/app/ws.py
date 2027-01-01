@@ -3,11 +3,24 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import logging
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import WebSocket
 
 log = logging.getLogger("kidctl.ws")
+
+
+# Eigener kleiner Pool: Verbinden sich viele Geräte gleichzeitig (Server-Neustart), stehen ihre Berechnungen hier an
+# und nicht im gemeinsamen Pool, den jeder Seitenaufruf braucht.
+_device_pool = ThreadPoolExecutor(2, thread_name_prefix="geraete")
+
+
+async def device_work(func, *args):
+    """Wie ``asyncio.to_thread``, für Verbindungsaufbau und Policies der Geräte."""
+    ctx = contextvars.copy_context()
+    return await asyncio.get_running_loop().run_in_executor(_device_pool, lambda: ctx.run(func, *args))
 
 
 class ConnectionManager:

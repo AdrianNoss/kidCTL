@@ -35,7 +35,7 @@ Job `rpm` in `release.yml`/`prerelease.yml`. Version aus `packaging/arch/PKGBUIL
 Enforcing bleibt an. `selinux/kidctl.te` ist von Hand aus `audit2allow`-Meldungen der Test-VMs gekürzt:
 `kidctl_run_t` für `/run/kidctl` (für alle Domänen lesbar: PAM unter `xdm_t`, `sshd_session_t`, `local_login_t`),
 `/run/kidctl-dns` als `named_var_run_t`, `nnp_transition` init → `named_t` (Fedora startet unbound mit
-`NoNewPrivileges`), Bind an Ports 5300+. Gebaut im Modulformat 19 (`checkmodule -c 19`), weil libsepol in Leap 16 nur
+`NoNewPrivileges`), Bind an Ports ab 5300. Gebaut im Modulformat 19 (`checkmodule -c 19`), weil libsepol in Leap 16 nur
 bis 22 liest. Prüfen in der VM: `ausearch -m avc -ts recent`.
 
 ## Test-VMs

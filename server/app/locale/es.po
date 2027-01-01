@@ -1799,6 +1799,15 @@ msgstr "Vaciar chat"
 msgid "Chat geleert."
 msgstr "Chat vaciado."
 
+msgid "Bestätigte Aufgaben der letzten Tage bleiben stehen, weil sie noch zählen."
+msgstr "Las tareas aprobadas de los últimos días se conservan porque todavía cuentan."
+
+msgid "Trotzdem exportieren"
+msgstr "Exportar de todos modos"
+
+msgid "Dieser Export ist zu groß, um ihn wieder in KidCTL zu importieren. Als eigenes Backup könnt ihr ihn trotzdem herunterladen."
+msgstr "Esta exportación es demasiado grande para volver a importarla en KidCTL. Aun así podéis descargarla como copia de seguridad propia."
+
 # Einladungen (Etappe 4.1)
 msgid "Bitte um eine neue Einladung."
 msgstr "Pide una nueva invitación."

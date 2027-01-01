@@ -24,6 +24,7 @@ from sqlalchemy import Boolean, Date, DateTime, Integer, Time, func, select
 from sqlalchemy.orm import Session
 
 from .db import Base
+from .middleware import MAX_BODY_BYTES
 from .models import Child, Device, FamilyScoped, HolidayRegion, utcnow
 
 FORMAT = "kidctl-family-export"
@@ -32,7 +33,8 @@ EXCLUDED = {"membership", "family_invite", "pairing_code", "support_grant", "sup
             "ticket", "ticket_message",
             "nintendo_link",   # Session-Token = Vollzugriff aufs Nintendo-Konto; nach dem Umzug neu verknüpfen
             "notify_channel"}  # Zugangsdaten der Benachrichtigungskanäle, gehören zu Eltern-Accounts
-MAX_ZIP = 20 * 1024 * 1024        # Schutz vor zu großen Uploads/Archiven (entpackt, gesamt)
+MAX_ZIP = 50 * 1024 * 1024        # Schutz vor zu großen Archiven (entpackt, gesamt)
+MAX_TABLE = 20 * 1024 * 1024      # je Datei – nur eine liegt beim Import im Speicher (Container: 1 GB)
 
 
 class ImportError_(Exception):
@@ -78,11 +80,22 @@ def export_zip(db: Session) -> bytes:
             rows = [{c.name: _dump(getattr(obj, c.name)) for c in cols}
                     for obj in db.scalars(select(model).order_by(model.id))]
             counts[model.__tablename__] = len(rows)
-            zf.writestr(f"{model.__tablename__}.json", json.dumps(rows, ensure_ascii=False, indent=1))
+            zf.writestr(f"{model.__tablename__}.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
         manifest = {"format": FORMAT, "version": VERSION, "exported_at": utcnow().isoformat(),
                     "tables": counts}
         zf.writestr("manifest.json", json.dumps(manifest, indent=1))
     return buf.getvalue()
+
+
+def _too_large(zf: zipfile.ZipFile) -> bool:
+    sizes = [i.file_size for i in zf.infolist()]
+    return sum(sizes) > MAX_ZIP or max(sizes, default=0) > MAX_TABLE
+
+
+def too_large(data: bytes) -> bool:
+    """Würde der Import diesen Export wegen seiner Größe ablehnen?"""
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        return len(data) > MAX_BODY_BYTES - 64 * 1024 or _too_large(zf)   # Rest: übrige Formularfelder
 
 
 def is_empty(db: Session) -> bool:
@@ -95,7 +108,7 @@ def import_zip(db: Session, data: bytes) -> dict[str, int]:
         raise ImportError_("not_empty")
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
-        if sum(i.file_size for i in zf.infolist()) > MAX_ZIP:
+        if _too_large(zf):
             raise ImportError_("too_large")
         manifest = json.loads(zf.read("manifest.json"))
     except (zipfile.BadZipFile, KeyError, ValueError) as e:

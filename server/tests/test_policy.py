@@ -250,3 +250,54 @@ def test_agent_messages_processed_off_event_loop(client, parent, monkeypatch):
             pass
     assert seen == ["thread"]
     assert len(selects) == 1
+
+
+def test_send_policy_off_loop_and_in_order(client, parent, monkeypatch):
+    """Die Policy wird im Worker-Thread berechnet; je Gerät nacheinander, damit keine alte eine neue überholt."""
+    import asyncio
+    import threading
+    import time
+    from unittest.mock import MagicMock
+    from app import policy
+    order, threads, loops = [], [], []
+
+    def payloads(family_id, device_id, unless):
+        threads.append(threading.get_ident())
+        n = len(threads)
+        time.sleep(0.1 if n == 1 else 0)      # die erste Berechnung dauert länger
+        return [{"n": n}]
+
+    async def send(device_id, payload):
+        order.append(payload["n"])
+
+    async def both():
+        loops.append(threading.get_ident())
+        await asyncio.gather(policy.send_policy(MagicMock(), 1), policy.send_policy(MagicMock(), 1))
+    monkeypatch.setattr(policy, "_device_payloads", payloads)
+    monkeypatch.setattr(policy.manager, "is_online", lambda device_id: True)
+    monkeypatch.setattr(policy.manager, "send", send)
+    asyncio.run(both())
+    assert order == [1, 2] and loops[0] not in threads
+
+
+def test_send_policy_holds_no_connection_while_waiting(client, parent, monkeypatch):
+    """Beim Senden (Warten auf die Event-Loop) darf keine Datenbankverbindung belegt sein – sonst steht der Server,
+    sobald sich mehr Geräte gleichzeitig verbinden, als der Pool Verbindungen hat."""
+    import asyncio
+    from app import policy
+    from app.models import Device
+    from app.tenant import family_session
+    with SessionLocal() as db:
+        dev = Device(name="PC", token_hash="h" * 64)
+        db.add(dev)
+        db.commit()
+        dev_id, fid = dev.id, dev.family_id
+    held = []
+    with family_session(fid) as db:
+        async def send(device_id, payload):
+            held.append(db.in_transaction())
+        monkeypatch.setattr(policy.manager, "is_online", lambda device_id: True)
+        monkeypatch.setattr(policy.manager, "send", send)
+        db.get(Device, dev_id)                  # der Aufrufer hat vorher gelesen
+        asyncio.run(policy.send_policy(db, dev_id))
+    assert held and not any(held)

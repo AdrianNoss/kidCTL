@@ -255,9 +255,10 @@
   {% if is_owner %}
   <p class="muted"><small>{{ _("Export: ZIP mit allen Daten eurer Familie (Kinder, Regeln, Geräte, Nutzung, Protokoll, Chat) – lesbar, für ein eigenes Backup oder den Umzug zu einem anderen KidCTL-Server. Eltern-Accounts und Passwörter sind nicht enthalten.") }}</small></p>
   <form method="post" action="/settings/export" class="row bottom">
+    {% if export_large %}<input type="hidden" name="large" value="1">{% endif %}
     <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
     <label>{{ _("Aktuelles Passwort") }} <input type="password" name="current_password" required autocomplete="current-password"></label>
-    <button type="submit" class="secondary">{{ _("Exportieren") }}</button>
+    <button type="submit" class="secondary">{{ _("Trotzdem exportieren") if export_large else _("Exportieren") }}</button>
   </form>
   {% if export_error %}<p class="error">{{ export_error }}</p>{% endif %}
   {% if family_empty %}

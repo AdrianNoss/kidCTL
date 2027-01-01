@@ -169,3 +169,16 @@ def test_import_rejects_oversized_archive(client, parent):
     assert len(buf.getvalue()) < 1024 * 1024        # passt durch das Upload-Limit
     r = _import(client, buf.getvalue())
     assert r.status_code == 400 and "zu groß" in r.text
+
+
+def test_export_warns_when_too_large_to_import(client, parent, monkeypatch):
+    from app import family_export
+    _fill(parent.id)
+    login(client, parent)
+    assert b"\n" not in zipfile.ZipFile(io.BytesIO(_export(client).content)).read("message.json")   # ohne Einrückung
+    monkeypatch.setattr(family_export, "MAX_TABLE", 100)
+    r = _export(client)
+    assert r.status_code == 400 and "Trotzdem exportieren" in r.text and 'name="large" value="1"' in r.text
+    tok = csrf_from(r.text)
+    r = client.post("/settings/export", data={"csrf_token": tok, "current_password": PASSWORD, "large": "1"})
+    assert r.status_code == 200 and r.headers["content-type"] == "application/zip"

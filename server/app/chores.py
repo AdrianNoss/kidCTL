@@ -15,7 +15,7 @@ import asyncio
 import logging
 from datetime import date, datetime, timedelta
 
-from sqlalchemy import func, select, update
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from kidctl_common import protocol as p
@@ -113,6 +113,13 @@ def earned_by_day(db: Session, child_id: int, since: date) -> dict[date, int]:
         Message.credit_day >= since).group_by(Message.credit_day)).all())
 
 
+def still_counting():
+    """Bedingung: bestätigte Meldungen, die noch in „N× pro Tag“ oder die Tages-Obergrenze eingehen."""
+    since = sch.today_local() - timedelta(days=EXPIRE_DAYS)
+    return and_(Message.kind == KIND, Message.status == "approved",
+                or_(Message.request_day >= since, Message.credit_day >= since))
+
+
 def left_minutes(db: Session, child: Child, day: date) -> int | None:
     """An ``day`` noch verdienbar; ``None`` = keine Obergrenze."""
     if child.chore_cap_minutes is None:
@@ -200,7 +207,8 @@ def decide(db: Session, msg: Message, parent_id: int, approve: bool, minutes: in
     """Bestätigen (Minuten ggf. angepasst) oder ablehnen. Atomar gegen gleichzeitige Entscheidungen; Commit hier."""
     if msg.kind != KIND:
         raise ChoreError(_("Keine Aufgaben-Meldung."))
-    child = db.get(Child, msg.child_id)
+    # Kindzeile sperren: zwei gleichzeitige Bestätigungen dürfen die Obergrenze nicht beide ausschöpfen
+    child = db.get(Child, msg.child_id, with_for_update=True)
     values = {"status": "rejected", "decided_by": parent_id, "decided_at": utcnow()}
     credit, target = 0, None
     if approve:

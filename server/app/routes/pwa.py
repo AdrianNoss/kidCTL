@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -450,17 +451,21 @@ async def billing_address_save(request: Request, sess: ParentSession = Depends(c
 # ---------- Export, Import, Familie löschen (Etappe 4.5) ----------
 
 @router.post("/settings/export")
-def family_export_download(request: Request, current_password: str = Form(""),
+def family_export_download(request: Request, current_password: str = Form(""), large: str = Form(""),
                            sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     if error := _owner_with_password(request, db, sess, current_password):
         return _settings(request, db, sess, "konto", 400, export_error=error)
     data = family_export.export_zip(db)
+    if large != "1" and family_export.too_large(data):
+        return _settings(request, db, sess, "konto", 400, export_large=True, export_error=_(
+            "Dieser Export ist zu groß, um ihn wieder in KidCTL zu importieren. Als eigenes Backup könnt ihr ihn trotzdem herunterladen."))
     log.warning("Familien-Export (Familie %s) durch Account %s", request.state.family_id, sess.parent_id)
     name = f"kidctl-familie-{utcnow():%Y-%m-%d}.zip"
     return Response(data, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
 
 
+_import_lock = asyncio.Lock()
 IMPORT_ERRORS = {
     "not_empty": N_("Import nur in eine leere Familie (ohne Kinder und Geräte)."),
     "format": N_("Das ist keine KidCTL-Export-Datei."),
@@ -475,11 +480,10 @@ async def family_import(request: Request, file: UploadFile = File(...), current_
                         sess: ParentSession = Depends(csrf_protect), db: Session = Depends(get_db)):
     if error := _owner_with_password(request, db, sess, current_password):
         return _settings(request, db, sess, "konto", 400, import_error=error)
-    data = await file.read(family_export.MAX_ZIP + 1)
+    data = await file.read()   # Größe begrenzt SecurityMiddleware
     try:
-        if len(data) > family_export.MAX_ZIP:
-            raise family_export.ImportError_("too_large")
-        counts = family_export.import_zip(db, data)
+        async with _import_lock:   # einer nach dem anderen (Speicher), im Thread: Event-Loop bleibt frei
+            counts = await asyncio.to_thread(family_export.import_zip, db, data)
     except family_export.ImportError_ as e:
         return _settings(request, db, sess, "konto", 400, import_error=_(IMPORT_ERRORS.get(str(e), IMPORT_ERRORS["content"])))
     log.warning("Familien-Import (Familie %s): %s", request.state.family_id, counts)

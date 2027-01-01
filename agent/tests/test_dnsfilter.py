@@ -119,7 +119,7 @@ def test_apply_restarts_only_on_change_and_cleans_up(monkeypatch):
     f.apply({3: (web, {me})})
     restarts = [c for c, _ in calls if c[:2] == ("systemctl", "restart")]
     assert restarts == [("systemctl", "restart", "kidctl-dns@3.service")]
-    assert (f.dns_dir / "3.conf").read_text().count("port: 5303") == 1
+    assert (f.dns_dir / "3.conf").read_text().count(f"port: {f.ports[3]}") == 1
     nft = [i for c, i in calls if c[0] == "nft"]
     assert f"meta skuid {pwd.getpwnam(me).pw_uid}" in nft[0]
     stops = [c for c, _ in calls if c[:2] == ("systemctl", "stop")]
@@ -132,6 +132,31 @@ def test_apply_restarts_only_on_change_and_cleans_up(monkeypatch):
     assert ("systemctl", "stop", "kidctl-dns@3.service") in [c for c, _ in calls]
     assert [i for c, i in calls if c[0] == "nft"] == ["destroy table inet kidctl_dns\n"]
     assert not (f.dns_dir / "3.conf").exists()
+
+
+def test_resolver_port_skips_busy_and_survives_failed_start(monkeypatch):
+    import getpass
+    import socket
+    fail = [True]
+
+    def run(*cmd, input=None):
+        rc = 1 if fail[0] and cmd[1:2] == ("restart",) else 0
+        return subprocess.CompletedProcess(cmd, rc, "", "")
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as busy:
+        busy.bind(("127.0.0.1", 0))
+        taken = busy.getsockname()[1]
+        monkeypatch.setattr(dnsfilter, "BASE_PORT", taken)
+        f = DnsFilter(run=run)
+        kids = {70000: (p.WebFilter(mode="blacklist"), {getpass.getuser()}), 2: (p.WebFilter(mode="blacklist"), {"root"})}
+        f.apply(kids)
+        first = dict(f.ports)
+        assert taken not in first.values() and len(set(first.values())) == 2      # Kind-ID spielt keine Rolle
+        fail[0] = False
+        f.apply(kids)                                                             # Start misslang: neuer Port
+        assert all(f.ports[cid] != first[cid] for cid in kids)
+        kept = dict(f.ports)
+        f.apply(kids)
+        assert f.ports == kept                                                    # läuft: Port bleibt
 
 
 def test_ai_bundle_exception_and_request_name():

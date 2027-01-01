@@ -72,7 +72,7 @@ def test_report_settings_and_policy(client, parent):
         assert r.status_code == 303 and _policy(ws, child_id).usb_block is False
 
 
-def test_request_in_chat_allows_for_family(client, parent):
+def test_request_in_chat_allows_for_family(client, parent, monkeypatch):
     with connected(client, parent) as (ws, child_id, tok):
         ws.send_text(p.AccessRequest(client_msg_id=uuid.uuid4().hex, username="max", access_kind="usb",
                                      key="usb:4C530001231108117151", name="SanDisk Ultra").model_dump_json())
@@ -88,6 +88,19 @@ def test_request_in_chat_allows_for_family(client, parent):
         assert _allowed_in_policy() == ["4C530001231108117151"]
         with SessionLocal() as db:
             assert db.scalar(select(MediaDevice)).model == "SanDisk Ultra"
+        from app.routes import pwa
+        with SessionLocal() as db:   # zweite Anfrage: die Freigabe geht an alle Geräte der Familie
+            from app.models import Message
+            row = db.get(Message, ack.message_id)
+            row.status = "pending"
+            db.commit()
+        pushed = []
+
+        async def push_family(db):
+            pushed.append(1)
+        monkeypatch.setattr(pwa, "_push_family", push_family)
+        client.post(f"/children/{child_id}/access/{ack.message_id}", data={"csrf_token": tok, "action": "permanent"})
+        assert pushed == [1]
         assert "zurücknehmen unter Einstellungen → Datenträger" in client.get(f"/children/{child_id}/chat").text
         ws.send_text(p.AccessRequest(client_msg_id=uuid.uuid4().hex, username="max", access_kind="usb",
                                      key="usb:../etc", name="x").model_dump_json())

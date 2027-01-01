@@ -1181,7 +1181,7 @@ hierher verschoben 2026-11-17.)
   - Modus je Kind zusätzlich **Aus** (Standard; bestehende Kinder bleiben aus, bis Eltern
     konfigurieren). Neue Spalte `child.web_mode` statt der nie genutzten `web_filter_mode`.
   - Resolver: **Unbound** statt Blocky (Blocky gibt es nur im AUR; Unbound aus `extra`):
-    `kidctl-dns@<kind>.service` (DynamicUser, gehärtet), Port 5300 + Kind-ID, Konfiguration vom
+    `kidctl-dns@<kind>.service` (DynamicUser, gehärtet), freier Port ab 5300, Konfiguration vom
     Agenten unter `/run/kidctl/dns`. Whitelist: `local-zone "." always_nxdomain` + freigegebene
     Domains `transparent` (inkl. Subdomains; CNAME-Ziele löst Unbound mit auf). Blacklist:
     Listen/eigene Sperren `always_nxdomain`, eigene Freigaben als Ausnahmen. Rangfolge ohne
@@ -1467,7 +1467,7 @@ compliance), web.dev (Related Origin Requests), py_webauthn (PyPI/GitHub duo-lab
   - Benutzernamen `^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$?$` (kein Zeilenumbruch → keine zusätzlichen
     Einträge in der PAM-Sperrliste); Sperrliste zusätzlich ohne Admins.
   - Sperrlisten-IDs `^[a-z0-9][a-z0-9-]{0,63}$` (Dateiname im Cache, kein Pfad).
-  - Kind-IDs 1–60000 (Resolver-Port 5300 + ID).
+  - Kind-IDs 1 bis 2³¹−1.
   - Domains (Freigaben, Sperren, Sperrlisten) nur als gültige Hostnamen in die Unbound-Konfiguration.
   - Sperrlisten-Download folgt keinen Weiterleitungen (Token nur an den eigenen Server).
   - Texte (Chat, Benachrichtigungen) nur als Daten: Tray maskiert HTML, `notify-send` mit `--`.
@@ -5158,3 +5158,13 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Server komplett, Anlegen mit allen Vorlagen im Browser ohne JavaScript (Werte unter *Zeiten* und *Internet*
   kontrolliert), Policy an einen simulierten Agenten samt späterem Ändern, Design-Durchsicht (Kinder), `ruff check`,
   `dev/check_docs_parity.py`, `hugo --minify`. Nicht getestet: Lauf mit echtem Agenten in der Linux-/Windows-VM.
+- 2027-01-01: Fehler aus dem Härtungs-Audit behoben (ohne Migration, ohne neue Route): Verbindungsaufbau und
+  Policy-Berechnung laufen in einem eigenen Pool mit 2 Threads statt auf der Event-Loop, je Gerät nacheinander und ohne
+  belegte Datenbankverbindung beim Senden; Abmelden auch bei Abbruch direkt nach der Anmeldung; Agenten verbinden
+  sich nach Server-Neustart (Code 1012) über 60 s verteilt.
+  DNS-Filter unter Linux: erster freier Port ab 5300 je Gerät statt 5300 + Kind-ID, Kind-IDs bis 2³¹−1. „Chat leeren“
+  behält bestätigte Aufgaben der letzten 7 Tage ohne Text; Bestätigen sperrt die Kindzeile. USB-Freigabe aus dem Chat
+  geht an alle Geräte der Familie. Familien-Export ohne Einrückung, Import bis 50 MB entpackt (je Tabelle weiter
+  höchstens 20 MB, Upload weiter 2 MB), Hinweis vor dem Herunterladen zu großer Exporte. Getestet: pytest Server und
+  Agent komplett; 300 Geräte gleichzeitig: längste Antwortzeit von `/healthz` 0,1 s (vorher 4,5 s); `ruff check`,
+  `dev/check_docs_parity.py`. Nicht getestet: VM (Linux-DNS-Filter mit echtem Unbound, SELinux), Windows.

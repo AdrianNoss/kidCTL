@@ -331,7 +331,7 @@ class Agent(AgentCore):
         return ([integrity.check_pam(), integrity.check_nsswitch(), integrity.check_browser_policies()]
                 + integrity.check_noexec(self.programs.users(), libraries=self.locked_libraries())
                 + integrity.check_libraries(self.mounts.lib_problems)
-                + integrity.check_dns(self.web_children())
+                + integrity.check_dns(self.web_children(), self.dns.ports)
                 + integrity.check_desktop_packages()
                 + integrity.check_gdm_autologin(set(self.policy.users) if self.policy else set())
                 + integrity.check_tray(self.tray_visible(boottime()), set(self.policy.users) if self.policy else set())

@@ -23,7 +23,7 @@ from ..models import BlocklistState, Device, DeviceUser, PairingCode, utcnow
 from ..security import (
     client_ip, is_rate_limited, new_token, normalize_pairing_code, record_failure, token_hash,
 )
-from ..ws import manager
+from ..ws import device_work, manager
 
 log = logging.getLogger("kidctl.api")
 router = APIRouter()
@@ -85,16 +85,38 @@ def enroll(req: p.EnrollRequest, request: Request, db: Session = Depends(get_pla
     return p.EnrollResponse(device_id=device.id, token=token)
 
 
-def _device_for_token(db: Session, ws: WebSocket):
+def _device_for_token(ws: WebSocket):
     """(id, family_id) des Geräts zum Token – im Plattformkontext nur unverschlüsselte Spalten."""
     auth = ws.headers.get("authorization", "")
     if not auth.lower().startswith("bearer "):
         return None
-    dev = db.execute(select(Device.id, Device.family_id, Device.revoked_at)
-                     .where(Device.token_hash == token_hash(auth[7:].strip()))).first()
+    with platform_session() as db:   # Token-Prüfung über alle Familien, danach nur noch im Kontext des Geräts
+        dev = db.execute(select(Device.id, Device.family_id, Device.revoked_at)
+                         .where(Device.token_hash == token_hash(auth[7:].strip()))).first()
     if dev is None or dev.revoked_at is not None:
         return None
     return dev
+
+
+def _save_hello(family_id: int, device_id: int, hello: p.Hello, supported: bool) -> None:
+    with family_session(family_id) as db:
+        dev = db.get(Device, device_id)
+        dev.agent_version = hello.agent_version
+        dev.hostname = hello.hostname
+        dev.platform = hello.platform
+        dev.protocol_version = hello.protocol_version
+        dev.protocol_unsupported = not supported
+        selfupdate.on_hello(dev, hello)
+        dev.last_seen_at = utcnow()
+        db.commit()
+
+
+def _save_last_seen(family_id: int, device_id: int) -> None:
+    with family_session(family_id) as db:
+        dev = db.get(Device, device_id)
+        if dev is not None:
+            dev.last_seen_at = utcnow()
+            db.commit()
 
 
 async def _send(ws: WebSocket, msg) -> None:
@@ -103,10 +125,10 @@ async def _send(ws: WebSocket, msg) -> None:
 
 @router.websocket(p.WS_PATH)
 async def agent_ws(ws: WebSocket):
-    with platform_session() as db:   # Token-Prüfung über alle Familien, danach nur noch im Kontext des Geräts
-        device = _device_for_token(db, ws)
-        device_id = device.id if device else None
-        family_id = device.family_id if device else None
+    # DB-Arbeit im Worker-Thread, damit viele gleichzeitige Verbindungen die Event-Loop nicht aufhalten
+    device = await device_work(_device_for_token, ws)
+    device_id = device.id if device else None
+    family_id = device.family_id if device else None
 
     # Erst annehmen, dann ggf. mit Anwendungs-Code schließen – so kann der Agent
     # "Token ungültig/widerrufen" von Netzwerkfehlern unterscheiden.
@@ -124,16 +146,7 @@ async def agent_ws(ws: WebSocket):
         return
 
     supported = hello.protocol_version in p.SUPPORTED_VERSIONS
-    with family_session(family_id) as db:
-        dev = db.get(Device, device_id)
-        dev.agent_version = hello.agent_version
-        dev.hostname = hello.hostname
-        dev.platform = hello.platform
-        dev.protocol_version = hello.protocol_version
-        dev.protocol_unsupported = not supported
-        selfupdate.on_hello(dev, hello)
-        dev.last_seen_at = utcnow()
-        db.commit()
+    await device_work(_save_hello, family_id, device_id, hello, supported)
 
     if not supported:
         await _send(ws, p.Error(code="unsupported_version",
@@ -142,21 +155,21 @@ async def agent_ws(ws: WebSocket):
         return
 
     old = await manager.register(device_id, ws)
-    if old is not None:
-        await _close(old, p.CLOSE_REPLACED, "neue Verbindung")
+    try:   # ab hier immer wieder abmelden, auch bei Abbruch vor der ersten Nachricht
+        if old is not None:
+            await _close(old, p.CLOSE_REPLACED, "neue Verbindung")
 
-    await _send(ws, p.Welcome(
-        protocol_version=hello.protocol_version, device_id=device_id,
-        server_time=datetime.now(timezone.utc).isoformat()))
-    log.info("Gerät %s verbunden (Agent %s, Protokoll %s)",
-             device_id, hello.agent_version, hello.protocol_version)
-    with family_session(family_id) as db:
-        await policy.send_policy(db, device_id)
-    if settings.relocate_to:   # Server-Umzug: der Agent prüft das Ziel selbst, bevor er wechselt
-        await _send(ws, p.Relocate(server_url=settings.relocate_to))
+        await _send(ws, p.Welcome(
+            protocol_version=hello.protocol_version, device_id=device_id,
+            server_time=datetime.now(timezone.utc).isoformat()))
+        log.info("Gerät %s verbunden (Agent %s, Protokoll %s)",
+                 device_id, hello.agent_version, hello.protocol_version)
+        with family_session(family_id) as db:   # nur für den Familienkontext, belegt keine Verbindung
+            await policy.send_policy(db, device_id)
+        if settings.relocate_to:   # Server-Umzug: der Agent prüft das Ziel selbst, bevor er wechselt
+            await _send(ws, p.Relocate(server_url=settings.relocate_to))
 
-    last_seen = utcnow()
-    try:
+        last_seen = utcnow()
         while True:
             raw = await ws.receive_text()
             try:
@@ -166,7 +179,6 @@ async def agent_ws(ws: WebSocket):
                 await _close(ws, p.CLOSE_PROTOCOL_ERROR)
                 return
 
-            # DB-Arbeit im Worker-Thread, damit die Event-Loop alle anderen Verbindungen weiter bedient
             out = await asyncio.to_thread(_process, family_id, device_id, msg, last_seen)
             if out.revoked:
                 await _close(ws, p.CLOSE_REVOKED)
@@ -183,11 +195,7 @@ async def agent_ws(ws: WebSocket):
         pass
     finally:
         await manager.unregister(device_id, ws)
-        with family_session(family_id) as db:
-            dev = db.get(Device, device_id)
-            if dev is not None:
-                dev.last_seen_at = utcnow()
-                db.commit()
+        await device_work(_save_last_seen, family_id, device_id)
         log.info("Gerät %s getrennt", device_id)
 
 

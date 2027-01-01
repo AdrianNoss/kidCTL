@@ -19,6 +19,8 @@ from . import __version__, store, tls
 log = logging.getLogger("kidctl.conn")
 
 BACKOFF_MIN, BACKOFF_MAX = 2.0, 300.0
+CLOSE_RESTART = 1012             # Server wird neu gestartet (uvicorn)
+RESTART_SPREAD = 60.0            # danach verteilt neu verbinden, damit nicht alle Geräte gleichzeitig kommen
 RETRY_UNAUTHORIZED = 3600.0      # Token ungültig/widerrufen: selten erneut versuchen
 RETRY_UNSUPPORTED = 6 * 3600.0   # Agent zu alt: bis zum Update über pacman
 
@@ -83,6 +85,8 @@ class Connection:
                     delay = RETRY_UNSUPPORTED
                 else:
                     log.info("Verbindung getrennt (Code %s)", code)
+                    if code == CLOSE_RESTART:
+                        delay = random.uniform(BACKOFF_MIN, RESTART_SPREAD)
             except (OSError, InvalidStatus, WebSocketException, asyncio.TimeoutError) as e:
                 log.info("Server nicht erreichbar: %s", e)
             finally:

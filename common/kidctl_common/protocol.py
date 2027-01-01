@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
 USERNAME_PATTERN = r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}\$?$"
 UserName = Annotated[str, StringConstraints(pattern=USERNAME_PATTERN)]
 # Kind-IDs bestimmen den Resolver-Port (5300 + ID) -> nach oben begrenzt
-ChildId = Annotated[int, Field(ge=1, le=60000)]
+ChildId = Annotated[int, Field(ge=1, le=2**31 - 1)]
 
 # Version 2 (2026-11-23): Sperrzeiten (``DayRule.blocks``) und Zeitfenster über Mitternacht (Ende < Beginn).
 # Geräte mit Version 1 erhalten eine abgespeckte Policy (``downgrade_policy``).

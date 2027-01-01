@@ -21,6 +21,16 @@ only appear here once the corresponding security advisory has been published.
 - **Linux:** Limit for the new "AI" category (ChatGPT, Claude, LM Studio and more); 0 minutes = blocked.
 - **Windows:** Limit for the new "AI" category (ChatGPT, Claude, Copilot and more); 0 minutes = blocked.
 
+### Fixes
+
+- **Server:** Stays reachable after a restart when many devices reconnect at the same time.
+- **Linux:** Reconnects at staggered times within a minute after a server restart.
+- **Windows:** Reconnects at staggered times within a minute after a server restart, as on Linux.
+- **Linux:** The web filter also starts when its previous port is in use on the device (child without internet).
+- **Server:** Clearing the chat and simultaneous approvals no longer bypass the daily cap for chores.
+- **Server:** USB drives allowed in the chat take effect immediately on all of the family's devices.
+- **Server:** Family import accepts larger exports; if an export is too large for it, you are told before the download.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

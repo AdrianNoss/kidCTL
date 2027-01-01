@@ -17,7 +17,7 @@ from pathlib import Path
 
 from kidctl_common.protocol import IntegrityCheck
 
-from .dnsfilter import BASE_PORT, NFT_TABLE, UNIT
+from .dnsfilter import NFT_TABLE, UNIT
 from .kidmounts import noexec_mounts, safe_home
 
 PAM_FILE = Path("/etc/pam.d/system-login")          # Arch: Block per kidctl-pam.sh
@@ -186,8 +186,8 @@ def check_libraries(problems: dict[tuple[str, str], str]) -> list[IntegrityCheck
             for (lib, user), msg in sorted(problems.items())]
 
 
-def check_dns(web_children: dict[int, set[str]], run=_run) -> list[IntegrityCheck]:
-    """``web_children``: Kind-ID -> Linux-User mit aktivem Website-Filter."""
+def check_dns(web_children: dict[int, set[str]], ports: dict[int, int], run=_run) -> list[IntegrityCheck]:
+    """``web_children``: Kind-ID -> Linux-User mit aktivem Website-Filter; ``ports``: Kind-ID -> Resolver-Port."""
     if not web_children:
         return []
     rules = [ln.strip() for ln in run("nft", "list", "table", "inet", NFT_TABLE).stdout.splitlines()]
@@ -204,7 +204,7 @@ def check_dns(web_children: dict[int, set[str]], run=_run) -> list[IntegrityChec
                 uid = pwd.getpwnam(user).pw_uid
             except KeyError:
                 continue
-            if not has_rule(f"meta skuid {uid} ", "dport 53", f"redirect to :{BASE_PORT + cid}"):
+            if not has_rule(f"meta skuid {uid} ", "dport 53", f"redirect to :{ports.get(cid)}"):
                 problems.append(f"DNS-Umleitung für {user} fehlt")
             if not has_rule(f"meta skuid {uid} ", "dport 853", "reject"):
                 problems.append(f"DoT-Sperre für {user} fehlt")
