@@ -1,5 +1,6 @@
 """Update auf Knopfdruck: Knopf nur bei verfügbarem Update und fähigem, verbundenem Agenten; CSRF; Statusmeldungen."""
 
+import time
 from contextlib import contextmanager
 from datetime import timedelta
 
@@ -8,6 +9,7 @@ from kidctl_common import protocol as p
 
 from app import versions
 from app.models import Device, utcnow
+from app.ws import manager
 from conftest import SessionLocal, csrf_from, login, recv
 
 
@@ -36,6 +38,10 @@ def _reconnect(client, enr, version):
         ws.send_text(p.Hello(protocol_version=1, agent_version=version, hostname="pc",
                              features=[p.FEATURE_SELF_UPDATE]).model_dump_json())
         assert isinstance(recv(ws), p.Welcome)
+    for _ in range(200):   # der Server bemerkt das Trennen erst nach dem Berechnen der Policy
+        if not manager.is_online(enr["device_id"]):
+            break
+        time.sleep(0.01)
 
 
 def _status(ws, state, detail=""):

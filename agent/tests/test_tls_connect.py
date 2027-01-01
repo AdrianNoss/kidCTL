@@ -36,3 +36,31 @@ def test_windows_context_only_for_wss(monkeypatch):
 def test_linux_context_is_default():
     if sys.platform != "win32":
         assert tls.context() is None and connection._tls("wss://a/x") == {}
+
+
+def test_reconnect_is_spread_after_server_restart(monkeypatch):
+    """Server-Neustart (Code 1012): verteilt neu verbinden; andere Abbrüche: weiter nach rund 2 s."""
+    from websockets.exceptions import ConnectionClosedError
+    from websockets.frames import Close
+    monkeypatch.setattr(connection.random, "uniform", lambda a, b: b)
+
+    def first_delay(code):
+        conn = connection.Connection({"server_url": "https://x", "token": "t"}, None)
+        delays = []
+
+        async def session():
+            conn._welcomed = True
+            raise ConnectionClosedError(Close(code, ""), None)
+
+        async def sleep(seconds):
+            delays.append(seconds)
+            raise asyncio.CancelledError
+        monkeypatch.setattr(conn, "_session", session)
+        monkeypatch.setattr(connection.asyncio, "sleep", sleep)
+        try:
+            asyncio.run(conn.run_forever())
+        except asyncio.CancelledError:
+            pass
+        return delays[0]
+    assert first_delay(1012) == connection.RESTART_SPREAD * 1.2
+    assert first_delay(1011) == connection.BACKOFF_MIN * 1.2

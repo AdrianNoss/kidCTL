@@ -31,7 +31,8 @@ Zugangsdaten für Mail und Push leeren, damit die Probe-Instanz nichts verschick
 Unabhängig vom Datenbank-Backup kann der Inhaber unter **Einstellungen → Konto & Daten → Daten der Familie** alle Daten seiner
 Familie als ZIP exportieren (mit dem aktuellen Passwort): Kinder mit Regeln, Programmen und Web-Einstellungen, Geräte
 und ihre Benutzer, Nutzung, Protokoll und Chat – entschlüsselt und lesbar (JSON, mit Formatversion). Eltern-Accounts,
-Passwörter und Authenticator sind nicht enthalten.
+Passwörter und Authenticator sind nicht enthalten. Ist ein Export zu groß für den Import, weist KidCTL vor dem
+Herunterladen darauf hin.
 
 So zieht eine Familie zwischen Self-Hosting und einem gehosteten Server um:
 

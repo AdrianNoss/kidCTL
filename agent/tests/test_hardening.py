@@ -30,7 +30,7 @@ def test_policy_accepts_normal_usernames():
     assert len(pol.users) == 4
 
 
-@pytest.mark.parametrize("cid", [0, -1, 60001, 70000])
+@pytest.mark.parametrize("cid", [0, -1, 2**31])
 def test_policy_rejects_child_ids_outside_port_range(cid):
     with pytest.raises(ValidationError):
         p.Policy(version="v", timezone="Europe/Berlin", users={"max": cid}, children=[child(cid)])

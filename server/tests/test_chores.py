@@ -199,3 +199,56 @@ def test_cap_setting_and_foreign_ids(client, parent):
         ack = recv(ws)
         assert not ack.ok and ack.error == "user_not_mapped"
         assert not _report(ws, 999999).ok
+
+
+def test_clearing_chat_keeps_daily_cap_and_count(client, parent):
+    with connected(client, parent) as (ws, child_id, tok):
+        _all_day(child_id)
+        with SessionLocal() as db:
+            db.get(Child, child_id).chore_cap_minutes = 15
+            db.add(Message(child_id=child_id, from_child=True, body="weg"))
+            db.commit()
+        _add(client, tok, child_id)
+        cid = _chore_id()
+        mid = _report(ws, cid, note="geheim").message_id
+        recv(ws)
+        _decide(client, tok, child_id, mid, "approve")
+        r = client.post(f"/children/{child_id}/chat/clear", data={"csrf_token": tok})
+        assert "weil sie noch zählen" in r.text and "geheim" not in r.text and "weg</" not in r.text
+        with SessionLocal() as db:
+            (left,) = db.scalars(select(Message)).all()
+            assert (left.id, left.body, left.approved_minutes) == (mid, "", 15)
+            assert chores.left_minutes(db, db.get(Child, child_id), left.credit_day) == 0
+            assert not chores.available(db, child_id, db.get(Chore, cid), today_local())   # 1× pro Tag bleibt verbraucht
+            left.request_day = left.credit_day = today_local() - timedelta(days=chores.EXPIRE_DAYS + 1)
+            db.commit()
+        client.post(f"/children/{child_id}/chat/clear", data={"csrf_token": tok})
+        with SessionLocal() as db:
+            assert db.scalars(select(Message)).all() == []
+
+
+def test_parallel_approvals_respect_cap(client, parent):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    with connected(client, parent) as (ws, child_id, tok):
+        _all_day(child_id)
+        with SessionLocal() as db:
+            child = db.get(Child, child_id)
+            child.chore_cap_minutes = 30
+            msgs = [Message(child_id=child_id, from_child=True, kind=chores.KIND, status="pending", requested_minutes=30,
+                            request_day=today_local(), chore_name="x") for _ in range(4)]
+            db.add_all(msgs)
+            db.commit()
+            ids, family = [m.id for m in msgs], child.family_id
+        from app.tenant import family_session
+        gate = Barrier(4)
+
+        def approve(mid):
+            with family_session(family) as db:
+                msg = db.get(Message, mid)
+                gate.wait(5)
+                chores.decide(db, msg, parent.id, True)
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(approve, ids))
+        with SessionLocal() as db:
+            assert sum(m.approved_minutes for m in db.scalars(select(Message))) == 30

@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -552,9 +552,13 @@ def child_chat(child_id: int, request: Request, db: Session = Depends(get_db)):
 
 @router.post("/children/{child_id}/chat/clear", dependencies=[Depends(csrf_protect)])
 async def child_chat_clear(child_id: int, db: Session = Depends(get_db)):
-    """Chat eines Kindes leeren (Datensparsamkeit). Offene Anfragen verfallen mit."""
+    """Chat eines Kindes leeren (Datensparsamkeit). Offene Anfragen verfallen mit; bestätigte Aufgaben der letzten Tage
+    bleiben ohne Text stehen, sonst ließe sich die Tages-Obergrenze durch Leeren zurücksetzen."""
     child = _get_or_404(db, Child, child_id)
-    db.execute(delete(Message).where(Message.child_id == child.id))
+    keep = select(Message.id).where(Message.child_id == child.id, chores.still_counting())
+    db.execute(update(Message).where(Message.id.in_(keep)).values(body=""), execution_options={"synchronize_session": False})
+    db.execute(delete(Message).where(Message.child_id == child.id, Message.id.not_in(keep)),
+               execution_options={"synchronize_session": False})
     db.commit()
     return _redirect(f"/children/{child.id}/chat?cleared=1")
 
@@ -601,10 +605,7 @@ async def child_request_decide(child_id: int, msg_id: int, request: Request,
         db.rollback()
         return render(request, "chat.html", status_code=400, tab="chat", **_child_head(db, child), **_chat_ctx(db, child), error=str(e))
     await chat.push_to_child(db, msg)
-    if msg.status == "approved" and msg.access_kind == "usb":   # erlaubte Datenträger gelten für die ganze Familie
-        from .pwa import _push_family
-        await _push_family(db)
-    elif msg.status == "approved":
+    if msg.status == "approved":
         await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     return _redirect(f"/children/{child_id}/chat#m{msg.id}")
 
@@ -633,7 +634,10 @@ async def child_access_decide(child_id: int, msg_id: int, request: Request, acti
         db.rollback()
         return render(request, "chat.html", status_code=400, tab="chat", **_child_head(db, child), **_chat_ctx(db, child), error=str(e))
     await chat.push_to_child(db, msg)
-    if msg.status == "approved":
+    if msg.status == "approved" and msg.access_kind == "usb":   # erlaubte Datenträger gelten für die ganze Familie
+        from .pwa import _push_family
+        await _push_family(db)
+    elif msg.status == "approved":
         await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
     return _redirect(f"/children/{child_id}/chat#m{msg.id}")
 

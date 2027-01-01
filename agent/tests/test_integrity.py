@@ -70,14 +70,14 @@ def nft_and_systemctl(rules: str, unit_active=True):
 def test_dns_check():
     good = (f"\t\tmeta skuid {UID} meta l4proto {{ tcp, udp }} th dport 53 redirect to :5301\n"
             f"\t\tmeta skuid {UID} meta l4proto {{ tcp, udp }} th dport 853 reject\n")
-    assert integrity.check_dns({1: {ME}}, run=nft_and_systemctl(good))[0].ok
+    assert integrity.check_dns({1: {ME}}, {1: 5301}, run=nft_and_systemctl(good))[0].ok
     # Teile in verschiedenen Regeln zählen nicht
     split = f"meta skuid {UID} tcp dport 80 accept\nmeta skuid 9 th dport 53 redirect to :5301\n"
-    c = integrity.check_dns({1: {ME}}, run=nft_and_systemctl(split))[0]
+    c = integrity.check_dns({1: {ME}}, {1: 5301}, run=nft_and_systemctl(split))[0]
     assert not c.ok and "DNS-Umleitung" in c.detail and "DoT-Sperre" in c.detail
-    c = integrity.check_dns({1: {ME}}, run=nft_and_systemctl(good, unit_active=False))[0]
+    c = integrity.check_dns({1: {ME}}, {1: 5301}, run=nft_and_systemctl(good, unit_active=False))[0]
     assert "Resolver läuft nicht" in c.detail
-    assert integrity.check_dns({}) == []
+    assert integrity.check_dns({}, {}) == []
 
 
 class FakeConn:
@@ -105,7 +105,7 @@ def test_agent_repairs_and_reports_on_change(monkeypatch, tmp_path):
     monkeypatch.setattr(integrity, "check_desktop_packages", lambda: [])
     monkeypatch.setattr(integrity, "check_gdm_autologin", lambda users: [])
 
-    def fake_dns(children, run=None):
+    def fake_dns(children, ports, run=None):
         return [p.IntegrityCheck(id="dns:1", label="Website-Filter Kind 1", ok=not state["broken"],
                                  detail="DNS-Umleitung für x fehlt" if state["broken"] else "")]
     monkeypatch.setattr(integrity, "check_dns", fake_dns)

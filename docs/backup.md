@@ -31,7 +31,8 @@ credentials so that the trial instance doesn't send anything.
 Independently of the database backup, the owner can export all of their family's data as a ZIP under
 **Settings → Account & data → Your family's data** (with the current password): children with rules, programs and web settings, devices
 and their users, usage, log and chat – decrypted and readable (JSON, with a format version). Parent accounts,
-passwords and authenticators are not included.
+passwords and authenticators are not included. If an export is too large to import, KidCTL tells you before the
+download.
 
 This is how a family moves between self-hosting and a hosted server:
 

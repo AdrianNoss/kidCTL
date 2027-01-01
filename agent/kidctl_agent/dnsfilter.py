@@ -1,7 +1,7 @@
 """Website-Filter auf dem Client: Unbound-Instanz je Kind + nftables-Umleitung.
 
 - Je Kind mit Filter ein Resolver ``kidctl-dns@<kind-id>.service`` (Unbound, DynamicUser) auf
-  127.0.0.1/::1, Port ``BASE_PORT + kind-id``; Konfiguration unter /run/kidctl/dns.
+  127.0.0.1/::1, je Kind ein freier Port ab ``BASE_PORT``; Konfiguration unter /run/kidctl/dns.
 - nftables (Tabelle ``inet kidctl_dns``): DNS (Port 53) der Kinder-UIDs per ``meta skuid`` auf
   den Resolver des Kindes umleiten, DNS-over-TLS/QUIC (Port 853) sperren.
 - Bekannte DNS-over-HTTPS-Anbieter immer gesperrt (zusätzlich Browser-Policies).
@@ -14,6 +14,7 @@ import hashlib
 import logging
 import os
 import re
+import socket
 import subprocess
 import tempfile
 import urllib.error
@@ -275,6 +276,21 @@ def load_list(lists_dir: Path, list_id: str) -> list[str]:
         return []
 
 
+def free_port(taken: set[int]) -> int:
+    """Erster Port ab ``BASE_PORT``, den auf diesem Gerät niemand nutzt (z. B. 5353: mDNS)."""
+    for port in range(BASE_PORT, 65536):
+        if port in taken:
+            continue
+        try:
+            for kind in (socket.SOCK_DGRAM, socket.SOCK_STREAM):
+                with socket.socket(socket.AF_INET, kind) as s:
+                    s.bind(("127.0.0.1", port))
+        except OSError:
+            continue
+        return port
+    raise OSError("kein freier Port für den DNS-Filter")
+
+
 class DnsFilter:
     def __init__(self, run=_run) -> None:
         from . import loginlock   # nur Linux (grp/pwd)
@@ -283,6 +299,7 @@ class DnsFilter:
         self.dns_dir = loginlock.RUN_DIR / "dns"
         self.lists_dir = store.STATE_DIR / "lists"
         self._applied: dict[int, str] = {}   # Kind -> Hash der laufenden Konfiguration
+        self.ports: dict[int, int] = {}      # Kind -> Port seines Resolvers
         self.reportable: dict[int, dict[str, str]] = {}  # Kind -> Zone -> Quelle (fürs Protokoll)
         self.log_dir = Path(LOG_DIR)
         self._nft = None
@@ -302,7 +319,9 @@ class DnsFilter:
         self.dns_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
         active = {cid: v for cid, v in children.items() if v[0].mode != "off" and v[1]}
         for cid, (web, _users) in active.items():
-            port = BASE_PORT + cid
+            if cid not in self._applied:   # noch nicht gestartet: freien Port suchen
+                self.ports[cid] = free_port(set(self.ports.values()))
+            port = self.ports[cid]
             zones_file = str(self.dns_dir / f"{cid}.zones")
             lists = {r.id: self.load_list(r.id) for r in web.lists}
             zones = "\n".join(build_zones(web, lists)) + "\n"
@@ -319,11 +338,13 @@ class DnsFilter:
                 log.info("DNS-Filter für Kind %s (%s, %d Regeln) auf Port %d", cid, web.mode,
                          zones.count("\n"), port)
             else:
+                self._applied.pop(cid, None)   # nächster Versuch mit neuem Port
                 log.error("DNS-Filter für Kind %s startet nicht: %s", cid, r.stderr.strip())
         for cid in list(self._applied) + self._running_units():
             if cid not in active:
                 self.run("systemctl", "stop", UNIT.format(cid))
                 self._applied.pop(cid, None)
+                self.ports.pop(cid, None)
                 for suffix in ("conf", "zones"):
                     (self.dns_dir / f"{cid}.{suffix}").unlink(missing_ok=True)
         import pwd   # nur Linux
@@ -332,7 +353,7 @@ class DnsFilter:
         for cid, (_web, users) in active.items():
             for user in users:
                 try:
-                    ports[pwd.getpwnam(user).pw_uid] = BASE_PORT + cid
+                    ports[pwd.getpwnam(user).pw_uid] = self.ports[cid]
                 except KeyError:
                     pass
         ruleset = nft_ruleset(ports)

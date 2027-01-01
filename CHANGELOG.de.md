@@ -21,6 +21,16 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 - **Linux:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, LM Studio und weitere); 0 Minuten = gesperrt.
 - **Windows:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, Copilot und weitere); 0 Minuten = gesperrt.
 
+### Fixes
+
+- **Server:** Bleibt nach einem Neustart erreichbar, wenn sich viele Geräte gleichzeitig wieder verbinden.
+- **Linux:** Verbindet sich nach einem Server-Neustart innerhalb einer Minute zeitversetzt neu.
+- **Windows:** Verbindet sich nach einem Server-Neustart innerhalb einer Minute zeitversetzt neu, wie unter Linux.
+- **Linux:** Website-Filter startet auch, wenn sein bisheriger Port auf dem Gerät belegt ist (Kind ohne Internet).
+- **Server:** Chat leeren und gleichzeitiges Bestätigen hebeln die Tages-Obergrenze für Aufgaben nicht mehr aus.
+- **Server:** Im Chat erlaubte USB-Datenträger gelten sofort auf allen Geräten der Familie.
+- **Server:** Familien-Import nimmt größere Exporte an; ist ein Export dafür zu groß, steht das vor dem Herunterladen da.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

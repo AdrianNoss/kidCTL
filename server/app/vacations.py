@@ -178,17 +178,16 @@ async def refresh_online() -> int:
     """Allen verbundenen Geräten mit veralteter Policy die aktuelle senden; Rückgabe: Anzahl gesendet."""
     from . import policy
     from .models import Device
-    from .tenant import family_ids, family_session, platform_session
+    from .tenant import family_session, platform_session
     from .ws import manager
-    with platform_session() as db:
-        fams = family_ids(db)
+    with platform_session() as db:   # Plattform: nur unverschlüsselte Spalten
+        devices = db.execute(select(Device.id, Device.family_id, Device.policy_version)
+                             .where(Device.revoked_at.is_(None))).all()
     sent = 0
-    for fid in fams:
-        with family_session(fid) as db:
-            for dev in db.scalars(select(Device).where(Device.revoked_at.is_(None))):
-                if manager.is_online(dev.id) and policy.build_policy(db, dev.id).version != dev.policy_version:
-                    await policy.send_policy(db, dev.id)
-                    sent += 1
+    for dev in devices:
+        if manager.is_online(dev.id):
+            with family_session(dev.family_id) as db:
+                sent += await policy.send_policy(db, dev.id, unless=dev.policy_version or "")
     return sent
 
 

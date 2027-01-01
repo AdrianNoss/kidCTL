@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import re
 from dataclasses import dataclass
 from datetime import date, time, timedelta, timezone
+from weakref import WeakValueDictionary
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -23,9 +25,9 @@ from .chat import device_ids_for_child
 from .programs import free_keys, game_keys, policy_programs
 from .webfilter import web_policy
 from .config import settings
-from .tenant import family_session, platform_session
+from .tenant import family_of, family_session, platform_session
 from .models import Child, ChildBlocklist, DayException, Device, DeviceUser, UsageRecord, utcnow
-from .ws import manager
+from .ws import device_work, manager
 
 log = logging.getLogger("kidctl.policy")
 
@@ -131,18 +133,39 @@ def paused_policy(db: Session, device_id: int) -> p.Policy:
     return body.model_copy(update={"version": digest})
 
 
-async def send_policy(db: Session, device_id: int) -> None:
-    """Sendet Policy + aktuellen Nutzungsstand, falls das Gerät online ist."""
-    if not manager.is_online(device_id):
-        return
-    pol = build_policy(db, device_id)
-    try:
-        await manager.send(device_id, pol.model_dump(mode="json"))
+_send_locks: WeakValueDictionary[int, asyncio.Lock] = WeakValueDictionary()
+
+
+def _device_payloads(family_id: int, device_id: int, unless: str | None) -> list[dict]:
+    """Policy und Nutzungsstand des Geräts; leer, wenn es die Policy-Version ``unless`` schon hat. Eigene Sitzung:
+    Die des Aufrufers kann bei einem Abbruch geschlossen werden, während der Thread noch rechnet."""
+    with family_session(family_id) as db:
+        pol = build_policy(db, device_id)
+        if unless is not None and pol.version == unless:
+            return []
         today = sch.today_local()
-        for child in pol.children:
-            await manager.send(device_id, usage_update(db, device_id, child.id, today).model_dump(mode="json"))
-    except Exception:
-        log.warning("Policy an Gerät %s nicht zustellbar", device_id, exc_info=True)
+        return [pol.model_dump(mode="json"),
+                *(usage_update(db, device_id, c.id, today).model_dump(mode="json") for c in pol.children)]
+
+
+async def send_policy(db: Session, device_id: int, unless: str | None = None) -> bool:
+    """Sendet Policy + aktuellen Nutzungsstand, falls das Gerät online ist. Gerechnet wird im Worker-Thread, damit
+    die Event-Loop alle anderen weiter bedient. Aufrufer müssen vorher gespeichert haben."""
+    if not manager.is_online(device_id):
+        return False
+    # Offene Lesetransaktion des Aufrufers beenden: Ihre Verbindung beim Warten zu behalten, kann den Pool leeren und
+    # die Event-Loop blockieren (Sitzungen warten auf die Loop, die Loop auf den Pool).
+    db.commit()
+    # Je Gerät nacheinander: sonst könnte eine früher berechnete Policy eine neuere überholen
+    lock = _send_locks.setdefault(device_id, asyncio.Lock())
+    async with lock:
+        payloads = await device_work(_device_payloads, family_of(db), device_id, unless)
+        try:
+            for payload in payloads:
+                await manager.send(device_id, payload)
+        except Exception:
+            log.warning("Policy an Gerät %s nicht zustellbar", device_id, exc_info=True)
+    return bool(payloads)
 
 
 async def push_policies(db: Session, device_ids: set[int]) -> None:

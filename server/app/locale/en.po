@@ -1813,6 +1813,15 @@ msgstr "Clear chat"
 msgid "Chat geleert."
 msgstr "Chat cleared."
 
+msgid "Bestätigte Aufgaben der letzten Tage bleiben stehen, weil sie noch zählen."
+msgstr "Approved chores from the last few days stay because they still count."
+
+msgid "Trotzdem exportieren"
+msgstr "Export anyway"
+
+msgid "Dieser Export ist zu groß, um ihn wieder in KidCTL zu importieren. Als eigenes Backup könnt ihr ihn trotzdem herunterladen."
+msgstr "This export is too large to import back into KidCTL. You can still download it as your own backup."
+
 # Einladungen (Etappe 4.1)
 msgid "Bitte um eine neue Einladung."
 msgstr "Please ask for a new invitation."
