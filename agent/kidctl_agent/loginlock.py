@@ -30,15 +30,16 @@ MESSAGE = N_("Bildschirmzeit für heute aufgebraucht, außerhalb der erlaubten Z
              "gesperrt. Bitte bei den Eltern melden.")   # Sprache: /etc/locale.conf (vor der Anmeldung)
 
 ADMIN_GROUPS = ("wheel", "sudo", "admin")
+PERSON_UIDS = range(1000, 60000)   # Konten von Menschen; darunter/darüber: Systemkonten
 
 
 def is_admin(username: str) -> bool:
-    """root und Mitglieder von wheel/sudo/admin werden nie eingeschränkt."""
+    """root, Systemkonten und Mitglieder von wheel/sudo/admin werden nie eingeschränkt."""
     try:
         pw = pwd.getpwnam(username)
     except KeyError:
         return False
-    if pw.pw_uid == 0:
+    if pw.pw_uid not in PERSON_UIDS:
         return True
     for name in ADMIN_GROUPS:
         try:

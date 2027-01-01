@@ -19,6 +19,8 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 - **Linux:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, LM Studio und weitere); 0 Minuten = gesperrt.
 - **Windows:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, Copilot und weitere); 0 Minuten = gesperrt.
 
+## 0.53.2 – 2026-12-31
+
 ### Fixes
 
 - **Server:** Aktualisierte Abhängigkeiten (Dependabot).

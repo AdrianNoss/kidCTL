@@ -5121,3 +5121,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
   Zonen mit echtem Unbound im Container (gesperrte Dienste NXDOMAIN, Ausnahme, Google und Microsoft 365 erreichbar),
   Design-Durchsicht (Internet, Zeiten, Programme), `ruff check`, `dev/check_docs_parity.py`, `hugo --minify`. Nicht
   getestet: Lauf in der Linux-/Windows-VM und mit echten KI-Programmen, Anmeldung bei den Diensten im Whitelist-Modus.
+- 2026-12-31: Version 0.53.2 (Agent Linux): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im Security Advisory.
+  Getestet: pytest Agent und Server, `ruff check`, `dev/check_docs_parity.py`; Update-Befehl in einer Wegwerf-Wurzel mit
+  echtem pacman. Nicht getestet: VM.

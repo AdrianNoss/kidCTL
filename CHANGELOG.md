@@ -19,6 +19,8 @@ only appear here once the corresponding security advisory has been published.
 - **Linux:** Limit for the new "AI" category (ChatGPT, Claude, LM Studio and more); 0 minutes = blocked.
 - **Windows:** Limit for the new "AI" category (ChatGPT, Claude, Copilot and more); 0 minutes = blocked.
 
+## 0.53.2 – 2026-12-31
+
 ### Fixes
 
 - **Server:** Updated dependencies (Dependabot).

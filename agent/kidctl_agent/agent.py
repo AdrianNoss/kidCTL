@@ -23,7 +23,7 @@ from .games import GameNames, bottles_program, game_id
 from .gnomesearch import GnomeSearch
 from .kidmounts import STEAM_ROOT, KidMounts, safe_home
 from .lang import UserLanguages
-from .loginlock import LoginLock, is_admin
+from .loginlock import PERSON_UIDS, LoginLock, is_admin
 from .procs import ProcEvents, pids_of, read_environ, read_proc
 from .programs import LAUNCHERS, STEAM_KEY, STEAM_SYSTEM
 from .rules import Decision
@@ -56,11 +56,11 @@ def own_program(key: str) -> bool:
 def local_users() -> list[p.LocalUser]:
     return [p.LocalUser(username=u.pw_name, uid=u.pw_uid, full_name=u.pw_gecos.split(",")[0][:255])
             for u in pwd.getpwall()
-            if 1000 <= u.pw_uid < 60000 and re.fullmatch(p.USERNAME_PATTERN, u.pw_name)]
+            if u.pw_uid in PERSON_UIDS and re.fullmatch(p.USERNAME_PATTERN, u.pw_name)]
 
 
 class Agent(AgentCore):
-    admin_text = "Admin (wheel/sudo)"
+    admin_text = "Admin (wheel/sudo) oder Systemkonto"
     FEATURES = (p.FEATURE_SELF_UPDATE, p.FEATURE_FREE_APPS, p.FEATURE_APP_LIMITS, p.FEATURE_CHORES,
                 p.FEATURE_TRUST, p.FEATURE_PAUSE, p.FEATURE_AI_CATEGORY)
 
