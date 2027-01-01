@@ -147,7 +147,8 @@ def check_url(value: str) -> str:
 _transport: httpx.BaseTransport | None = None   # Tests: httpx.MockTransport
 
 
-def _http(method: str, url: str, headers: dict, body: bytes) -> None:
+def request(method: str, url: str, headers: dict, body: bytes) -> httpx.Response:
+    """Anfrage an eine von Eltern angegebene Adresse (Kanäle, Web Push): Zielprüfung im SaaS, keine Weiterleitungen."""
     target = httpx.URL(url)
     extensions = {}
     if settings.saas:
@@ -160,11 +161,15 @@ def _http(method: str, url: str, headers: dict, body: bytes) -> None:
     try:
         with httpx.Client(timeout=TIMEOUT, follow_redirects=False, trust_env=not settings.saas,
                           transport=_transport) as client:
-            r = client.request(method, target, headers=headers, content=body, extensions=extensions)
+            return client.request(method, target, headers=headers, content=body, extensions=extensions)
     except httpx.TimeoutException as e:
         raise ChannelError("timeout") from e
     except httpx.HTTPError as e:
         raise ChannelError("network") from e
+
+
+def _http(method: str, url: str, headers: dict, body: bytes) -> None:
+    r = request(method, url, headers, body)
     if 300 <= r.status_code < 400:
         raise ChannelError("redirect")
     if r.status_code >= 400:

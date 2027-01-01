@@ -565,6 +565,9 @@ def backup_now(sess: ParentSession = Depends(csrf_protect)):
     return RedirectResponse(f"/settings/konto?backup={result}#backup", status_code=303)
 
 
+MAX_PUSH_PER_PARENT = 10   # Browser je Elternteil; darüber fallen die ältesten weg
+
+
 class SubscriptionKeys(BaseModel):
     p256dh: str = Field(max_length=255)
     auth: str = Field(max_length=255)
@@ -591,6 +594,11 @@ def push_subscribe(sub: SubscriptionIn, sess: ParentSession = Depends(csrf_prote
     # Endpunkt gehört immer zum zuletzt angemeldeten Elternteil auf diesem Gerät
     existing.parent_id = sess.parent_id
     existing.p256dh, existing.auth = sub.keys.p256dh, sub.keys.auth
+    db.flush()
+    keep = select(PushSubscription.id).where(PushSubscription.parent_id == sess.parent_id).order_by(
+        PushSubscription.id.desc()).limit(MAX_PUSH_PER_PARENT)
+    db.execute(delete(PushSubscription).where(PushSubscription.parent_id == sess.parent_id,
+                                              PushSubscription.id != existing.id, PushSubscription.id.not_in(keep)))
     db.commit()
     return JSONResponse({"ok": True})
 
