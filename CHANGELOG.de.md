@@ -10,6 +10,12 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ### Fixes
 
+- **Sicherheit:** **Linux:** Update auf Knopfdruck unter Arch Linux nahm ältere signierte Versionen an
+  ([GHSA-222q-h344-ffmh](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-222q-h344-ffmh)).
+- **Sicherheit:** **Linux:** Einschränkungen ließen sich auf Systemkonten anwenden
+  ([GHSA-g6pj-r5f6-jprc](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-g6pj-r5f6-jprc)).
+- **Sicherheit:** **Linux:** Ungeprüfte Seriennummern in der USB-Sperrliste
+  ([GHSA-9v42-qmvf-gfjm](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-9v42-qmvf-gfjm)).
 - **Server:** Aktualisierte Abhängigkeiten (Dependabot).
 
 ## 0.53.1 – 2026-12-15
