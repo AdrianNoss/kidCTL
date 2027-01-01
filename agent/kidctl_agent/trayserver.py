@@ -21,6 +21,7 @@ log = logging.getLogger("kidctl.tray")
 MAX_LINE = 64 * 1024
 STATE_REFRESH = 30.0  # Sekunden: Zustand spätestens so oft senden (Restzeit-Anzeige)
 SEND_TIMEOUT = 2.0    # Sekunden: so lange darf ein Client beim Senden bremsen, sonst wird er getrennt
+MAX_CLIENTS_PER_USER = 5   # Verbindungen je Benutzer (Tray-App, kurz doppelt beim Neustart); weitere werden abgewiesen
 
 
 def peer_uid(sock: socket.socket) -> int:
@@ -86,8 +87,7 @@ class TrayServer:
 
     async def send_to_user(self, user: str, msg: BaseModel) -> int:
         targets = [c for c in self.clients if c.user == user]
-        for c in targets:
-            await self._send(c, msg)
+        await asyncio.gather(*(self._send(c, msg) for c in targets))
         return len(targets)
 
     def tray_icons(self) -> dict[str, bool]:
@@ -99,12 +99,15 @@ class TrayServer:
         return out
 
     async def push_states(self, now: float) -> None:
-        """Zustand an alle Clients – bei Änderung sofort, sonst alle ``STATE_REFRESH`` s."""
+        """Zustand an alle Clients – bei Änderung sofort, sonst alle ``STATE_REFRESH`` s. Gleichzeitig, damit
+        langsame Clients den Takt zusammen höchstens einmal ``SEND_TIMEOUT`` aufhalten."""
+        sends = []
         for c in list(self.clients):
             state = self.handler.tray_state(c.user)
             if state != c.last_state or now - c.last_sent >= STATE_REFRESH:
                 c.last_state, c.last_sent = state, now
-                await self._send(c, state)
+                sends.append(self._send(c, state))
+        await asyncio.gather(*sends)
 
     # ---------- Empfang ----------
 
@@ -123,6 +126,10 @@ class TrayServer:
     async def serve(self, user: str, reader, writer) -> None:
         """Verbindung eines Users bedienen, dessen Identität das Betriebssystem bestätigt hat
         (``reader.readline()``, ``writer.write/drain/close`` wie bei asyncio-Streams)."""
+        if sum(c.user == user for c in self.clients) >= MAX_CLIENTS_PER_USER:
+            log.debug("Tray-Verbindung von %s abgewiesen: zu viele offen", user)
+            writer.close()
+            return
         client = _Client(user, writer)
         self.clients.add(client)
         try:

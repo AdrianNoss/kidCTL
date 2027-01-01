@@ -6,6 +6,12 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ## Unreleased
 
+## 0.53.3 – 2027-01-01
+
+### Fixes
+
+- **Server:** Push-Benachrichtigungen: höchstens 10 Geräte je Elternteil; beim elften entfällt das älteste.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

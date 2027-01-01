@@ -372,3 +372,53 @@ def test_tray_icon_ignored_while_locked():
     sessions(False)                                               # entsperrt, Tray-App meldet noch den alten Wert
     assert a.tray_visible(TRAY_SETTLE + 40) == {ME: True}
     assert a.tray_visible(2 * TRAY_SETTLE + 40) == {ME: False}    # weiter unsichtbar: zählt jetzt
+
+
+def test_connections_per_user_limited():
+    from kidctl_agent import trayserver
+
+    async def scenario():
+        a, _ = make_agent()
+        clients = [await connect(a)]
+        for _i in range(trayserver.MAX_CLIENTS_PER_USER - 1):
+            clients.append(Client(*await asyncio.open_unix_connection(str(a.tray.path))))
+        for c in clients:
+            await c.send(t.TrayHello())
+            await c.recv()
+        extra = Client(*await asyncio.open_unix_connection(str(a.tray.path)))
+        assert await asyncio.wait_for(extra.r.read(), 5) == b""          # abgewiesen
+        assert len(a.tray.clients) == trayserver.MAX_CLIENTS_PER_USER
+        await a.tray.stop()
+    asyncio.run(scenario())
+
+
+def test_stuck_clients_block_tick_only_once(monkeypatch):
+    """Mehrere Clients, die nie lesen, halten den Takt zusammen höchstens ein Zeitlimit lang auf."""
+    import time as clock
+
+    from kidctl_agent import trayserver
+    monkeypatch.setattr(trayserver, "SEND_TIMEOUT", 0.2)
+
+    async def scenario():
+        a, _ = make_agent()
+        a.tray.clients |= {trayserver._Client(ME, _StuckWriter()) for _i in range(5)}
+        start = clock.monotonic()
+        await a.tray.push_states(0.0)
+        assert clock.monotonic() - start < 0.5 and not a.tray.clients
+    asyncio.run(scenario())
+
+
+def test_pipe_accept_survives_create_error(monkeypatch):
+    from kidctl_agent.win import pipeserver as ps
+    calls = []
+
+    def create(*_a, **_k):
+        calls.append(1)
+        if len(calls) < 3:
+            raise OSError("knapp")
+        return 7
+    monkeypatch.setattr(ps.api, "create_pipe", create)
+    monkeypatch.setattr(ps, "RETRY_SECONDS", 0)
+    srv = ps.PipeTrayServer(None, None)
+    srv._sa = None
+    assert srv._next_pipe() == 7

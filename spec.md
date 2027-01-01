@@ -5005,3 +5005,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2027-01-01: Security Advisories zu 0.53.2 (GHSA-222q-h344-ffmh, GHSA-g6pj-r5f6-jprc, GHSA-9v42-qmvf-gfjm), alle mit
   übernommenem Server als Voraussetzung; Security-News DE/EN und Changelog verlinken sie. Getestet: `hugo --minify`,
   `dev/check_docs_parity.py`.
+- 2027-01-01: Version 0.53.3 (Server, Agent Linux und Windows): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im
+  Security Advisory. Push: höchstens 10 Abos je Elternteil, das älteste entfällt. Getestet: pytest Server und Agent,
+  `ruff check`, `dev/check_docs_parity.py`. Nicht getestet: VM, Windows.

@@ -6,6 +6,12 @@ only appear here once the corresponding security advisory has been published.
 
 ## Unreleased
 
+## 0.53.3 – 2027-01-01
+
+### Fixes
+
+- **Server:** Push notifications: at most 10 devices per parent; the eleventh replaces the oldest.
+
 ## 0.53.2 – 2026-12-31
 
 ### Fixes

@@ -9,11 +9,12 @@ import asyncio
 import threading
 import json
 import logging
+from types import SimpleNamespace
 
 from pywebpush import WebPushException, webpush
 from sqlalchemy import delete, select
 
-from . import branding, i18n
+from . import branding, channels, i18n
 from .config import settings
 from .tenant import family_ids, family_session, platform_session
 from .models import Parent, PushSubscription
@@ -21,6 +22,15 @@ from .models import Parent, PushSubscription
 log = logging.getLogger("kidctl.push")
 
 TTL = 24 * 3600  # Sekunden, wie lange der Push-Dienst zustellt, falls das Handy offline ist
+
+
+class _Session:
+    """Ersatz für ``requests`` in pywebpush: Der Endpunkt kommt vom Browser, also gleiche Zielprüfung wie bei Kanälen."""
+
+    @staticmethod
+    def post(endpoint: str, data: bytes, headers: dict, timeout: float) -> SimpleNamespace:
+        r = channels.request("POST", endpoint, headers, data)
+        return SimpleNamespace(status_code=r.status_code, reason=r.reason_phrase, text=r.text, headers=r.headers)
 
 
 def _send_one(sub: PushSubscription, payload: str) -> bool:
@@ -32,7 +42,7 @@ def _send_one(sub: PushSubscription, payload: str) -> bool:
             vapid_private_key=settings.vapid_private_key,
             vapid_claims={"sub": settings.vapid_subject},
             ttl=TTL,
-            timeout=10,
+            requests_session=_Session,
         )
         return True
     except WebPushException as e:
