@@ -39,6 +39,8 @@ child's computer the language of the desktop session is used.
   - Trust mode for older children: when time is used up, there are reminders instead of a sign-out, and the parents
     get a push notification; allowed hours and blocked times still apply.
   - Also works offline with the last known rules.
+- **Age presets**: sensible starting values when adding a child (6–9, 10–12, 13–15, 16 and older) for times, game limit,
+  web filter and AI; freely adjustable afterwards.
 - **Game limit**: optional separate daily allowance for games (Steam, Heroic, Lutris, Bottles and apps in
   the "Games" group; on Windows also Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect and games started by a
   launcher such as Wargaming); games are closed after a warning, the rest of the computer stays usable.

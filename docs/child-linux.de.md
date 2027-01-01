@@ -123,7 +123,7 @@ Ohne Repository (z. B. zum Ausprobieren) geht es auch direkt aus dem Git-Checkou
 
 ## Kind anlegen und zuordnen
 
-1. WebUI → „Kinder“ → Kind anlegen.
+1. WebUI → „Kinder“ → Kind anlegen, auf Wunsch mit [Altersvorlage](webui.de.md) für die Startwerte.
 
    ![Kinderliste mit dem Formular „Kind anlegen“](img/de/children.webp)
 

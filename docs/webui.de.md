@@ -1,5 +1,18 @@
 # Einstellungen im WebUI
 
+Beim Anlegen eines Kindes (*Kinder*) setzt eine **Altersvorlage** auf Wunsch passende Startwerte. Alles lässt sich danach
+frei ändern; KidCTL speichert die Altersstufe nicht, und bestehende Kinder ändern sich nicht.
+
+| Vorlage | Bildschirmzeit (Mo–Fr / Sa+So) | davon Spiele | Zeitfenster ab 8 Uhr bis | Websites | KI |
+|---|---|---|---|---|---|
+| 6–9 | 30 / 60 min | 20 / 40 min | 19 Uhr | nur Wikipedia, ANTON und Scratch | gesperrt |
+| 10–12 | 60 / 90 min | 30 / 60 min | 20 Uhr | alle außer Werbung, Schadsoftware, Erwachseneninhalten, Glücksspiel | gesperrt |
+| 13–15 | 90 / 150 min | 60 / 90 min | 21 / 22 Uhr | wie 10–12 | Websites erlaubt, Programme 30 min |
+| Ab 16 | 150 / 240 min | kein Limit | 22 / 23 Uhr | wie 10–12 | erlaubt |
+
+SafeSearch ist immer an, die Programmkontrolle immer aus. Ohne Vorlage gilt täglich 60 min von 8 bis 20 Uhr, ohne
+Website-Filter und ohne Limits. Die Werte sind Vorschläge von KidCTL, keine Empfehlung einer Fachstelle.
+
 Je Kind (Seite des Kindes):
 
 - **Bildschirmzeit**: Wochenvorlage mit Tageskontingent und erlaubtem Zeitfenster (Werktage und

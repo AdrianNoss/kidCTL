@@ -39,6 +39,8 @@ Kinderrechner gilt die Sprache der Desktop-Sitzung.
   - Vertrauensmodus für Ältere: Ist die Zeit aufgebraucht, gibt es Erinnerungen statt einer Abmeldung, und die Eltern
     bekommen eine Push-Nachricht; Zeitfenster und Sperrzeiten gelten weiter.
   - Funktioniert auch offline mit der zuletzt bekannten Regel.
+- **Altersvorlagen**: passende Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, ab 16) für Zeiten, Spiele-Limit,
+  Website-Filter und KI; danach frei änderbar.
 - **Spiele-Limit**: optional ein eigenes Tageskontingent für Spiele (Steam, Heroic, Lutris, Bottles und Apps der
   Gruppe „Spiele“; unter Windows auch Epic, EA app, GOG Galaxy, Battle.net, Ubisoft Connect und Spiele, die ein Launcher wie
   Wargaming startet); Spiele werden nach einer Vorwarnung geschlossen, der Rest des Rechners bleibt nutzbar.

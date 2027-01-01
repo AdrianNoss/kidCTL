@@ -123,7 +123,7 @@ Without a repository (e.g. to try it out) you can also install directly from the
 
 ## Create and assign the child
 
-1. Web interface → "Children" → "Add child".
+1. Web interface → "Children" → "Add child", optionally with an [age preset](webui.md) for the starting values.
 
    ![List of children with the "Add child" form](img/en/children.webp)
 

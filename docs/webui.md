@@ -1,5 +1,18 @@
 # Settings in the web interface
 
+When you add a child (*Children*), an **age preset** can set sensible starting values. You can change everything freely
+afterwards; KidCTL does not store the age group, and existing children are not changed.
+
+| Preset | Screen time (Mon–Fri / Sat+Sun) | of which games | Allowed from 8:00 until | Websites | AI |
+|---|---|---|---|---|---|
+| 6–9 | 30 / 60 min | 20 / 40 min | 19:00 | only Wikipedia, ANTON and Scratch | blocked |
+| 10–12 | 60 / 90 min | 30 / 60 min | 20:00 | all except ads, malware, adult content, gambling | blocked |
+| 13–15 | 90 / 150 min | 60 / 90 min | 21:00 / 22:00 | as 10–12 | websites allowed, programs 30 min |
+| 16 and older | 150 / 240 min | no limit | 22:00 / 23:00 | as 10–12 | allowed |
+
+SafeSearch is always on, app control always off. Without a preset, 60 min per day from 8:00 to 20:00 apply, with no
+website filter and no limits. The values are suggestions by KidCTL, not a recommendation by an expert body.
+
 Per child (the child's page):
 
 - **Screen time**: weekly schedule with daily allowance and allowed hours (weekdays and

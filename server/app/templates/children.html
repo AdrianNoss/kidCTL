@@ -24,10 +24,34 @@
 </section>
 <form method="post" action="/children" class="card">
   <h2>{{ _("Kind anlegen") }}</h2>
-  <div class="row">
-    <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
-    <input name="name" placeholder="{{ _('Name') }}" required maxlength="64" aria-label="{{ _('Name') }}">
+  <input type="hidden" name="{{ CSRF_FIELD }}" value="{{ csrf_token }}">
+  <p class="muted">{{ _("Die Altersvorlage setzt nur Startwerte, die du danach frei ändern kannst. KidCTL speichert die Altersstufe nicht.") }}</p>
+  <div class="row bottom">
+    <label>{{ _("Name") }} <input name="name" required maxlength="64" value="{{ new_name or '' }}"></label>
+    <label>{{ _("Altersvorlage") }} <select name="preset">
+      <option value="">{{ _("Ohne Vorlage") }}</option>
+      {% for p in presets.values() %}<option value="{{ p.id }}"{% if p.id == new_preset %} selected{% endif %}>{{ _(p.label) }}</option>{% endfor %}
+    </select></label>
     <button type="submit">{{ _("Anlegen") }}</button>
   </div>
+  <details class="help"><summary>{{ _("Was setzen die Vorlagen?") }}</summary>
+    <div class="scroll">
+    <table class="responsive">
+      <tr><th>{{ _("Altersvorlage") }}</th><th>{{ _("Werktage (Mo–Fr)") }}</th><th>{{ _("Wochenende (Sa–So)") }}</th><th>{{ _("Websites") }}</th><th>{{ _("KI") }}</th></tr>
+      {% for p in presets.values() %}
+      <tr>
+        <td>{{ _(p.label) }}</td>
+        {% for label, d in [(_("Werktage (Mo–Fr)"), p.week), (_("Wochenende (Sa–So)"), p.weekend)] %}
+        <td data-label="{{ label }}">{{ _("{time}, bis {end} Uhr").format(time=fmt_minutes(d.quota), end=d.end.strftime("%H:%M")) }}<br>
+          <span class="muted">{% if d.games is none %}{{ _("Spiele ohne eigenes Limit") }}{% else %}{{ _("davon Spiele: {time}").format(time=fmt_minutes(d.games)) }}{% endif %}</span></td>
+        {% endfor %}
+        <td data-label="{{ _('Websites') }}">{% if p.web_mode == "whitelist" %}{{ _("Nur Wikipedia, ANTON und Scratch") }}{% else %}{{ _("Alle außer Werbung, Schadsoftware, Erwachseneninhalten und Glücksspiel") }}{% endif %}</td>
+        <td data-label="{{ _('KI') }}">{% if p.ai_sites_blocked %}{{ _("Websites und Programme gesperrt") }}{% elif p.ai_minutes is not none %}{{ _("Websites erlaubt, Programme {time} pro Tag").format(time=fmt_minutes(p.ai_minutes)) }}{% else %}{{ _("Ohne Einschränkung") }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    </div>
+    <p>{{ _("Alle Vorlagen beginnen um 8:00 Uhr und schalten SafeSearch ein. Ohne Vorlage: jeden Tag {time} von 8:00 bis 20:00 Uhr, ohne Website-Filter und ohne Limits.").format(time=fmt_minutes(60)) }}</p>
+  </details>
 </form>
 {% endblock %}

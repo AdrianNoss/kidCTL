@@ -2219,7 +2219,7 @@ Teil B; Details je Funktion per /grill-me vor dem Bau):**
   Character.AI …) im Website-Filter und Programmkategorie „KI“ – sperren, erlauben oder mit eigenem Tageslimit.
   Details entschieden 2026-12-30, siehe „KI-Dienste als Kategorie“.
 - **Altersvorlagen** (Roadmap `age-templates`): Startwerte beim Anlegen eines Kindes (6–9, 10–12, 13–15, 16+):
-  Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar.
+  Kontingent, Filter-Modus, Spiele-/Kategorie-Limits; danach frei änderbar. Details: Abschnitt „Altersvorlagen“.
 
 **Etappe 0.55 – „Lernzeit und mehr Schutz“ (Ziel Q2 2027; entschieden 2026-12-07, Arbeitspaket Teil B; Details per
 /grill-me vor dem Bau):**
@@ -2366,6 +2366,30 @@ Belege (abgerufen 2026-12-30):
 | `mscopilot.exe` | <https://lolbas-project.github.io/lolbas/OtherMSBinaries/Mscopilot/> (kein Beleg von Microsoft) |
 | `LM Studio.exe`, `Jan-Desktop.exe`, `ollama app.exe`, `ChatGPT.exe` | Scoop-Bucket Extras; Jan und Ollama zusätzlich Hersteller-Repository |
 | Linux-Pakete | Flathub (`ai.lmstudio.lm-studio`, `ai.jan.Jan`, `io.gpt4all.gpt4all`, `com.jeffser.Alpaca`), AUR (`claude-desktop`, `chatgpt-desktop`, `lmstudio-bin`, `jan`, `gpt4all-chat`) |
+
+## Altersvorlagen (entschieden 2027-01-01 per /grill-me, umgesetzt 2027-01-01, Ziel 0.54)
+
+Roadmap `age-templates`. Abgestimmt mit Adrian (alle Empfehlungen übernommen):
+
+- **Auswahl beim Anlegen**, freiwillig; vorausgewählt „Ohne Vorlage“ = bisherige Werte (täglich 60 min, 8–20 Uhr, Filter
+  aus, keine Limits). Eine aufklappbare Tabelle im Formular zeigt alle Werte.
+- **Startwerte** (eigene Einschätzung, keine Empfehlung einer Fachstelle; Mo–Fr / Sa+So, Beginn immer 8 Uhr):
+
+| Stufe | Bildschirmzeit | davon Spiele | Ende | Websites | KI-Websites | KI-Programme |
+|---|---|---|---|---|---|---|
+| 6–9 | 30 / 60 min | 20 / 40 min | 19 / 19 Uhr | nur Wikipedia, ANTON, Scratch | gesperrt | 0 min (gesperrt) |
+| 10–12 | 60 / 90 min | 30 / 60 min | 20 / 20 Uhr | alle außer Sperrlisten | gesperrt | 0 min (gesperrt) |
+| 13–15 | 90 / 150 min | 60 / 90 min | 21 / 22 Uhr | alle außer Sperrlisten | offen | 30 min |
+| 16+ | 150 / 240 min | kein Limit | 22 / 23 Uhr | alle außer Sperrlisten | offen | kein Limit |
+
+- **Sperrlisten:** HaGeZi Multi Normal, NSFW und Glücksspiel; SafeSearch an. Freigaben, Sperrlisten und (bis 12) die
+  KI-Sperre sind unabhängig vom Modus hinterlegt und gelten nach einem Moduswechsel sofort. Gemessen 2027-01-01 mit
+  Unbound im Container: 1,27 Mio. Domains, 213 MB RAM je Kind, Start ≈ 1 s (ohne die Glücksspiel-Liste 0,51 Mio. und
+  119 MB).
+- **Nicht gesetzt:** weitere Kategorie-Limits, Programmkontrolle (bleibt aus – ohne Gerät ist die Programmliste leer,
+  „Sperren“ würde am ersten Tag fast alles blockieren), Ferienvorlage (es gilt die Wochenvorlage).
+- **Altersstufe wird nicht gespeichert** (Datensparsamkeit, keine Migration). Vorlagen gelten nur beim Anlegen, nicht für
+  bestehende Kinder.
 
 ## Nintendo-Switch-Spielzeit (experimentell, Phase 1 nur lesen; entschieden 2026-11-26, umgesetzt 2026-11-26)
 
@@ -5127,3 +5151,10 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2027-01-01: Security Advisories zu 0.53.2 (GHSA-222q-h344-ffmh, GHSA-g6pj-r5f6-jprc, GHSA-9v42-qmvf-gfjm), alle mit
   übernommenem Server als Voraussetzung; Security-News DE/EN und Changelog verlinken sie. Getestet: `hugo --minify`,
   `dev/check_docs_parity.py`.
+- 2027-01-01: Altersvorlagen (Roadmap `age-templates`, Ziel 0.54; Details per /grill-me): Auswahl beim Anlegen eines
+  Kindes (6–9, 10–12, 13–15, ab 16, „Ohne Vorlage“) mit Startwerten für Bildschirmzeit, Zeitfenster, Spiele-Limit,
+  Website-Filter und KI (`app/agepresets.py`). Altersstufe nicht gespeichert, keine Migration, keine neue Route.
+  Sperrlisten lädt der Server beim Anlegen sofort, bei mehreren Kindern kurz nacheinander nur einmal. Getestet: pytest
+  Server komplett, Anlegen mit allen Vorlagen im Browser ohne JavaScript (Werte unter *Zeiten* und *Internet*
+  kontrolliert), Policy an einen simulierten Agenten samt späterem Ändern, Design-Durchsicht (Kinder), `ruff check`,
+  `dev/check_docs_parity.py`, `hugo --minify`. Nicht getestet: Lauf mit echtem Agenten in der Linux-/Windows-VM.

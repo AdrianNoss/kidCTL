@@ -281,7 +281,7 @@
     de: "KI-Chatbots wie ChatGPT, Gemini oder Copilot gesammelt sperren oder erlauben; KI-Programme bekommen auf Wunsch ein eigenes Tageslimit."
     en: "Block or allow AI chatbots such as ChatGPT, Gemini or Copilot all at once; AI programs can get their own daily limit."
 - id: age-templates
-  status: planned
+  status: in_progress
   version: "0.54"
   target: "Q1 2027"
   title: { de: "Altersvorlagen", en: "Age presets" }

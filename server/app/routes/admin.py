@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import time, timedelta
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
@@ -18,11 +18,11 @@ from ..db import get_db
 from ..models import (
     ROLE_OWNER, BlocklistState, Child, DayException, Device, FamilyInvite, Membership, Message, PairingCode, Parent,
     ParentSession,
-    WeekdayRule, utcnow,
+    utcnow,
 )
 from .. import (
-    access, accounts, blocklog, chat, i18n, nowplaying, passkeys, policy, programs, selfupdate, stats, vacations,
-    versions, webfilter,
+    access, accounts, agepresets, blocklog, chat, i18n, nowplaying, passkeys, policy, programs, selfupdate, stats,
+    vacations, versions, webfilter,
 )
 from .. import lock as lk
 from .. import schedule as sch
@@ -111,34 +111,36 @@ async def family_pause_end(db: Session = Depends(get_db)):
 
 # ---------- Kinder ----------
 
+def _children_page(request: Request, db: Session, **ctx):
+    return render(request, "children.html", children=_by_name(db.scalars(select(Child))),
+                  pending=chat.pending_count(db), presets=agepresets.PRESETS, fmt_minutes=sch.fmt_minutes, **ctx)
+
+
 @router.get("/children")
 def children_list(request: Request, db: Session = Depends(get_db)):
-    children = _by_name(db.scalars(select(Child)))
     chat.expire_stale_requests(db)
-    return render(request, "children.html", children=children, pending=chat.pending_count(db))
+    return _children_page(request, db)
 
 
 @router.post("/children", dependencies=[Depends(csrf_protect)])
-def child_create(request: Request, name: str = Form(...), db: Session = Depends(get_db)):
+async def child_create(request: Request, name: str = Form(...), preset: str = Form(""), db: Session = Depends(get_db)):
     name = name.strip()
     if not name:
         return _redirect("/children")
+    if preset and preset not in agepresets.PRESETS:
+        raise HTTPException(400, "Ungültige Altersvorlage")
     from .. import billing
     if limit_error := billing.child_limit_error(db):
-        return render(request, "children.html", status_code=400, children=_by_name(db.scalars(select(Child))),
-                      error=limit_error)
-    child = Child(name=name, rules=[
-        WeekdayRule(weekday=d, quota_minutes=60, window_start=time(8, 0), window_end=time(20, 0))
-        for d in range(7)
-    ])
-    db.add(child)
+        return _children_page(request, db, status_code=400, error=limit_error, new_name=name, new_preset=preset)
     try:
+        child = agepresets.new_child(db, name, agepresets.PRESETS.get(preset))
         db.commit()
     except IntegrityError:
         db.rollback()
-        children = _by_name(db.scalars(select(Child)))
-        return render(request, "children.html", status_code=400, children=children,
-                      error=_("Ein Kind namens „{name}“ existiert bereits.").format(name=name))
+        return _children_page(request, db, status_code=400, new_name=name, new_preset=preset,
+                              error=_("Ein Kind namens „{name}“ existiert bereits.").format(name=name))
+    if child.web_mode == "blacklist":
+        _fetch_missing_lists(db, set(agepresets.LISTS))
     return _redirect("/children")
 
 
@@ -482,21 +484,31 @@ async def child_web(child_id: int, request: Request, db: Session = Depends(get_d
                                   {str(x) for x in form.getlist("deny_bundle")})
     db.commit()
     await policy.push_policies(db, chat.device_ids_for_child(db, child.id))
-    # Noch nie geladene Listen sofort holen (Agent erhält danach eine aktualisierte Policy)
-    missing = {x for x in lists & webfilter.BLOCKLISTS.keys()
-               if not getattr(db.get(BlocklistState, x), "sha256", "")}
-    if mode == "blacklist" and missing:
-        task = asyncio.create_task(_fetch_and_push(missing))
-        _background.add(task)
-        task.add_done_callback(_background.discard)
+    if mode == "blacklist":
+        _fetch_missing_lists(db, lists)
     return _redirect(f"/children/{child_id}/internet?web=1")
 
 
 _background: set[asyncio.Task] = set()
+_fetching: set[str] = set()   # gerade ladende Listen: Geschwister kurz nacheinander angelegt -> nur einmal laden
+
+
+def _fetch_missing_lists(db: Session, lists: set[str]) -> None:
+    """Noch nie geladene Listen sofort holen (Agent erhält danach eine aktualisierte Policy)."""
+    missing = {x for x in lists & webfilter.BLOCKLISTS.keys()
+               if x not in _fetching and not getattr(db.get(BlocklistState, x), "sha256", "")}
+    if missing:
+        _fetching.update(missing)
+        task = asyncio.create_task(_fetch_and_push(missing))
+        _background.add(task)
+        task.add_done_callback(_background.discard)
 
 
 async def _fetch_and_push(list_ids: set[str]) -> None:
-    changed = await webfilter.refresh_lists(list_ids)
+    try:
+        changed = await webfilter.refresh_lists(list_ids)
+    finally:
+        _fetching.difference_update(list_ids)
     if changed:
         await policy.push_for_lists(changed)
 

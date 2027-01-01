@@ -16,6 +16,8 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 - **Tray:** Zeigt die laufende Familienpause und ihr Ende.
 - **Server:** KI-Chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI und weitere) lassen sich im Website-Filter
   gesammelt sperren oder – ohne Begleiter-Bots – freigeben; KI-Programme stehen in der Programmliste in der Gruppe „KI“.
+- **Server:** Altersvorlagen beim Anlegen eines Kindes (6–9, 10–12, 13–15, ab 16): Startwerte für Bildschirmzeit,
+  Zeitfenster, Spiele-Limit, Website-Filter und KI, danach frei änderbar; ohne Vorlage bleibt es bei den bisherigen Werten.
 - **Linux:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, LM Studio und weitere); 0 Minuten = gesperrt.
 - **Windows:** Limit für die neue Kategorie „KI“ (ChatGPT, Claude, Copilot und weitere); 0 Minuten = gesperrt.
 

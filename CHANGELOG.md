@@ -16,6 +16,8 @@ only appear here once the corresponding security advisory has been published.
 - **Tray:** Shows the running family pause and when it ends.
 - **Server:** AI chatbots (ChatGPT, Gemini, Claude, Copilot, Character.AI and more) can be blocked all at once in the web
   filter or – without companion bots – allowed; AI programs appear in the "AI" group of the app list.
+- **Server:** Age presets when adding a child (6–9, 10–12, 13–15, 16 and older): starting values for screen time, allowed
+  hours, game limit, web filter and AI, freely adjustable afterwards; without a preset the previous values apply.
 - **Linux:** Limit for the new "AI" category (ChatGPT, Claude, LM Studio and more); 0 minutes = blocked.
 - **Windows:** Limit for the new "AI" category (ChatGPT, Claude, Copilot and more); 0 minutes = blocked.
 

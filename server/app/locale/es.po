@@ -4704,3 +4704,54 @@ msgstr "ChatGPT, Gemini, Claude, Copilot, Character.AI, Replika y otros. Para pe
 
 msgid "{devices} kennt die Kategorie „KI“ noch nicht – bitte KidCTL dort aktualisieren."
 msgstr "{devices} aún no conoce la categoría “IA”: actualiza KidCTL allí."
+
+msgid "6–9 Jahre"
+msgstr "6–9 años"
+
+msgid "10–12 Jahre"
+msgstr "10–12 años"
+
+msgid "13–15 Jahre"
+msgstr "13–15 años"
+
+msgid "Ab 16 Jahren"
+msgstr "A partir de 16 años"
+
+msgid "Altersvorlage"
+msgstr "Plantilla por edad"
+
+msgid "Ohne Vorlage"
+msgstr "Sin plantilla"
+
+msgid "Die Altersvorlage setzt nur Startwerte, die du danach frei ändern kannst. KidCTL speichert die Altersstufe nicht."
+msgstr "La plantilla por edad solo fija valores iniciales, que después puedes cambiar libremente. KidCTL no guarda la franja de edad."
+
+msgid "Was setzen die Vorlagen?"
+msgstr "¿Qué fijan las plantillas?"
+
+msgid "{time}, bis {end} Uhr"
+msgstr "{time}, hasta las {end}"
+
+msgid "Spiele ohne eigenes Limit"
+msgstr "juegos sin límite propio"
+
+msgid "davon Spiele: {time}"
+msgstr "de ello, juegos: {time}"
+
+msgid "Nur Wikipedia, ANTON und Scratch"
+msgstr "Solo Wikipedia, ANTON y Scratch"
+
+msgid "Alle außer Werbung, Schadsoftware, Erwachseneninhalten und Glücksspiel"
+msgstr "Todos salvo publicidad, malware, contenido para adultos y juegos de azar"
+
+msgid "Websites und Programme gesperrt"
+msgstr "Sitios web y programas bloqueados"
+
+msgid "Websites erlaubt, Programme {time} pro Tag"
+msgstr "Sitios web permitidos, programas {time} al día"
+
+msgid "Ohne Einschränkung"
+msgstr "Sin restricciones"
+
+msgid "Alle Vorlagen beginnen um 8:00 Uhr und schalten SafeSearch ein. Ohne Vorlage: jeden Tag {time} von 8:00 bis 20:00 Uhr, ohne Website-Filter und ohne Limits."
+msgstr "Todas las plantillas empiezan a las 8:00 y activan SafeSearch. Sin plantilla: {time} cada día de 8:00 a 20:00, sin filtro web y sin límites."
