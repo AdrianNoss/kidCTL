@@ -10,6 +10,11 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 
 ### Fixes
 
+- **Sicherheit:** **Linux**/**Windows:** Ein Kind konnte die Durchsetzung von Limits und unter Linux die Zeitzählung
+  verzögern
+  ([GHSA-8243-9hqj-rprm](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-8243-9hqj-rprm)).
+- **Sicherheit:** **Server:** Zieladressen von Push-Abos wurden nicht geprüft
+  ([GHSA-gm7m-h3wg-m7p8](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-gm7m-h3wg-m7p8)).
 - **Server:** Push-Benachrichtigungen: höchstens 10 Geräte je Elternteil; beim elften entfällt das älteste.
 
 ## 0.53.2 – 2026-12-31
