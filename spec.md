@@ -5002,3 +5002,6 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2026-12-31: Version 0.53.2 (Agent Linux): Sicherheitsupdate; Einzelheiten nach Veröffentlichung im Security Advisory.
   Getestet: pytest Agent und Server, `ruff check`, `dev/check_docs_parity.py`; Update-Befehl in einer Wegwerf-Wurzel mit
   echtem pacman. Nicht getestet: VM.
+- 2027-01-01: Security Advisories zu 0.53.2 (GHSA-222q-h344-ffmh, GHSA-g6pj-r5f6-jprc, GHSA-9v42-qmvf-gfjm), alle mit
+  übernommenem Server als Voraussetzung; Security-News DE/EN und Changelog verlinken sie. Getestet: `hugo --minify`,
+  `dev/check_docs_parity.py`.
