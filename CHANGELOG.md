@@ -23,6 +23,12 @@ only appear here once the corresponding security advisory has been published.
 
 ### Fixes
 
+- **Security:** **Linux:** One-click update on Arch Linux accepted older signed versions
+  ([GHSA-222q-h344-ffmh](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-222q-h344-ffmh)).
+- **Security:** **Linux:** Restrictions could be applied to system accounts
+  ([GHSA-g6pj-r5f6-jprc](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-g6pj-r5f6-jprc)).
+- **Security:** **Linux:** Unvalidated serial numbers in the USB block list
+  ([GHSA-9v42-qmvf-gfjm](https://github.com/AdrianNoss/kidCTL/security/advisories/GHSA-9v42-qmvf-gfjm)).
 - **Server:** Updated dependencies (Dependabot).
 
 ## 0.53.1 – 2026-12-15
