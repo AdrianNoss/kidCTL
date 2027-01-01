@@ -287,7 +287,8 @@ Betreff und Text auf Deutsch, optional auf Englisch. Den Text formatierst du mit
 „Speichern und Test an mich“ schickt beide Fassungen an die Adresse aus deinem Profil. „An N Familien senden“ verschickt im Hintergrund an alle Eltern mit bestätigter Adresse in
 Familien, die zugestimmt haben – jeweils in ihrer Sprache (ohne englischen Text: Deutsch), mit Anrede und Abmeldelink
 (auch „Abmelden mit einem Klick“ im Mailprogramm). Danach ist der Newsletter unveränderlich und bleibt mit Zahl der
-Familien und Mails im Archiv; der Versand steht im Verwaltungsprotokoll. Familien stimmen selbst zu (Opt-in, Standard
+Familien und Mails im Archiv; der Versand steht im Verwaltungsprotokoll. Startet der Server währenddessen neu, läuft
+der Versand danach weiter. Familien stimmen selbst zu (Opt-in, Standard
 aus): bei der Registrierung oder unter „Einstellungen → Benachrichtigungen → Neuigkeiten per E-Mail“; dort und über den Link in jeder Mail
 bestellen sie wieder ab. Bestehende Familien haben nicht zugestimmt.
 

@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.errors import NumericValueOutOfRange
 from sqlalchemy.exc import DataError
 
-from . import about, alarms, backup, billing, chores, tickets, i18n, nintendo, policy, report, versions, webfilter, retention, vacations
+from . import about, alarms, backup, billing, chores, tickets, i18n, newsletter, nintendo, policy, report, versions, webfilter, retention, vacations
 from .config import settings
 from .db import init_db
 from .tenant import platform_session
@@ -41,6 +41,8 @@ async def lifespan(_app: FastAPI):
              asyncio.create_task(tickets.run_forever()), asyncio.create_task(about.run_forever()),
              asyncio.create_task(vacations.run_forever()), asyncio.create_task(nintendo.run_forever()),
              asyncio.create_task(chores.run_forever())]
+    if unfinished := newsletter.unfinished():   # vor der ersten Anfrage lesen: ein neuer Versand zählt nicht dazu
+        tasks.append(asyncio.create_task(asyncio.to_thread(newsletter.resume, unfinished)))
     yield
     for t in tasks:
         t.cancel()

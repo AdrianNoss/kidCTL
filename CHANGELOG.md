@@ -30,6 +30,9 @@ only appear here once the corresponding security advisory has been published.
 - **Server:** Clearing the chat and simultaneous approvals no longer bypass the daily cap for chores.
 - **Server:** USB drives allowed in the chat take effect immediately on all of the family's devices.
 - **Server:** Family import accepts larger exports; if an export is too large for it, you are told before the download.
+- **Server:** Nintendo Switch: no more brief network error after a change; several families are polled at the same time.
+- **Server:** A newsletter continues to be sent after a server restart instead of staying on "sending".
+- **Server:** The server log no longer contains full email addresses or subject lines.
 
 ## 0.53.3 – 2027-01-01
 

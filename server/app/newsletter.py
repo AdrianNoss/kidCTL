@@ -94,31 +94,57 @@ def send_test(nl: Newsletter, to: str) -> int:
     return sent
 
 
+def unfinished() -> list[int]:
+    """Newsletter, deren Versand ein Neustart unterbrochen hat."""
+    with platform_session() as db:
+        return list(db.scalars(select(Newsletter.id).where(Newsletter.status == "sending").order_by(Newsletter.id)))
+
+
+def resume(newsletter_ids: list[int]) -> None:
+    for newsletter_id in newsletter_ids:
+        log.warning("Newsletter %s: unterbrochener Versand wird fortgesetzt", newsletter_id)
+        try:
+            deliver(newsletter_id)
+        except Exception:
+            log.exception("Newsletter %s: Versand fehlgeschlagen", newsletter_id)
+
+
 def deliver(newsletter_id: int) -> None:
-    """Versand im Hintergrund: an jedes Elternteil der Familien mit Zustimmung, danach Status „sent“."""
+    """Versand im Hintergrund: an jedes Elternteil der Familien mit Zustimmung, danach Status „sent“. Der Fortschritt
+    wird je Familie gespeichert; nach einem Neustart geht es dahinter weiter (höchstens eine Familie bekommt doppelt)."""
     with platform_session() as db:
         nl = db.get(Newsletter, newsletter_id)
         if nl is None or nl.status != "sending":
             return
-        families = subscribed_families(db)
+        families = [f for f in subscribed_families(db) if f > nl.last_family_id]
         db.expunge(nl)
-    sent = 0
     for family_id in families:
+        sent = 0
         try:
-            recipients = _recipients(family_id)
+            sent = _deliver_family(nl, family_id)
         except Exception:   # eine kaputte Familie hält den Versand nicht auf
-            log.exception("Newsletter %s: Empfänger der Familie %s nicht lesbar", newsletter_id, family_id)
-            continue
-        url = unsubscribe_url(family_id)
-        from . import mailer
-        for email, lang, name in recipients:
-            use, ctx = mail_ctx(nl, lang, name, family_id)
-            if mailer.send(email, "newsletter", use, headers={"List-Unsubscribe": f"<{url}>",
-                                                              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},
-                           **ctx):
-                sent += 1
+            log.exception("Newsletter %s: Versand an Familie %s fehlgeschlagen", newsletter_id, family_id)
+        with platform_session() as db:
+            row = db.get(Newsletter, newsletter_id)
+            row.last_family_id = family_id
+            row.families += 1
+            row.recipients += sent
+            db.commit()
     with platform_session() as db:
         row = db.get(Newsletter, newsletter_id)
-        row.status, row.sent_at, row.families, row.recipients = "sent", utcnow(), len(families), sent
+        row.status, row.sent_at = "sent", utcnow()
         db.commit()
-    log.info("Newsletter %s an %d Familien versendet (%d Mails)", newsletter_id, len(families), sent)
+        log.info("Newsletter %s an %d Familien versendet (%d Mails)", newsletter_id, row.families, row.recipients)
+
+
+def _deliver_family(nl: Newsletter, family_id: int) -> int:
+    """An alle Eltern der Familie senden; Anzahl der zugestellten Mails."""
+    from . import mailer
+    url = unsubscribe_url(family_id)
+    sent = 0
+    for email, lang, name in _recipients(family_id):
+        use, ctx = mail_ctx(nl, lang, name, family_id)
+        sent += bool(mailer.send(email, "newsletter", use, headers={"List-Unsubscribe": f"<{url}>",
+                                                                    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},
+                                 **ctx))
+    return sent
