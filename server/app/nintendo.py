@@ -45,6 +45,7 @@ PENDING_MINUTES = 30        # so lange gilt ein erzeugter Login-Link
 MAX_BACKOFF = 900           # Sekunden, wie retry_after in HA
 TIMEOUT = 30                # Sekunden je Abruf
 TICK = 15                   # Sekunden zwischen Prüfungen, welche Familie dran ist
+PARALLEL = 4                # Familien gleichzeitig abrufen: eine langsame hält nicht alle auf
 API_LANG = "de-DE"
 
 OK, ERROR, REAUTH = "ok", "error", "reauth"
@@ -505,8 +506,8 @@ async def complete_link(db: Session, pasted: str) -> None:
 
 # ---------- Abruf ----------
 
-# Je Familie ein angemeldeter Client (Access-Token wird nur bei Ablauf erneuert, wie in HA)
-_clients: dict[int, tuple[str, object]] = {}
+# Je Familie ein angemeldeter Client samt HTTP-Sitzung (Access-Token wird nur bei Ablauf erneuert, wie in HA)
+_clients: dict[int, tuple[str, object, object]] = {}
 # Konsolen-Objekte des letzten Abrufs je Familie (zum Schreiben, Phase 2)
 _devices: dict[int, dict[str, object]] = {}
 # Abruf und Schreiben je Familie nie parallel (Hintergrund-Takt und Einstellungen)
@@ -516,10 +517,10 @@ _locks: dict[int, asyncio.Lock] = {}
 async def _fetch(family_id: int, token: str, session) -> tuple[list[ConsoleData], set[str]]:
     from pynintendoparental import Authenticator, NintendoParental
     cached = _clients.get(family_id)
-    if cached is None or cached[0] != token:
+    if cached is None or cached[0] != token or cached[2].closed:   # „sofort abrufen“ schließt seine Sitzung
         auth = Authenticator(session_token=token, client_session=session)
         await auth.async_complete_login(use_session_token=True)
-        cached = _clients[family_id] = (token, NintendoParental(auth, settings.timezone, API_LANG))
+        cached = _clients[family_id] = (token, NintendoParental(auth, settings.timezone, API_LANG), session)
     api = cached[1]
     devices = await api.discover_devices()
     failed: set[str] = set()
@@ -673,6 +674,18 @@ def due_families() -> list[int]:
             NintendoLink.next_poll_at <= utcnow()).order_by(NintendoLink.next_poll_at)))
 
 
+async def _poll_due(session) -> None:
+    limit = asyncio.Semaphore(PARALLEL)
+
+    async def one(family_id: int) -> None:
+        async with limit:
+            try:
+                await poll_family(family_id, session)
+            except Exception:
+                log.exception("Nintendo-Abruf für Familie %d fehlgeschlagen", family_id)
+    await asyncio.gather(*(one(f) for f in due_families()))
+
+
 async def run_forever() -> None:
     if not settings.nintendo:
         return
@@ -680,8 +693,7 @@ async def run_forever() -> None:
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=TIMEOUT)) as session:
         while True:
             try:
-                for fid in due_families():
-                    await poll_family(fid, session)
+                await _poll_due(session)
             except Exception:
                 log.exception("Nintendo-Abruf fehlgeschlagen")
             await asyncio.sleep(TICK)

@@ -313,6 +313,7 @@ class Newsletter(Base):
     sent_by: Mapped[str] = mapped_column(String(64), default="")
     families: Mapped[int] = mapped_column(Integer, default=0)                 # Familien mit Zustimmung beim Versand
     recipients: Mapped[int] = mapped_column(Integer, default=0)               # zugestellte Mails
+    last_family_id: Mapped[int] = mapped_column(Integer, default=0, server_default=text("0"))   # Fortschritt beim Versand
 
 
 class Branding(Base):

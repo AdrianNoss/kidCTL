@@ -136,6 +136,73 @@ def test_admin_newsletter_test_and_send(client, operator, parent, saas, outbox):
     assert "Version 0.35" in client.get("/admin/newsletter").text
 
 
+def test_interrupted_newsletter_resumes_after_restart(client, parent, saas, outbox, monkeypatch):
+    """Neustart mitten im Versand: weiter hinter der letzten versorgten Familie, eine kaputte Familie hält nicht auf."""
+    with platform_db() as db:
+        nl = Newsletter(status="sending", subject_de="Neu", body_de="Text", last_family_id=10, families=4, recipients=5)
+        db.add(nl)
+        db.commit()
+        nid = nl.id
+    monkeypatch.setattr(newsletter, "subscribed_families", lambda db: [1, 10, 11, 12, 13])
+
+    def recipients(family_id):
+        if family_id == 12:
+            raise RuntimeError("kaputt")
+        return [(f"f{family_id}@example.org", "de", "Mama")]
+    monkeypatch.setattr(newsletter, "_recipients", recipients)
+    assert newsletter.unfinished() == [nid]
+    newsletter.resume([nid])
+    assert [m["to"] for m in outbox] == ["f11@example.org", "f13@example.org"]
+    with platform_db() as db:
+        nl = db.get(Newsletter, nid)
+        assert (nl.status, nl.families, nl.recipients, nl.last_family_id) == ("sent", 7, 7, 13) and nl.sent_at
+    assert newsletter.unfinished() == []
+    newsletter.resume([nid])                                                          # fertig: nichts mehr senden
+    assert len(outbox) == 2
+
+
+def test_server_start_resumes_newsletter(client, parent, saas, outbox):
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    _family1_mail(parent)
+    _optin()
+    with platform_db() as db:
+        nl = Newsletter(status="sending", subject_de="Neu", body_de="Text")
+        db.add(nl)
+        db.commit()
+        nid = nl.id
+    with TestClient(app):
+        for _i in range(100):
+            with platform_db() as db:
+                if db.get(Newsletter, nid).status == "sent":
+                    break
+            time.sleep(0.05)
+    assert [m["to"] for m in outbox] == ["mama@example.org"] and newsletter.unfinished() == []
+
+
+def test_progress_is_saved_per_family(client, parent, saas, outbox, monkeypatch):
+    with platform_db() as db:
+        nl = Newsletter(status="sending", subject_de="Neu", body_de="Text")
+        db.add(nl)
+        db.commit()
+        nid = nl.id
+    monkeypatch.setattr(newsletter, "subscribed_families", lambda db: [1, 2])
+
+    def recipients(family_id):
+        if family_id == 2:
+            raise SystemExit                                                          # Server endet hier
+        return [("f1@example.org", "de", "Mama")]
+    monkeypatch.setattr(newsletter, "_recipients", recipients)
+    with pytest.raises(SystemExit):
+        newsletter.deliver(nid)
+    with platform_db() as db:
+        nl = db.get(Newsletter, nid)
+        assert (nl.status, nl.families, nl.recipients, nl.last_family_id) == ("sending", 1, 1, 1)
+
+
 def test_english_parent_gets_english_or_fallback(client):
     nl = Newsletter(subject_de="Neu", body_de="Text", subject_en="New", body_en="Text EN")
     subject, body = newsletter.compose(nl, "en", "Mum", 1)

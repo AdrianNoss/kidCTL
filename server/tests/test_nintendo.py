@@ -255,12 +255,66 @@ def test_fetch_uses_library_and_passes_auth_errors(monkeypatch):
     monkeypatch.setattr(pynintendoparental, "Authenticator", Auth)
     monkeypatch.setattr(pynintendoparental, "NintendoParental", Parental)
     nintendo._clients.clear()
-    consoles, failed = _run(nintendo._fetch(99, TOKEN, None))
+    consoles, failed = _run(nintendo._fetch(99, TOKEN, SimpleNamespace(closed=False)))
     assert {c.key for c in consoles} == {"ok", "bad"} and failed == {"bad"}
     devices["ok"].fail = InvalidSessionTokenException(400, "invalid_grant")
     with pytest.raises(InvalidSessionTokenException):
-        _run(nintendo._fetch(99, TOKEN, None))
+        _run(nintendo._fetch(99, TOKEN, SimpleNamespace(closed=False)))
     nintendo._clients.clear()
+
+
+def test_closed_session_is_not_reused(monkeypatch):
+    """Die Sitzung von „sofort abrufen“ ist danach zu: Der nächste Abruf meldet sich mit seiner eigenen neu an."""
+    import pynintendoparental
+
+    class Auth:
+        def __init__(self, session_token=None, client_session=None):
+            self.session = client_session
+
+        async def async_complete_login(self, use_session_token=False):
+            pass
+
+    class Parental:
+        def __init__(self, auth, tz, lang):
+            self.session = auth.session
+
+        async def discover_devices(self):
+            if self.session.closed:
+                raise RuntimeError("Session is closed")
+            return {}
+
+    monkeypatch.setattr(pynintendoparental, "Authenticator", Auth)
+    monkeypatch.setattr(pynintendoparental, "NintendoParental", Parental)
+    nintendo._clients.clear()
+    now, background = SimpleNamespace(closed=False), SimpleNamespace(closed=False)
+    _run(nintendo._fetch(99, TOKEN, now))
+    now.closed = True
+    assert _run(nintendo._fetch(99, TOKEN, background)) == ([], set())
+    client = nintendo._clients[99][1]
+    _run(nintendo._fetch(99, TOKEN, background))
+    assert nintendo._clients[99][1] is client            # offene Sitzung: keine neue Anmeldung
+    nintendo._clients.clear()
+
+
+def test_slow_or_broken_family_does_not_hold_up_others(monkeypatch):
+    done = []
+
+    async def main():
+        others = asyncio.Event()
+
+        async def poll(family_id, session):
+            if family_id == 1:                            # langsam: wartet, bis Familie 3 fertig ist
+                await asyncio.wait_for(others.wait(), 5)
+            if family_id == 2:
+                raise RuntimeError("kaputt")
+            done.append(family_id)
+            if family_id == 3:
+                others.set()
+        monkeypatch.setattr(nintendo, "poll_family", poll)
+        monkeypatch.setattr(nintendo, "due_families", lambda: [1, 2, 3])
+        await nintendo._poll_due(None)
+    _run(main())
+    assert done == [3, 1]
 
 
 # ---------- Einrichtung (WebUI) ----------

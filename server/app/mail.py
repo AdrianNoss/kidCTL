@@ -4,6 +4,7 @@ Mail stattdessen geloggt (zum lokalen Testen von „Passwort vergessen“)."""
 from __future__ import annotations
 
 import logging
+import re
 import smtplib
 import ssl
 from email.message import EmailMessage
@@ -13,6 +14,11 @@ from .config import settings
 
 log = logging.getLogger("kidctl.mail")
 TIMEOUT = 20
+
+
+def _mask(text: object) -> str:
+    """Adressen fürs Log kürzen („…@example.org“): Logs werden nicht mit der Familie gelöscht."""
+    return re.sub(r"[^\s@]+@", "…@", str(text))
 
 
 def send(to: str, subject: str, body: str, html: str | None = None,
@@ -57,8 +63,8 @@ def send(to: str, subject: str, body: str, html: str | None = None,
             if settings.smtp_user:
                 smtp.login(settings.smtp_user, settings.smtp_password)
             smtp.send_message(msg)
-        log.info("Mail an %s gesendet: %s", to, subject)
+        log.info("Mail an %s gesendet", _mask(to))
         return True
     except (OSError, smtplib.SMTPException) as e:
-        log.error("Mail an %s nicht gesendet: %s", to, e)
+        log.error("Mail an %s nicht gesendet: %s", _mask(to), _mask(e))
         return False

@@ -5174,3 +5174,10 @@ Windows in „Architektur → Windows“ („Restlücken – Hintergrund (Window
 - 2027-01-01: Security Advisories zu 0.53.3 (GHSA-8243-9hqj-rprm, GHSA-gm7m-h3wg-m7p8) veröffentlicht; Security-News DE/EN und
   Changelog verlinken sie. Veröffentlichtes Server-Image geprüft (`dev/planung/2027-01-01-server-image-0.53.3.md`).
   Getestet: `hugo --minify`, `dev/check_docs_parity.py`.
+- 2027-01-01: Restliche Funde aus dem Härtungs-Audit behoben (Migration 0040, ohne neue Route). Nintendo: Ein gemerkter
+  Client, dessen HTTP-Sitzung zu ist (nach „sofort abrufen“), wird nicht wiederverwendet; bis zu 4 Familien
+  gleichzeitig. Newsletter: Fortschritt je Familie (`last_family_id`), unterbrochener Versand läuft beim Serverstart
+  weiter; höchstens eine Familie bekommt ihn doppelt. Ein schon vor 0040 hängender Versand gilt als abgeschlossen, weil
+  sein Fortschritt unbekannt ist. Log: Empfänger nur als „…@domain“, kein Betreff (Ausnahme `KIDCTL_DEV`). Getestet:
+  pytest Server komplett, Fortsetzen beim App-Start, Migration hin und zurück mit Altdaten, `alembic check`, `ruff check`,
+  `dev/check_docs_parity.py`. Nicht getestet: echter Nintendo-Abruf, echter Mailversand.

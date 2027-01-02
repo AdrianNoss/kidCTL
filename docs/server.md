@@ -283,7 +283,8 @@ included). After saving, "Preview" shows the finished email for each language. "
 versions to the address in your profile. "Send to N families" sends in the background to all parents with a confirmed address in families that opted
 in – each in their language (without an English text: German), with a greeting and an unsubscribe link (including
 "one-click unsubscribe" in the email program). Afterwards the newsletter cannot be changed and stays in the archive
-with the number of families and emails; sending is recorded in the activity log. Families opt in themselves (off by
+with the number of families and emails; sending is recorded in the activity log. If the server restarts in the
+meantime, sending continues afterwards. Families opt in themselves (off by
 default): at sign-up or under "Settings → Notifications → News by email"; they unsubscribe there or via the link in every email.
 Existing families have not opted in.
 

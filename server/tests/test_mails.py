@@ -90,6 +90,32 @@ def test_send_uses_cid_logo_and_alternative(client, monkeypatch):
     assert "IBAN: DE02 1203 0000 0000 2020 51" in text and "Verwendungszweck: 2026-0001" in text
 
 
+def test_log_has_no_address_or_subject(client, monkeypatch):
+    lines = []
+
+    class FakeSMTP:
+        refuse = False
+        def __init__(self, *a, **kw): pass
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def starttls(self, **kw): pass
+        def login(self, *a): pass
+
+        def send_message(self, msg):
+            if self.refuse:
+                raise mail.smtplib.SMTPRecipientsRefused({"mama@example.org": (550, b"<Mama@example.org> unknown")})
+    monkeypatch.setattr(Settings, "mail_enabled", property(lambda s: True))
+    monkeypatch.setattr(mail.smtplib, "SMTP", FakeSMTP)
+    monkeypatch.setattr(mail.smtplib, "SMTP_SSL", FakeSMTP)
+    for level in ("info", "error"):
+        monkeypatch.setattr(mail.log, level, lambda msg, *args: lines.append(msg % args))
+    assert mail.send("mama@example.org", "Bericht für Max", "Text")
+    FakeSMTP.refuse = True
+    assert not mail.send("mama@example.org", "Bericht für Max", "Text")
+    assert len(lines) == 2 and all("…@example.org" in line for line in lines) and "550" in lines[1]
+    assert not any("mama" in line.lower() or "Max" in line for line in lines)
+
+
 # ---------- Verwaltungsbereich: Anbieter, Mail-Vorschau ----------
 
 from app.models import AdminLog, Operator  # noqa: E402

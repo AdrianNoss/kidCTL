@@ -30,6 +30,10 @@ Kindes). Sicherheitsfixes stehen hier erst, wenn das zugehörige Security Adviso
 - **Server:** Chat leeren und gleichzeitiges Bestätigen hebeln die Tages-Obergrenze für Aufgaben nicht mehr aus.
 - **Server:** Im Chat erlaubte USB-Datenträger gelten sofort auf allen Geräten der Familie.
 - **Server:** Familien-Import nimmt größere Exporte an; ist ein Export dafür zu groß, steht das vor dem Herunterladen da.
+- **Server:** Nintendo-Switch: kein kurzer Netzwerkfehler mehr nach einer Änderung; mehrere Familien werden gleichzeitig
+  abgerufen.
+- **Server:** Ein Newsletter wird nach einem Server-Neustart weiter verschickt, statt auf „wird gesendet“ zu hängen.
+- **Server:** Das Server-Log enthält keine vollständigen E-Mail-Adressen und keine Betreffzeilen mehr.
 
 ## 0.53.3 – 2027-01-01
 
